@@ -50,7 +50,7 @@
               onClick:()=>setPlaying(v=>!v)},playing?'Ⅱ':'▷')));
       }
       return {inject:['slots'],apply(ctx){
-        ctx.slots.inject(name,()=>ctx.slots.register({name,key:'tintshell-dsh'},Dock));
+        ctx.slots.inject(name,()=>ctx.slots.register({name,id:'tintshell-dsh'},Dock));
       }};
     }});
   }

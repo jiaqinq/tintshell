@@ -232,7 +232,7 @@
     files['manifest.json'] = JSON.stringify(manifest,null,2);
     files['worker.js'] = '('+background.toString()+')('+JSON.stringify(origins)+');\n';
     files['theme.css'] = styles(theme, parts);
-    files['layer.html'] = '<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="layer.css"><script src="layer.js" defer></script></head><body></body></html>';
+    files['layer.html'] = '<!doctype html><html><head><meta charset="utf-8">\x3clink rel="stylesheet" href="layer.css">\x3cscript src="layer.js" defer></script></head><body></body></html>';
     files['layer.css'] = layerCSS;
     files['layer.js'] = '('+decoration.toString()+')();\n';
     files['layers.json'] = JSON.stringify({layers,motion:doc.motion === true});
