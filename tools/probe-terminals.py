@@ -1,0 +1,194 @@
+"""GitHub-hosted only. No raw PTY output leaves memory or enters CI logs."""
+import os
+import sys
+
+if (os.getenv("GITHUB_ACTIONS"), os.getenv("RUNNER_ENVIRONMENT"),
+        os.getenv("RUNNER_OS")) != ("true", "github-hosted", "Linux"):
+    sys.exit("GitHub hosted Ubuntu runner required")
+
+import fcntl
+import json
+from pathlib import Path
+import pty
+import re
+import select
+import shutil
+import signal
+import struct
+import subprocess
+import tempfile
+import termios
+import time
+
+import pyte
+from PIL import Image, ImageDraw, ImageFont
+
+CLIENT = os.environ["CLIENT"]
+NPM = {
+    "terminal": "@openai/codex@0.180.0-linux-x64",
+    "claude": "@anthropic-ai/claude-code-linux-x64@2.1.358",
+    "opencode": "@opencode/cli-linux-x64@2.7.0",
+    "opencode-v1": "opencode-linux-x64@1.19.6",
+    "droid": "@factory/cli-linux-x64@1.42.0",
+    "amp": "@ampcode/cli-linux-x64@0.0.1798560054-gadc556",
+    "copilot-cli": "@github/copilot-linux-x64@1.0.129",
+    "gemini": "@google/gemini-cli@0.74.1",
+    "kimi": "@moonshot-ai/kimi-code@2.11.1",
+    "qwen": "@qwen-code/qwen-code@0.34.0",
+    "openclaw": "openclaw@2026.12.23",
+}
+JS = {"gemini": "bundle/gemini.js", "kimi": "dist/main.mjs", "qwen": "cli-entry.js"}
+PYPI = {"aider": "aider-chat==0.86.2", "hermes": "hermes-agent==0.19.0"}
+TAR = {
+    "goose": "https://github.com/aaif-goose/goose/releases/download/v1.64.0/goose-x86_64-unknown-linux-gnu.tar.gz",
+    "crush": "https://github.com/charmbracelet/crush/releases/download/v1.2.1/crush_1.2.1_Linux_x86_64.tar.gz",
+    "cursor-cli": "https://downloads.cursor.com/lab/2026.12.23-045d656/linux/x64/agent-cli-package.tar.gz",
+}
+SOURCE = (NPM | PYPI | TAR)[CLIENT]
+PROOF = Path(os.environ["RUNNER_TEMP"]) / "proof"
+PROOF.mkdir()
+KIT = Path(tempfile.mkdtemp(dir="/tmp"))
+os.chdir(KIT)
+info = {"client": CLIENT, "source": SOURCE, "scope": "Offline startup only, no keystrokes"}
+
+
+def received():
+    return sum(int(p.read_text()) for p in Path("/sys/class/net").glob("*/statistics/rx_bytes"))
+
+
+initial = received()
+deadline = time.monotonic() + 130
+
+
+def stage(*cmd):
+    # Packages are fetched without lifecycle scripts. Python dependencies are wheel-only.
+    with tempfile.TemporaryFile() as log:
+        p = subprocess.Popen(cmd, stdout=log, stderr=log, start_new_session=True)
+        while p.poll() is None:
+            if time.monotonic() > deadline or received() - initial > 450_000_000:
+                os.killpg(p.pid, signal.SIGKILL)
+                p.wait()
+                raise RuntimeError("download budget")
+            time.sleep(.2)
+        if p.returncode:
+            log.seek(0)
+            msg = log.read().decode(errors="ignore")
+            cause = re.search(r"No matching distribution found for [\w.-]+|HTTP \d{3}|error: \d{3}|ETARGET|E404|ENOSPC", msg)
+            raise RuntimeError(cause[0] if cause else f"{cmd[0]} status {p.returncode}")
+
+
+def prepare():
+    if CLIENT in PYPI:
+        stage("python3", "-m", "pip", "install", "--disable-pip-version-check", "--only-binary=:all:",
+              "--target", str(KIT), SOURCE)
+        return ["python3", "/kit/bin/" + CLIENT]
+    if CLIENT in JS or CLIENT == "openclaw":
+        shutil.copy2(shutil.which("node"), KIT / "node")
+    if CLIENT == "openclaw":
+        stage("npm", "install", "--prefix", str(KIT), "--ignore-scripts", "--no-audit",
+              "--no-fund", "--omit=optional", SOURCE)
+        return ["/kit/node", "/kit/node_modules/openclaw/openclaw.mjs"]
+    if CLIENT in TAR:
+        stage("curl", "-fsSL", "--proto", "=https", "--max-time", "90",
+              "--max-filesize", "400000000", SOURCE, "-o", "release.tgz")
+    else:
+        stage("npm", "pack", "--ignore-scripts", "--silent", SOURCE)
+    archive = next(KIT.glob("*.tgz"))
+    stage("tar", "-xzf", str(archive), "--no-same-owner")
+    archive.unlink()
+    if CLIENT in JS:
+        return ["/kit/node", "/kit/package/" + JS[CLIENT]]
+    if CLIENT == "cursor-cli":
+        binary = next(KIT.rglob("cursor-agent"))
+    else:
+        binary = max((p for p in KIT.rglob("*") if p.is_file() and not p.is_symlink()),
+                     key=lambda p: p.stat().st_size)
+    binary.chmod(0o755)
+    return ["/kit/" + str(binary.relative_to(KIT))]
+
+
+def isolated(command, seconds):
+    env = dict(HOME="/tmp/home", USER="nobody", TERM="xterm-256color", COLORTERM="truecolor",
+               PATH="/kit:/usr/bin:/bin", PYTHONPATH="/kit", LANG="C.UTF-8", SHELL="/bin/sh",
+               DO_NOT_TRACK="1", DISABLE_TELEMETRY="1", CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1",
+               DISABLE_AUTOUPDATER="1", OPENCODE_DISABLE_AUTOUPDATE="1", OPENCODE_DISABLE_MODELS_FETCH="1")
+    args = ["sudo", "-n", "timeout", "-k", "2s", f"{seconds}s", "bwrap", "--die-with-parent",
+            "--unshare-all", "--uid", "65534", "--gid", "65534", "--cap-drop", "ALL",
+            "--ro-bind", "/usr", "/usr", "--symlink", "usr/bin", "/bin", "--symlink", "usr/lib", "/lib",
+            "--symlink", "usr/lib64", "/lib64", "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp",
+            "--ro-bind", "/etc/passwd", "/etc/passwd", "--ro-bind", str(KIT), "/kit",
+            "--chdir", "/tmp", "--clearenv"]
+    for k, v in env.items():
+        args.extend(["--setenv", k, v])
+    # Fail closed if the sandbox is unavailable. Do not attach a runner home, repo, agent socket or token.
+    args.extend(["--", "/bin/sh", "-ec", 'test "$(id -u)" = 65534 && test "$(ls /sys/class/net 2>/dev/null || :)" = "" || exit 71; '
+                 'test "$(wc -l < /proc/net/dev)" = 3 || exit 72; mkdir -m700 "$HOME" /tmp/demo; cd /tmp/demo; exec "$@"',
+                 "probe", *command])
+    screen = pyte.Screen(118, 32)
+    stream = pyte.ByteStream(screen)
+    master, slave = pty.openpty()
+    fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 32, 118, 0, 0))
+    proc = subprocess.Popen(args, stdin=slave, stdout=slave, stderr=slave, start_new_session=True)
+    os.close(slave)
+    budget = 1_000_000
+    end = time.monotonic() + seconds + 4
+    while budget > 0 and time.monotonic() < end:
+        if not select.select([master], [], [], .1)[0]:
+            if proc.poll() is not None:
+                break
+            continue
+        try:
+            chunk = os.read(master, 8192)
+        except OSError:
+            break
+        if not chunk:
+            break
+        stream.feed(chunk)
+        budget -= len(chunk)
+    os.close(master)
+    return proc.wait(timeout=seconds + 4), screen.display
+
+
+# Allowlisted text at actual PTY positions. No arbitrary text, paths, codes, QR blocks or URLs.
+labels = re.compile(r"\b(?:welcome|start|login|log in|sign in|authentication|authenticate|authorize|api key|"
+                    r"trust|folder|enter|exit|continue|press|select|theme|model|provider|command|settings|"
+                    r"permission|workspace|help|esc|ctrl|tab|shift|ready|chat|agent|tools|session|build|plan|"
+                    r"claude|codex|openai|opencode|kimi|gemini|aider|hermes|cursor|copilot|github|qwen|"
+                    r"openclaw|goose|droid|factory|amp|crush|error|failed|missing|not found|denied|"
+                    r"cannot find module|no module named|bwrap|traceback|offline|disconnected|configure|setup)\b", re.I)
+
+
+def evidence(rows):
+    image = Image.new("RGB", (1200, 680), "#13171f")
+    draw = ImageDraw.Draw(image)
+    font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 16)
+    draw.text((10, 5), f"{CLIENT}   {info['version']}   |   118 x 32 PTY, allowlisted labels only", "#95d6ef", font)
+    hits = set()
+    for y, line in enumerate(rows):
+        for match in labels.finditer(line):
+            draw.text((10 + 10 * match.start(), 30 + 20 * y), match[0], "#ecedff", font)
+            hits.add(match[0].lower())
+    image.save(PROOF / "startup.png")
+    return sorted(hits)
+
+
+try:
+    cmd = prepare()
+    stage("chmod", "-R", "a+rX", str(KIT))
+    info["version_exit"], version = isolated([*cmd, "--version"], 12)
+    m = re.search(r"\b[vV]?(\d{1,4}\.\d{1,3}\.\d{1,12})\b", " ".join(version))
+    info["version"] = m[1] if m and info["version_exit"] == 0 else None
+    info["version_labels"] = sorted(set(labels.findall(" ".join(version))))
+    options = {"goose": ["session"], "openclaw": ["tui"], "claude": ["--tools", ""],
+               "aider": ["--no-git", "--no-check-update", "--no-analytics"]}
+    info["exit"], rows = isolated(cmd + options.get(CLIENT, []), 14)
+    info["labels"] = evidence(rows)
+except (RuntimeError, OSError, StopIteration, subprocess.TimeoutExpired) as exc:
+    info["failure"] = str(exc) if type(exc) is RuntimeError else type(exc).__name__
+finally:
+    info["received_mb"] = round((received() - initial) / 1e6, 1)
+    (PROOF / "result.json").write_text(json.dumps(info, indent=2) + "\n")
+    print(json.dumps(info))
+    shutil.rmtree(KIT)
+if not info.get("version") or not info.get("labels") or info.get("exit") not in (0, 124):
+    sys.exit(1)

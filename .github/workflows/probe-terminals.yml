@@ -1,0 +1,41 @@
+name: Offline terminal launch probes
+on:
+  push:
+    branches: [proof-terminal]
+    paths: ['.github/workflows/probe-terminals.yml', 'tools/probe-terminals.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+jobs:
+  probe:
+    if: github.repository == 'jiaqinq/tintshell'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        client: [terminal, claude, gemini, opencode, opencode-v1, kimi, qwen, aider, hermes, copilot-cli, cursor-cli, openclaw, droid, goose, amp, crush]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Prepare terminal emulator and isolation
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends bubblewrap python3-pyte python3-pil fonts-dejavu-core python3-pip
+      - name: Stage release and start offline without input
+        env:
+          CLIENT: ${{ matrix.client }}
+        run: /usr/bin/python3 tools/probe-terminals.py
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: terminal-${{ matrix.client }}
+          path: ${{ runner.temp }}/proof/
+          retention-days: 7
+          if-no-files-found: warn
