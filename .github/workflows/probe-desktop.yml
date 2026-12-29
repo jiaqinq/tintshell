@@ -1,0 +1,46 @@
+name: OpenAI desktop window on a clean display
+on:
+  workflow_dispatch:
+  push:
+    branches: [proof-desktop]
+permissions:
+  contents: read
+jobs:
+  window:
+    if: github.repository == 'jiaqinq/tintshell'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Fetch the public Linux desktop release without running any application
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          mkdir -p desktop-test/{home,proof,pkg,workspace}
+          cd desktop-test
+          curl -fsSL --proto '=https' --proto-redir '=https' --retry 2 --max-time 145 \
+            'https://persistent.oaistatic.com/codex-app-prod/linux/deb/latest/chatgpt_amd64.deb' -o chatgpt.deb
+          test "$(dpkg-deb -f chatgpt.deb Package)" = chatgpt
+          dpkg-deb -f chatgpt.deb Package Version Architecture | tee proof/version.txt
+          sha256sum chatgpt.deb | tee -a proof/version.txt
+          dpkg-deb -x chatgpt.deb pkg
+          grep -h ^Exec= pkg/usr/share/applications/*.desktop
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb xdotool openbox imagemagick libnss3 libasound2t64 libgtk-3-0t64 libgbm1 libnotify4 libsecret-1-0 xdg-utils fonts-noto-cjk
+      - name: Start the official app offline and capture only its own window
+        run: |
+          sudo unshare --net -- bash -euc '
+            ip link set lo up
+            exec runuser -u "$1" -- env -i LANG=C.UTF-8 PATH=/usr/local/bin:/usr/bin:/bin HOME="$2/desktop-test/home" \
+              RUNNER_TEMP="$2" RUNNER_ENVIRONMENT="$3" GITHUB_ACTIONS="$4" RUNNER_OS="$5" \
+              dbus-run-session -- xvfb-run -a -s "-screen 0 1560x980x24" bash "$6/tools/probe-desktop.sh"
+          ' probe "$(id -un)" "$RUNNER_TEMP" "$RUNNER_ENVIRONMENT" "$GITHUB_ACTIONS" "$RUNNER_OS" "$GITHUB_WORKSPACE"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: desktop-window
+          path: ${{ runner.temp }}/desktop-test/proof/
+          retention-days: 7
+          if-no-files-found: warn
