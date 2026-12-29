@@ -51,7 +51,11 @@ node site.cjs
 
 ## 适配范围发现
 
-先用 `agents` 发现可选的助手与导出格式。CLI 和社区使用 `tintshell-v1` 配色。网页中的完整作品另用 `tintshell-scene-v1`，其中可能含用户的壁纸和贴纸，不要作为配色投稿或传入 CLI。组件样式、动效和模拟权限仅在彩壳中展示，不能当作真实助手的权限或推理配置。需要完整作品时请在设计器「作品存取」中保存 JSON 或独立 HTML。
+先用 `agents` 发现可选的助手与导出格式。社区及常规命令使用 `tintshell-v1` 配色。唯有 `make` 还可以读取用户主动交付的 `tintshell-scene-v1` 完整作品，限 40 MiB。它忽略壁纸、贴纸、权限和模型参数，只转换支持的外观字段。不要将完整作品作为配色投稿。
+
+使用 `node cli.cjs make claude`、`node cli.cjs make vsix` 或 `node cli.cjs make bundle`，从标准输入提供 JSON。输出对象包含 `filename`、`encoding`（utf8 或 base64）和 `content`。可用 Node 的 `Buffer.from(result.content, result.encoding)` 解码。单格式结果的 `mapped` 和 `skipped` 分别列出采用与未采用的组件属性。跨软件 ZIP 在 index.json 中记录每个格式的结果。早期作品缺少 bindings 时仅采用命名组件，在网页打开后重新保存可补全当前场景的点选映射。
+
+以独占创建方式把交付文件保存在工作区。不要运行应用、修改配置或替用户安装。另有可选的 WezTerm 图层包由用户在网页中主动生成，可能包含个人图片。真实窗口的复核只使用 GitHub 托管的临时环境和公开的合成样例。
 
 调用 `node cli.cjs agents` 或读取站点的 [catalog.json](https://jiaqinq.github.io/tintshell/catalog.json) 获取 profiles 和 targets。按 profiles 中的 kind 告知用户实际范围。
 

@@ -18,7 +18,7 @@ const targets=Object.keys(formats.labels);
 const presetIds=palette.presets.map(t=>t.id);
 const options=['name','opacity',...palette.keys];
 const describe={
-  name:'TintShell',version:'0.3.0',format:'tintshell-v1',offline:true,
+  name:'TintShell',version:'0.4.0',format:'tintshell-v1',offline:true,
   commands:{
     list:'List all built-in palettes as JSON',
     agents:'List Agent IDs, direct formats, host-only fallbacks and available terminal formats',
@@ -31,6 +31,7 @@ const describe={
     check:'Read stdin. Report minimum contrast on solid background and surface (JSON)',
     fix:'Read stdin. Print an adjusted theme document',
     export:'export <target-or-agent-id> [--host <terminal>]. Read stdin, emit raw content. For terminal-only aliases the default is windows-terminal',
+    make:'make <target-or-agent-id|vsix|bundle>. Read a palette or scene (max 40 MiB). JSON result includes filename, encoding, content and mapping details. Never installs.',
     preview:'Read stdin. Emit a single offline HTML designer with this theme preloaded'
   },
   presets:presetIds,fields:options,targets,stdin:'UTF-8 JSON, 32768 bytes maximum',
@@ -48,19 +49,29 @@ function validate(t) {
   return palette.normalize(t);
 }
 
-async function readInput() {
+async function readInput(scene=false) {
   if(process.stdin.isTTY)throw new Error('Pipe a tintshell-v1 JSON document to stdin');
   const chunks=[];
   let bytes=0;
   for await(const chunk of process.stdin) {
     bytes+=chunk.length;
-    if(bytes>32768) throw new Error('Theme exceeds 32 KiB');
+    if(bytes>(scene?40*1024*1024:32768)) throw new Error(scene?'Scene exceeds 40 MiB':'Theme exceeds 32 KiB');
     chunks.push(chunk);
   }
   let doc;
   try {doc=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks)));}
   catch {throw new Error('Expected UTF-8 JSON on stdin');}
+  if(scene&&doc?.format==='tintshell-scene-v1'){
+    const parts=TintStudio.cleanParts(doc.parts);
+    const bindings={};
+    for(const key of Object.keys(parts)){
+      const role=doc.bindings?.[key];
+      if(key.startsWith(doc.target+':'+doc.scene+':')&&typeof role==='string'&&/^[a-zA-Z]{1,24}$/.test(role))bindings[key]=role;
+    }
+    return {theme:validate(doc.theme),parts,bindings};
+  }
   if(doc?.format!=='tintshell-v1'||Object.keys(doc).length!==2)throw new Error('Expected a tintshell-v1 document');
+  if(scene)return {theme:validate(doc.theme),parts:{},bindings:{}};
   return validate(doc.theme);
 }
 
@@ -92,6 +103,19 @@ async function main([cmd,...args]) {
        profile?.kind==='terminal' && [profile.format,...profile.alternatives].includes(host)))
       throw new Error('Use --host only for terminal-hosted agents. See node cli.cjs agents');
     return formats.build(host||key,await readInput()).content;
+  }
+  if(cmd==='make'){
+    if(args.length!==1)throw Error('Expected a theme format, Agent ID, or vsix');
+    require('./studio.js');require('./zip.js');require('./native-parts.js');require('./vscode-pack.js');require('./delivery.js');
+    const {theme,parts,bindings}=await readInput(true);
+    if(args[0]==='bundle'){
+      const file=TintDelivery.bundle(theme,parts,bindings);
+      return {format:'bundle',filename:file.filename,mime:file.mime,encoding:'base64',content:Buffer.from(file.content).toString('base64')};
+    }
+    const {file,mapped,skipped,format}=TintDelivery.compile(args[0],theme,parts,bindings);
+    const binary=file.content instanceof Uint8Array;
+    return {format,filename:file.filename,mime:file.mime,mapped,skipped,encoding:binary?'base64':'utf8',
+      content:binary?Buffer.from(file.content).toString('base64'):file.content};
   }
   if(cmd==='pick' || cmd==='draft'){
     const items=require('./community.cjs').readCommunity();

@@ -11,6 +11,7 @@ function bundle(readText) {
   const art = new Map();
   optional.add('codex-preview.js');
   optional.add('codex-preview.css');
+  for(const file of ['zip.js','native-parts.js','vscode-pack.js','terminal-pack.js','motion-gif.js','layers.js','delivery.js','install.js','delivery.css'])optional.add(file);
 
   function inlineArt(source) {
     // Only replace quoted, literal paths in the palette. Keep the original SVG
@@ -54,7 +55,8 @@ function bundle(readText) {
 }
 
 function render(root = __dirname, theme) {
-  const html=bundle(file => fs.readFileSync(path.join(root, file), 'utf8'));
+  const html=bundle(file => fs.readFileSync(path.join(root, file), 'utf8')).replace(/'docs\/(pi|vscode)\.png'/g,(_,name)=>
+    "'data:image/png;base64,"+fs.readFileSync(path.join(root,'docs',name+'.png')).toString('base64')+"'");
   const dir=path.join(root,'community');
   const attrs=[];
   const data=(name,value)=>attrs.push(' data-'+name+'="'+Buffer.from(JSON.stringify(value),'utf8').toString('base64')+'"');

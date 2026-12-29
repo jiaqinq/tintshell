@@ -138,3 +138,25 @@ test('malformed stdin, wrong format, incomplete data and invalid colors fail wit
   run(['export', 'codex'], JSON.stringify(palette({ danger: '#12345X' })), 2);
   run(['check'], JSON.stringify(palette({ text: null })), 2);
 });
+
+test('make reports the actual saved role, omits source media and never applies a file',()=>{
+  const data={...palette(),format:'tintshell-scene-v1',target:'claude',scene:'chat',
+    wall:'data:image/png;base64,YWJj',stickers:[{kind:'text',value:'UNPUBLISHED'}],
+    parts:{ask:{background:'#382243',radius:15},'claude:chat:1.2':{background:'#1389AC'}},
+    bindings:{'claude:chat:1.2':'ask'}};
+  const result=JSON.parse(run(['make','claude'],JSON.stringify(data)));
+  assert.equal(result.encoding,'utf8');
+  assert.equal(JSON.parse(result.content).overrides.userMessageBackground,'#1389AC');
+  assert.deepEqual(result.mapped,['claude:chat:1.2.background']);
+  assert.deepEqual(result.skipped,['ask.background','ask.radius']);
+  assert.doesNotMatch(result.content,/UNPUBLISHED|data:image/);
+  const vsix=JSON.parse(run(['make','vsix'],JSON.stringify(palette())));
+  assert.equal(vsix.encoding,'base64');
+  assert.match(vsix.filename,/\.vsix$/);
+  assert.equal(Buffer.from(vsix.content,'base64').readUInt32LE(),0x04034b50);
+  const bundle=JSON.parse(run(['make','bundle'],JSON.stringify(data)));
+  assert.match(bundle.filename,/\.zip$/);
+  assert.doesNotMatch(Buffer.from(bundle.content,'base64').toString('utf8'),/UNPUBLISHED|data:image/);
+  run(['make','codex'],JSON.stringify({...data,parts:{bar:{color:'blue'}}}),2);
+  run(['make','unsupported'],JSON.stringify(palette()),2);
+});

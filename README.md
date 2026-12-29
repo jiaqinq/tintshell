@@ -1,5 +1,9 @@
 # TintShell 彩壳
 
+[![GitHub 成品文件下载次数](https://jiaqinq.github.io/tintshell/deliveries.svg)](https://github.com/jiaqinq/tintshell/releases)
+
+此处按文件分发次数计量服务量。仅合计 GitHub 正式发行版的 HTML、JSON、ZIP 和 VSIX 下载计数，约每六小时更新。[查看总数与统计时间](https://jiaqinq.github.io/tintshell/deliveries.json)。重复和自动下载可能计入，不能据此推算人数。彩壳不设置访客标识，不上报访问、编辑、导出或作品内容。
+
 **[打开在线设计器](https://jiaqinq.github.io/tintshell/)** · [社区投稿](COMMUNITY.md) · [Agent 接口](AGENTS.md) · [配色目录 JSON](https://jiaqinq.github.io/tintshell/catalog.json) · [导出指南](FORMATS.md)
 
 从一张图或一套社区主题开始，为编程助手调出自己的配色。切换对话、代码、差异和日志，看看同一组颜色在不同场景下是否好读。你可以把配色交给朋友或 Agent 继续修改。
@@ -7,6 +11,21 @@
 TintShell is an offline-capable theme designer for coding agents. Remix palettes in the browser or with the Node.js CLI, then export the results for manual use.
 
 [![彩壳设计器，左侧选择主题，中间预览编程助手，右侧编辑颜色并检查对比度](docs/preview.png)](https://jiaqinq.github.io/tintshell/)
+
+## 把主题用到软件里
+
+选好助手和配色，点「导出预览」核对能写入文件的样式，再点「应用到软件」。可展开组件清单查看哪些修改能映射到原生字段、哪些只能留在设计稿。控件布局是模拟的。切换到「实测截图」可以对照固定版本的真实窗口。
+
+| 目标 | 使用方法 |
+| --- | --- |
+| Codex、Claude Code、Pi、Gemini CLI 等 | 下载对应文件，按窗口内的指引导入。详见[支持的组件字段](NATIVE.md)及[格式说明](FORMATS.md)。 |
+| VS Code 与兼容编辑器 | 选择 [VSIX 主题包](VSIX.md)，在扩展视图中选择「从 VSIX 安装」，再选择主题。仅含颜色声明，不包含运行脚本。 |
+| 给终端助手加壁纸和动图 | 在终端类入口选择[壁纸与动态贴纸](TERMINAL.md)，解压后通过独立 WezTerm 窗口使用。文字和静态贴纸的动作会编码为 GIF。终端层显示在文字下面。 |
+| 一次导出多个目标 | 「下载跨软件配色包」包含 20 个软件和宿主配色文件、一个 VSIX、说明和索引。只取需要的格式。 |
+
+### 真实窗口验证
+
+[隔离运行记录](https://github.com/jiaqinq/tintshell/actions/runs/52534869308)使用 GitHub 托管的 Ubuntu 临时环境和「暮色山岚」。[VS Code 1.151.1](docs/vscode.png) 已安装并选中 VSIX，核对了实际窗口中的编辑器底色、关键字和字符串色。[Pi 1.12.0](docs/pi.png) 在 WezTerm 20240203 中加载了彩壳主题，设置页显示所选名称。对照[第二帧](docs/pi-second.png)可见星形贴纸转动。测试没有登录或连接模型。其他客户端的文件经过结构验证，实际显示仍需对照相应版本。
 
 ## 设计完整界面
 
@@ -22,7 +41,7 @@ TintShell is an offline-capable theme designer for coding agents. Remix palettes
 | 组件、模拟选项、场景、动态、壁纸与贴纸 | 「作品存取」保存 `.scene.json`，在同一入口导入继续编辑 |
 | 可直接打开的动态演示 | 在线版或单文件版中选择「作品存取 → 导出独立演示」获取 HTML |
 
-**完整作品 JSON 和演示 HTML 包含个人图片，分享前请先检查。** 配色文件、客户端导出、投稿文件均排除个人图片和组件设置。社区目前收录配色。不同客户端支持的主题字段各异，无法通用还原彩壳中的动效、布局和任意组件样式。
+**完整作品、演示 HTML 和 WezTerm 图层包可能包含个人图片，分享前请检查。** 投稿、普通配色和跨软件配色包不包含用户图片。客户端主题仅写入该格式支持的组件字段。不同软件支持范围各异，无法通用还原任意动效和布局。导出不会调整模型或授予权限。
 
 ## 试着改一套主题
 
@@ -82,7 +101,7 @@ CLI 通过标准输入和输出交换数据。`preview` 可生成预载配色的
 
 ## 离线使用、构建与验证
 
-将[在线设计器](https://jiaqinq.github.io/tintshell/)的页面源码另存为 `TintShell.html`，双击即可离线使用。页面内嵌六幅原创插画、编辑器和当次发布的社区数据。
+从 [GitHub Releases](https://github.com/jiaqinq/tintshell/releases/latest) 下载 `TintShell.html`，双击即可离线使用。页面内嵌六幅原创插画、实测截图、编辑器和当次发布的社区数据。
 
 也可以下载[仓库源码](https://github.com/jiaqinq/tintshell)，在根目录运行以下命令。常规构建和单元测试无需安装依赖。
 
@@ -100,6 +119,7 @@ node site.cjs
 npm install --prefix .qa --no-save --no-package-lock --ignore-scripts playwright-core@1.56.1
 node tests/browser.cjs
 node tests/studio-browser.cjs
+node tests/delivery-browser.cjs
 ```
 
 第二组浏览器测试覆盖组件点选、撤销与重做、滑条和权限模拟、动图与图层、完整作品回读及投稿数据范围。预览布局参考了 [Claude Code 交互说明](https://code.claude.com/docs/en/interactive-mode)、[Cursor 编辑器](https://cursor.com/changelog/2-0)、[VS Code 助手面板](https://code.visualstudio.com/docs/agents/run/chat-view)、[JetBrains AI Chat](https://www.jetbrains.com/help/ai-assistant/ai-chat.html) 和 [Zed Agent Panel](https://zed.dev/docs/ai/agent-panel) 的公开资料。预览会根据窗口尺寸调整，不保证与某个客户端版本逐像素一致。

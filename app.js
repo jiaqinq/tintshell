@@ -45,6 +45,42 @@ try {
 let library='presets',target='codex',scene='chat',shown=true;
 let state={theme:presets[0],base:presets[0]},back=[],ahead=[],draft=null;
 let studio;
+let nativeMode=false;
+function deliver(format){
+  if(format==='bundle')return TintDelivery.bundle(state.theme,state.parts,studio?.bindings());
+  return TintDelivery.compile(format,state.theme,state.parts,studio?.bindings());
+}
+function projection(bindings){
+  const canvas=$('#canvas'),mock=$('.mock');
+  if(nativeMode==='wezterm'&&canvas.dataset.layout!=='tui')nativeMode=true;
+  const layered=nativeMode==='wezterm';
+  TintLayers.preview(layered?state.stickers:null,layered&&studio?.isPlaying(),toast);
+  const actual=nativeMode?TintDelivery.compile(defaultOutput(),state.theme,state.parts,bindings):null;
+  const theme=actual?.view.theme||state.theme;
+  canvas.classList.toggle('native',!!nativeMode);
+  canvas.classList.toggle('wez',layered);
+  if(layered){
+    const host=TintDelivery.compile('windows-terminal',state.theme,state.parts,bindings).view.theme;
+    canvas.style.background=host.bg;
+    theme.bg=host.bg;
+  }else canvas.style.background=shown&&!state.wall&&!art[state.theme.id]?'linear-gradient(140deg,'+theme.accent+','+theme.bg+')':'';
+  for(const k of keys)mock.style.setProperty('--'+k,theme[k]);
+  mock.style.setProperty('--strength',theme.opacity+'%');
+  $('#fitLabel').textContent=layered?'模拟 WezTerm 背景层':actual?'模拟布局 · '+actual.mapped.length+' 项组件设置已映射':'自由设计 · 模拟布局';
+  $('#designView').setAttribute('aria-pressed',!nativeMode);
+  $('#nativeView').setAttribute('aria-pressed',!!nativeMode);
+  $('#nativeView').textContent=layered?'终端图层':'导出预览';
+  $('#wall').disabled=$('#motion').disabled=nativeMode===true;
+  return actual?.view;
+}
+function setMode(value){
+  nativeMode=value;
+  preview();
+}
+$('#designView').onclick=()=>setMode(false);
+$('#nativeView').onclick=()=>setMode(true);
+$('#pick').addEventListener('click',()=>{if(nativeMode)setMode(false);});
+$('[data-pane=stickers]').addEventListener('click',()=>{if(nativeMode)setMode(false);});
 const clients=TintFormats.labels;
 const profiles=TintFormats.profiles;
 let preferredTerminal='windows-terminal';
@@ -351,13 +387,14 @@ for (const [label,formats] of Object.entries(TintFormats.groups)) {
 function prepare(format) {
   const t=state.theme;
   const palette=format==='palette';
-  output=TintFormats.build(format,t);
+  const result=deliver(format);
+  output=result.file;
   $('#formats').value=format;
   if(TintFormats.groups['终端'].includes(format))preferredTerminal=format;
   const profile=profiles[target];
   const host=profile.kind!=='direct'&&format===defaultOutput();
   const category=profile.kind==='terminal'?'终端':'编辑器';
-  const scope=host?profile.name+' 仅预览'+category+'配色。':'';
+  const scope=host?profile.name+' 使用'+category+'配色。':'';
   $('#shortcuts button').textContent=profile.kind==='direct'?profile.name:category+'配色';
   $$('#shortcuts button').forEach(b=>b.setAttribute('aria-pressed',format===(b.dataset.out==='active'?defaultOutput():b.dataset.out)));
   $('#file').textContent=output.filename;
@@ -368,7 +405,9 @@ function prepare(format) {
   $('#copy').hidden=card;
   $('#content').hidden=card;
   if(card)$('#cardPreview').src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(output.content);
-  $('#note').textContent=card?'仅含主题名称、配色和生成的插画。请确认名称中不含隐私。':palette?'彩壳专用文件，不包含原图或本机路径。':'仅生成主题内容，不写入客户端。壁纸和不透明度只用于预览。'+(inspect(t).failed?' 当前有低对比度颜色。':'');
+  $('#note').textContent=card?'仅含主题名称、配色和生成的插画。请确认名称中不含隐私。':palette?'彩壳专用文件，不包含原图或本机路径。':'已映射 '+result.mapped.length+' 项组件设置，未映射 '+result.skipped.length+' 项。不附带图片。'+(inspect(t).failed?' 当前有低对比度颜色。':'');
+  $('#openInstall').hidden=card||palette||format==='css';
+  $('#openInstall').onclick=()=>{$('#delivery').close();installer.open(format);};
 }
 $('#export').onclick=()=>{prepare(defaultOutput());$('#delivery').showModal();};
 $('#formats').onchange=()=>prepare($('#formats').value);
@@ -492,14 +531,16 @@ if(startup){
   const t=convert(JSON.stringify(startup));
   state={theme:t,base:t};
 }
-studio=TintStudio.mount({toast,get:()=>state,edit,client:()=>target,scene:()=>scene});
+studio=TintStudio.mount({toast,get:()=>state,edit,client:()=>target,scene:()=>scene,project:projection});
+const installer=TintInstall.mount({deliver,saveDownload,toast,defaultOutput,setMode,help,
+  current:()=>({target,state,shown,motion:studio.isPlaying()})});
 const projectDialog=$('#projectDialog');
 $('#projectOpen').onclick=()=>projectDialog.showModal();
 $('#fullWork').onclick=()=>{$('#delivery').close();projectDialog.showModal();};
 function sceneFile(){
   const {theme,wall=null,origin='',stickers=[],parts={},effort=2,policy=0}=state;
   return JSON.stringify({format:'tintshell-scene-v1',theme:normalize(theme),wall,origin,stickers,parts,
-    effort,policy,target,scene,shown,motion:studio.isPlaying()});
+    bindings:studio.bindings(),effort,policy,target,scene,shown,motion:studio.isPlaying()});
 }
 function restoreScene(doc){
   if(doc?.format!=='tintshell-scene-v1'||typeof doc.target!=='string'||!Object.hasOwn(profiles,doc.target)||!['chat','code','diff','log'].includes(doc.scene)||
@@ -508,6 +549,7 @@ function restoreScene(doc){
   const theme=normalize(doc.theme),stickers=TintStickers.normalize(doc.stickers),parts=TintStudio.cleanParts(doc.parts);
   const origin=gallery.some(x=>x.slug===doc.origin)?doc.origin:'';
   const previousView=viewState();
+  nativeMode=false;
   target=doc.target;scene=doc.scene;shown=doc.shown!==false;
   $('#wall').setAttribute('aria-pressed',shown);
   commit({theme,base:theme,stickers,parts,origin,wall:doc.wall,policy:doc.policy,effort:doc.effort},previousView);

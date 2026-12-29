@@ -54,7 +54,8 @@
    if(val.startsWith('rgb'))return '#'+nums.slice(0,3).map(k=>Number(k).toString(16).padStart(2,'0')).join('');
    return fallback;
  };
- function mount({toast,get,edit,client,scene}){
+ // Convert the selected node to a theme role only when it is a known component.
+ function mount({toast,get,edit,client,scene,project}){
    const canvas=$('#canvas'),mock=$('.mock'),pane=$('#partFields'),ambience=TintAmbience.mount($('#ambience'));
    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
    let motion=!reduced.matches,section='palette',part='frame',picking=false,undoStyle=[],textQueue=0;
@@ -80,10 +81,19 @@
      undoStyle.push(()=>el.style.setProperty(name,prev,importance));
      el.style.setProperty(name,value,'important');
    }
-   function apply(){
+   function bindings(){
+     const roles={};
+     for(const key of Object.keys(get().parts||{})){
+       if(!key.startsWith(keyPrefix()))continue;
+       const el=locate(key)[0];
+       const name=el&&Object.keys(groups).find(id=>el.matches(groups[id][1]));
+       if(name)roles[key]=name;
+     }
+     return roles;
+   }
+   function apply(all){
      for(const revert of undoStyle.reverse())revert();
      undoStyle=[];
-     const all=get().parts||{};
      for(const [id,style] of Object.entries(all).sort(([a],[b])=>Number(a.includes(':'))-Number(b.includes(':')))){
        for(const el of locate(id)){
          for(const [k,v] of Object.entries(style)){
@@ -97,7 +107,9 @@
            paint(el,'background-color',base+Math.round(style.backgroundAlpha*2.55).toString(16).padStart(2,'0'));
          }
          if(style.borderColor||style.borderWidth!=null||style.line){
-           paint(el,'border-style',style.line||'solid');if(style.borderWidth==null)paint(el,'border-width','1px');
+           if(!canvas.classList.contains('native')){
+             paint(el,'border-style',style.line||'solid');if(style.borderWidth==null)paint(el,'border-width','1px');
+           }
          }
          if(style.shadow!=null||style.shadowColor){
            const blur=style.shadow??10;
@@ -229,7 +241,7 @@
    function stream(){
      cancelAnimationFrame(textQueue);finish();
      const text=$('#preview [data-typing]'),result=$('#preview [data-reveal]');
-     if(!text||!motion)return;
+     if(!text||!motion||canvas.classList.contains('native'))return;
      const letters=Array.from(text.textContent);
      const start=performance.now();
      const ghost=document.createElement('span');
@@ -252,11 +264,12 @@
    }
    function sync(refresh=false){
      const s=get();
-     controls();apply();
+     const projection=project?.(bindings());
+     controls();apply(projection?.parts||s.parts||{});
      stickers.sync(s.stickers||[],motion);
      $('#motion').setAttribute('aria-pressed',motion);
      canvas.classList.toggle('playing',motion);
-     ambience.update({id:s.theme.id,accent:s.theme.accent,enabled:motion&&$('#wall').getAttribute('aria-pressed')==='true'});
+     ambience.update({id:s.theme.id,accent:s.theme.accent,enabled:!projection&&motion&&$('#wall').getAttribute('aria-pressed')==='true'});
      if(refresh&&section==='parts')fields();
    }
    function play(on){
@@ -269,7 +282,7 @@
      menu(false);sync(true);stream();
    }
    show('palette');
-   return {sync,sceneChanged,play,isPlaying:()=>motion,stickerMode:()=>section==='stickers',importPictures:stickers.files};
+   return {sync,sceneChanged,play,bindings,isPlaying:()=>motion,stickerMode:()=>section==='stickers',importPictures:stickers.files};
  }
  globalThis.TintStudio={mount,cleanParts};
 })();

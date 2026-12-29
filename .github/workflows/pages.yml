@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '43 */6 * * *'
 
 permissions:
   contents: read
@@ -22,6 +24,9 @@ jobs:
       - run: node --test
       - run: node build.cjs
       - run: node site.cjs
+      - name: Build public file-delivery badge
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: node tools/deliveries.cjs
       - uses: actions/upload-pages-artifact@v4
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:

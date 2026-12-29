@@ -18,7 +18,7 @@ wezterm --config-file "./wezterm.lua" start --always-new-process
 
 - [终端配色](https://wezterm.org/config/appearance.html#defining-your-own-colors)包括正文、背景、光标、选区和 16 个标准与高亮 ANSI 色槽。自行绘制颜色或不透明底色的终端程序可能遮挡图层。
 - 从下到上依次是主题底色、壁纸、贴纸和终端文字。壁纸居中铺满，宽高比不同时会裁边。贴纸在窗口边缘可能被裁切。文字贴纸和旋转效果由前端预先渲染成图。
-- 动画 GIF 在窗口获得焦点时播放。网页中的飘动、光影和旋转动画不会被转换成终端动画。已有 GIF 的原始字节保留，分享前请确认素材和可能包含的元数据适合公开。
+- 动画 GIF 在窗口获得焦点时播放。网页打开「动态」后，文字和静态贴纸的漂浮、摇摆、呼吸及旋转会编码为循环 GIF。原有 GIF 保留帧与元数据，不叠加旋转等二次动效。动态 WebP 使用静止帧。插画壁纸静态铺底。关闭「动态」后，正常导入的动图使用其静态帧。分享前请确认素材适合公开。
 - 素材通过 [`wezterm.config_dir`](https://wezterm.org/config/lua/wezterm/config_dir.html) 定位。移动目录时请将 `assets` 和 `wezterm.lua` 一起移动。若文字不清晰，降低壁纸或贴纸的不透明度后重新导出。
 
 ## 在前端或 Node 中生成
