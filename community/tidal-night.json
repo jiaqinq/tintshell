@@ -1,0 +1,18 @@
+{
+  "author": "TintShell",
+  "remixOf": null,
+  "format": "tintshell-v1",
+  "theme": {
+    "id": "ocean",
+    "name": "潮汐夜航",
+    "opacity": 94,
+    "bg": "#081F29",
+    "surface": "#123440",
+    "text": "#ECFBF7",
+    "muted": "#9CBCC3",
+    "accent": "#64E3D1",
+    "syntax": "#FFD3A3",
+    "success": "#A6EBA3",
+    "danger": "#FFA9B3"
+  }
+}

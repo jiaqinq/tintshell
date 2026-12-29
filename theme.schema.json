@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "彩壳配色文件 v1",
+  "description": "用于彩壳导入或导出的单个主题。仅保存配色、名称、插画标识和预览不透明度。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "theme"],
+  "properties": {
+    "format": { "type": "string", "const": "tintshell-v1" },
+    "theme": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "name", "opacity", "bg", "surface", "text", "muted",
+        "accent", "syntax", "success", "danger"
+      ],
+      "properties": {
+        "id": {
+          "description": "内置插画标识。自定义配色可使用 custom。",
+          "type": "string",
+          "enum": ["dusk", "ink", "ocean", "grove", "dune", "city", "custom"]
+        },
+        "name": {
+          "description": "显示名称，按 Unicode 码点计数。去除首尾空白，避免控制字符。",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 28,
+          "pattern": "^(?!\\s)(?!.*\\s$)[^\\u0000-\\u001f\\u007f-\\u009f\\u2028-\\u202e\\u2066-\\u2069\\ud800-\\udfff]+$"
+        },
+        "opacity": {
+          "description": "预览面板的不透明度百分比。",
+          "type": "integer",
+          "minimum": 40,
+          "maximum": 100
+        },
+        "bg":      { "$ref": "#/$defs/color", "title": "背景" },
+        "surface": { "$ref": "#/$defs/color", "title": "面板" },
+        "text":    { "$ref": "#/$defs/color", "title": "正文" },
+        "muted":   { "$ref": "#/$defs/color", "title": "次要文字" },
+        "accent":  { "$ref": "#/$defs/color", "title": "强调" },
+        "syntax":  { "$ref": "#/$defs/color", "title": "语法" },
+        "success": { "$ref": "#/$defs/color", "title": "新增" },
+        "danger":  { "$ref": "#/$defs/color", "title": "删除" }
+      }
+    }
+  },
+  "$defs": {
+    "color": {
+      "description": "六位十六进制 sRGB 色值，格式为 #RRGGBB，字母大小写均可。",
+      "type": "string",
+      "minLength": 7,
+      "maxLength": 7,
+      "pattern": "^#[0-9A-Fa-f]{6}$"
+    }
+  }
+}

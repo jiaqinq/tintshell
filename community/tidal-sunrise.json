@@ -1,0 +1,18 @@
+{
+  "author": "TintShell",
+  "remixOf": "tidal-night",
+  "format": "tintshell-v1",
+  "theme": {
+    "id": "ocean",
+    "name": "晨光浅滩",
+    "opacity": 96,
+    "bg": "#FFF9F0",
+    "surface": "#F5ECDD",
+    "text": "#163744",
+    "muted": "#586E77",
+    "accent": "#A7402C",
+    "syntax": "#30589C",
+    "success": "#166751",
+    "danger": "#A02A52"
+  }
+}

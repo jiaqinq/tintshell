@@ -1,0 +1,72 @@
+'use strict';
+
+// Run with "node build.cjs" from a checkout. No bundler or package install needed.
+const fs = require('node:fs');
+const path = require('node:path');
+
+function bundle(readText) {
+  const remaining = new Set(['styles.css', 'color.js', 'exports.js', 'palette.js', 'app.js']);
+  const optional = new Set(['host-exports.js','card.js','formats.js']);
+  const art = new Map();
+
+  function inlineArt(source) {
+    // Only replace quoted, literal paths in the palette. Keep the original SVG
+    // bytes (including fragment IDs) inside a base64 URL that also works in CSS.
+    const result = source.replace(/(['"`])(?:\.\/)?(art\/[^'"`\r\n]*)\1/g, (_, quote, file) => {
+      if (!/^art\/[a-z0-9_-]+\.svg$/i.test(file)) throw new Error('无效插画路径 ' + file);
+      if (!art.has(file)) {
+        const data = Buffer.from(readText(file), 'utf8').toString('base64');
+        art.set(file, 'data:image/svg+xml;base64,' + data);
+      }
+      return quote + art.get(file) + quote;
+    });
+    if (!art.size) throw new Error('palette.js 中没有找到可内嵌的 SVG 插画。');
+    return result;
+  }
+
+  // Match only original tags, never new tags or "$&" etc. inside inserted code.
+  // The entry point uses a stylesheet and ordinary, synchronous classic scripts.
+  const tags = /<link\b[^>]*>|<script\b[^>]*>\s*<\/script\s*>/gi;
+  const output = readText('index.html').replace(tags, tag => {
+    const css = /^<link\b/i.test(tag);
+    if (css && !/\srel\s*=\s*["']stylesheet["']/i.test(tag)) return tag;
+    const src = css ? /\shref\s*=\s*(["'])(.*?)\1/i : /\ssrc\s*=\s*(["'])(.*?)\1/i;
+    const file = src.exec(tag)?.[2].replace(/^\.\//, '');
+    if (!file || css !== file.endsWith('.css') || !(remaining.delete(file) || optional.delete(file))) {
+      throw new Error('无法内嵌资源或资源重复 ' + tag);
+    }
+    let source = readText(file);
+    if (css) {
+      source = source.replace(/<(?=\/style\b)/gi, '\\3c ');
+      return '<style>\n' + source + '\n</style>';
+    }
+    if (file === 'palette.js') source = inlineArt(source);
+    // HTML sees script end tags even inside JS literals. Also avoid entering
+    // the HTML script-data escaped state on a literal comment opener.
+    source = source.replace(/<(?=\/script\b|!--)/gi, '\\x3c');
+    return '<script>\n' + source + '\n</script>';
+  });
+  if (remaining.size) throw new Error('入口缺少资源 ' + [...remaining].join(', '));
+  return output;
+}
+
+function render(root = __dirname, theme) {
+  const html=bundle(file => fs.readFileSync(path.join(root, file), 'utf8'));
+  const dir=path.join(root,'community');
+  const attrs=[];
+  const data=(name,value)=>attrs.push(' data-'+name+'="'+Buffer.from(JSON.stringify(value),'utf8').toString('base64')+'"');
+  if(fs.existsSync(dir))data('community',require('./community.cjs').readCommunity(dir));
+  if(theme)data('tint',{format:'tintshell-v1',theme});
+  return html.replace('<body>',()=>'<body'+attrs.join('')+'>');
+}
+
+function build(root = __dirname) {
+  const html = render(root);
+  const output = path.join(root, 'dist', 'TintShell.html');
+  fs.mkdirSync(path.dirname(output), { recursive: true });
+  fs.writeFileSync(output, html, 'utf8');
+  return output;
+}
+
+if (require.main === module) console.log(build());
+module.exports = { bundle, build, render };

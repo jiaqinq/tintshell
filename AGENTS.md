@@ -1,0 +1,50 @@
+# TintShell Agent 接口
+
+在此目录使用 Node.js 22 即可。运行程序无需安装依赖、启动服务或连接任何已安装的 Agent。开发、验证和演示只使用本项目样例及用户明确提供的配色，禁止探测、启动、安装、修改本机已有 Agent 及其配置、插件、认证或会话。不要自动应用主题、注册工具、发布或代用户投稿。
+
+## 直接使用
+
+```sh
+node cli.cjs --help
+node cli.cjs list
+node cli.cjs schema
+node cli.cjs create dusk --name "Moon" --accent "#CBB6FF" | node cli.cjs check
+node cli.cjs create ink | node cli.cjs fix | node cli.cjs export gemini
+node cli.cjs gallery
+node cli.cjs pick tidal-night | node cli.cjs edit --name "Ocean" | node cli.cjs draft --author "Example" --remix-of tidal-night
+```
+
+所有命令只向标准输出返回结果。需要交给用户时，可将输出保存到工作区未占用的文件。不要覆盖已有文件。以下示例使用 Node.js 的独占创建模式，适合由 Agent 通过 JavaScript 工具直接执行。
+
+```js
+const {execFileSync} = require('node:child_process')
+const {writeFileSync} = require('node:fs')
+const run = (args, input = '') => execFileSync(process.execPath, ['cli.cjs', ...args], {input, encoding:'utf8'})
+const input = run(['create', 'ocean', '--name', 'Tide', '--accent', '#8ECFFF'])
+const fixed = run(['fix'], input)
+const report = JSON.parse(run(['check'], fixed))
+if (report.ok) {
+  writeFileSync('tide.tint.json', fixed, {flag:'wx'})
+  writeFileSync('tide.html', run(['preview'], fixed), {flag:'wx'})
+}
+```
+
+## 命令约定
+
+- 无需对话或确认。程序从命令参数或标准输入接收配色，不搜索本机路径。输入为单份 UTF-8 JSON，允许 BOM，最多 32 KiB。推荐通过进程参数数组和 stdin 传递用户数据，避免拼接命令。
+- `list` 返回预设与导出标识。`create <id>` 基于预设创建。`edit` 从标准输入读取配色。两者都可选传 `--name`、`--opacity` 和 `--bg` 等八个颜色。颜色须为六位十六进制并带井号。名称最多 28 个 Unicode 码点。预览不透明度为 40 到 100 的整数。
+- `check` 输出 JSON。退出码 0 表示通过，1 表示某些色值对比度偏低。检查比较纯色背景和面板，取较低比值。文字目标 4.5，次要文字参考 3。不要据此保证所有实际界面都符合无障碍规范。`fix` 返回调整过的配色，保留原始输入便于用户比较。
+- `export <target>` 输出原始内容。`codex`、`terminal`、`claude`、`gemini`、`pi` 对应五种客户端。`vscode`、`windows-terminal`、`css` 对应宿主配色。`palette` 是可编辑 JSON，`card` 是用于分享的 SVG。`preview` 单独生成预载此主题的离线 HTML。各格式限制见 FORMATS.md。
+- `gallery` 列出收录的主题、作者和来源。用 `pick <slug>` 取得配色。改编后用 `draft --author <公开昵称> --remix-of <原作 slug>` 输出投稿 JSON。独立作品省略来源参数。没有网络上传行为。
+- 参数或数据错误时退出码为 2，标准输出为空，标准错误为单个 JSON 对象，含 `error`。程序不会提示用户输入文件路径。
+- 无法运行 Node 时，可以直接读取 `public/catalog.json` 中的预设或社区配色，将其包装为 `{"format":"tintshell-v1","theme":...}`，按 `theme.schema.json` 核对后提供给用户。
+
+## 项目验证
+
+```sh
+node --test
+node build.cjs
+node site.cjs
+```
+
+单文件版位于 dist/TintShell.html。发布目录仅为 public。可选浏览器测试见 README。不要把测试档案、投稿草稿或临时文件打入发布目录。

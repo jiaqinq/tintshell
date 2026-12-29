@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'">
+<title>TintShell 彩壳 · 主题设计器</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+<h1><svg class="brand" viewBox="0 0 40 40" aria-hidden="true"><path fill="#FF996E" d="M4 12C1 4 10 0 15 5l14 19-13 10C11 30 6 21 4 12Z"/><path fill="#AB87FF" d="M14 28 17 8C19-1 31 1 30 10l-5 22Z"/><path fill="#7054EC" d="m7 24 22-10c9-3 13 7 7 12L21 37c-5 3-9 1-12-3l-4-5Q4 26 7 24Z"/><path fill="white" d="M23 18q1.5 6 7 7-5.5 1-7 7-1-6-7-7 6-1 7-7Z"/></svg>TintShell</h1>
+<span class="separator"></span>
+<button id="rename" title="重命名主题"><span id="name">暮色山岚</span><i data-icon="pen"></i></button>
+<nav aria-label="主题操作">
+<button class="square" id="undo" title="撤销 (Ctrl+Z)" aria-label="撤销"><i data-icon="undo"></i></button>
+<button class="square" id="redo" title="重做 (Ctrl+Shift+Z)" aria-label="重做"><i data-icon="redo"></i></button>
+<span class="separator"></span>
+<button class="btn" id="store" aria-label="保存主题"><i data-icon="bookmark"></i><span>保存主题</span></button>
+<button class="btn primary" id="export"><i data-icon="download"></i>导出主题</button>
+</nav>
+</header>
+<main>
+<aside class="library">
+<div class="line"><h2>主题库</h2><button id="community"><i data-icon="people"></i>社区</button><button class="square" id="shuffle" aria-label="随机切换主题" title="随机切换主题"><i data-icon="shuffle"></i></button></div>
+<div id="tabs" class="seg" role="group" aria-label="主题来源">
+<button data-list="presets" aria-pressed="true">精选</button>
+<button data-list="mine" aria-pressed="false">我的</button>
+</div>
+<div id="gallery"></div>
+<div class="tools">
+<button id="upload"><i data-icon="photo"></i>从图片取色</button>
+<input type="file" id="imageFile" accept="image/png,image/webp,image/jpeg" hidden>
+<button id="import"><i data-icon="upload"></i>导入配色</button>
+<input type="file" id="jsonFile" accept="application/json,.json" hidden>
+</div>
+</aside>
+<section class="stage" aria-label="主题预览">
+<div class="stageHead">
+<div id="targets" class="seg" role="group" aria-label="预览客户端">
+<button data-target="codex" aria-pressed="true"><i data-icon="codex"></i>Codex</button>
+<button data-target="claude" aria-pressed="false"><i data-icon="star"></i>Claude Code</button>
+<button data-target="terminal" aria-pressed="false"><i data-icon="terminal"></i>Codex CLI</button>
+<button data-target="gemini" aria-pressed="false"><i data-icon="sparkle"></i>Gemini CLI</button>
+<button data-target="pi" aria-pressed="false">Pi</button>
+</div>
+<button id="expand" class="square" aria-label="放大预览" title="放大预览"><i data-icon="expand"></i></button>
+</div>
+<div id="canvas">
+<img alt="" class="wall" draggable="false">
+<div class="mock" aria-label="客户端示例">
+<div class="bar"><div class="dots"><b></b><b></b><b></b></div><strong id="client"></strong><i data-icon="panels"></i></div>
+<div id="preview"></div>
+</div>
+<div class="drop">松开图片，在本地提取配色</div>
+</div>
+<div class="stageFoot">
+<div id="scenes" role="group" aria-label="示例场景">
+<button data-scene="chat" aria-pressed="true"><i data-icon="chat"></i>对话</button>
+<button data-scene="code" aria-pressed="false"><i data-icon="code"></i>代码</button>
+<button data-scene="diff" aria-pressed="false"><i data-icon="diff"></i>差异</button>
+<button data-scene="log" aria-pressed="false"><i data-icon="log"></i>日志</button>
+</div>
+<button id="wall" aria-pressed="true" title="显示或隐藏壁纸" aria-label="显示壁纸"><i data-icon="landscape"></i><span>壁纸</span><b></b></button>
+</div>
+</section>
+<aside class="editor">
+<div class="line"><h2>配色编辑</h2><button id="reset" title="恢复原始配色"><i data-icon="reset"></i>重置</button></div>
+<h3>界面</h3><div id="base"></div>
+<h3>语义色</h3><div id="semantic"></div>
+<div class="opacity"><label for="opacity">预览不透明度</label><output for="opacity" id="value"></output>
+<input id="opacity" title="仅影响预览，不写入客户端主题" type="range" min="40" max="100" step="1" value="98"></div>
+<button id="check"><i data-icon="shield"></i><span>对比度检查</span><strong id="score"></strong><i data-icon="next"></i></button>
+<p class="tip" id="tip"></p>
+</aside>
+</main>
+<dialog id="naming">
+<div class="line"><h2 id="renameTitle">主题名称</h2><button class="square close" aria-label="关闭"><i data-icon="close"></i></button></div>
+<form id="namingForm">
+<input id="nameInput" type="text" maxlength="28" aria-label="主题名称" placeholder="为配色起个名字" required autocomplete="off">
+<p id="nameTip"></p>
+<div class="buttons"><button type="button" class="btn close">取消</button><button id="confirmName" class="btn primary">确定</button></div>
+</form>
+</dialog>
+<dialog id="checks">
+<div class="line"><h2>对比度检查</h2><button class="square close" aria-label="关闭"><i data-icon="close"></i></button></div>
+<p>每种文字分别与纯色背景和面板比较，取较低值。正文目标为 4.5∶1，次要文字参考 3∶1。壁纸和透明效果会影响实际阅读。</p>
+<div id="ratios"></div>
+<div class="buttons"><button class="btn close">关闭</button><button id="repair" class="btn primary">自动调整</button></div>
+</dialog>
+<dialog id="delivery">
+<div class="line"><h2>导出主题</h2><button class="square close" aria-label="关闭"><i data-icon="close"></i></button></div>
+<div id="formats" class="seg" role="group" aria-label="导出格式">
+</div>
+<p id="how"></p>
+<div class="line"><b id="file"></b><button id="copy"><i data-icon="copy"></i>复制内容</button></div>
+<textarea id="content" readonly aria-label="导出内容" spellcheck="false"></textarea>
+<img id="cardPreview" alt="彩壳配色分享卡" hidden>
+<p id="note"></p>
+<div class="buttons"><button class="btn close">关闭</button><button class="btn primary" id="download"><i data-icon="download"></i>下载文件</button></div>
+</dialog>
+<dialog id="hall">
+<div class="line"><h2>社区主题</h2><button class="square close" aria-label="关闭"><i data-icon="close"></i></button></div>
+<p>选择喜欢的配色，打开后可以继续修改或另存。<a href="https://github.com/jiaqinq/tintshell/blob/main/COMMUNITY.md" target="_blank" rel="noopener noreferrer">投稿指南 ↗</a></p>
+<input id="search" type="search" aria-label="搜索主题或作者" placeholder="搜索主题或作者">
+<div id="collection"></div>
+<details id="share">
+<summary>制作我的投稿文件</summary>
+<p id="shareTitle"></p>
+<label>公开署名<input id="author" maxlength="32" placeholder="使用昵称即可" autocomplete="off"></label>
+<label>改编来源<select id="origin"><option value="">独立配色或基于内置预设</option></select></label>
+<p>文件包含署名、改编来源、主题名、八个色值和预览设置。请检查主题名和署名，不要填写隐私信息。此处只下载文件，不会上传或公开。</p>
+<div class="buttons"><a href="https://github.com/jiaqinq/tintshell/tree/main/community" target="_blank" rel="noopener noreferrer">去 GitHub 投稿 ↗</a><button id="contribute" class="btn primary">下载投稿 JSON</button></div>
+</details>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script src="color.js"></script>
+<script src="exports.js"></script>
+<script src="palette.js"></script>
+<script src="host-exports.js"></script>
+<script src="card.js"></script>
+<script src="formats.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
