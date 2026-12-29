@@ -9,6 +9,7 @@ if (process.platform !== 'linux' || process.env.GITHUB_ACTIONS !== 'true' ||
 }
 const root = process.argv[2];
 const id = process.argv[3];
+const baseline = process.argv[4] === 'baseline';
 assert.match(root, /^\/tmp\/tint-editors-[a-zA-Z0-9]+$/);
 assert.match(id, /^(cursor|windsurf|trae|kiro|antigravity|zed|junie|jetbrains-ai|copilot-jb)$/);
 for (const module of ['palette','color','exports','host-exports','editor-exports','formats']) {
@@ -18,15 +19,17 @@ const theme = TintPalette.presets[0];
 const format = TintFormats.profiles[id].format;
 const output = TintFormats.build(format, theme);
 const save = (file, content) => {
-  const dest = path.join(root, id, file);
+  const dest = path.join(root, baseline ? id + '-baseline' : id, file);
   fs.mkdirSync(path.dirname(dest), {recursive: true});
   fs.writeFileSync(dest, typeof content === 'string' ? content : JSON.stringify(content, null, 2), {flag:'wx'});
 };
 save('sample.ts', '// TintShell · 暮色山岚\n\nfunction greet(name: string) {\n  return "Hello, " + name + "!";\n}\n\nconsole.log(greet("World"));\n');
 if (format === 'zed') {
-  save('.config/zed/themes/tintshell.json', output.content);
+  save('.config/zed/keymap.json', [{context:'Workspace', bindings:{'ctrl-shift-f8':'agent::ToggleFocus'}}]);
+  if (!baseline) save('.config/zed/themes/tintshell.json', output.content);
   save('.config/zed/settings.json', {
-    theme: JSON.parse(output.content).themes[0].name, auto_update: false, buffer_font_size: 18,
+    theme: baseline ? undefined : JSON.parse(output.content).themes[0].name,
+    auto_update: false, buffer_font_size: 18,
     telemetry: {diagnostics: false, metrics: false}
   });
 } else if (format === 'jetbrains') {
@@ -40,10 +43,10 @@ if (format === 'zed') {
 } else {
   assert.equal(format, 'vscode-settings');
   save('profile/User/settings.json', {
-    ...JSON.parse(output.content),
+    ...(baseline ? {} : JSON.parse(output.content)),
     'telemetry.telemetryLevel':'off','telemetry.enableTelemetry':false,'telemetry.enableCrashReporter':false,
     'extensions.autoUpdate':false,'extensions.autoCheckUpdates':false,'update.mode':'none',
     'workbench.enableExperiments':false,'editor.fontSize':18,'editor.minimap.enabled':false
   });
 }
-console.log(id + ' staged ' + format + ' (reference background ' + theme.bg + ')');
+console.log(id + (baseline ? ' staged clean control' : ' staged ' + format + ' (reference background ' + theme.bg + ')'));

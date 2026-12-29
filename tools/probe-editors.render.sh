@@ -2,12 +2,12 @@
 set -euo pipefail
 [[ "$(id -un)" == tintprobe && "$PWD" == /tmp/tint-editors-*/"$1" && "$HOME" == "$PWD" ]]
 [[ "$(PATH=/usr/bin:/usr/sbin:/bin:/sbin ip -o link show | awk '{print $2}')" == 'lo:' ]]
-mkdir -m 700 "$XDG_RUNTIME_DIR"
+[[ -d "$XDG_RUNTIME_DIR" ]]
 export DO_NOT_TRACK=1 DISABLE_TELEMETRY=1 LIBGL_ALWAYS_SOFTWARE=true
 export XDG_CONFIG_HOME="$HOME/.config" XDG_DATA_HOME="$HOME/.local/share" XDG_CACHE_HOME="$HOME/.cache"
 openbox >openbox.log 2>&1 &
 sleep 1
-case "$1" in
+case "${1%-baseline}" in
   zed)
     export ZED_ALLOW_EMULATED_GPU=1
     export VK_ICD_FILENAMES
@@ -20,12 +20,21 @@ case "$1" in
     ;;
   *)
     command=("$2" --no-sandbox --disable-gpu --disable-dev-shm-usage --disable-telemetry
-      --disable-updates --user-data-dir="$HOME/profile" --extensions-dir="$HOME/extensions" "$HOME/sample.ts")
+      --disable-updates --user-data-dir="$HOME/profile" --extensions-dir="$HOME/extensions")
+    # Antigravity prompts for workspace trust even for an isolated single file.
+    if [[ "${1%-baseline}" != antigravity ]]; then command+=("$HOME/sample.ts"); fi
     ;;
 esac
-# No keyboard or mouse input. Stop at any setup, license or sign-in prompt.
+# Stop at any setup, license or sign-in prompt. Never submit text.
 "${command[@]}" >client.log 2>&1 &
 sleep 23
+if [[ "${1%-baseline}" == zed ]] && xdotool getactivewindow getwindowname | grep -q 'sample.ts'; then
+  # Zed 1.33.0: Stay in Restricted Mode, then ToggleFocus on its agent panel.
+  xdotool key --clearmodifiers ctrl+alt+shift+s
+  sleep 2
+  xdotool key --clearmodifiers ctrl+shift+F8
+  sleep 4
+fi
 windows=$(xdotool search --onlyvisible --name '.+' 2>/dev/null || true)
 import -window root -depth 8 screen.png
 colors=$(identify -format '%k' screen.png)

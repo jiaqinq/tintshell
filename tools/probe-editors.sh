@@ -4,6 +4,7 @@ set -euo pipefail
    "${GITHUB_REF:-}" == refs/heads/proof-editors && "${RUNNER_OS:-}" == Linux ]] || exit 2
 case "$PROBE_EDITOR" in
   cursor|trae|kiro|windsurf|antigravity|zed) targets=("$PROBE_EDITOR") ;;
+  cursor-3) targets=(cursor) ;;
   jetbrains) targets=(jetbrains-ai junie copilot-jb) ;;
   *) exit 2 ;;
 esac
@@ -15,6 +16,11 @@ exec > >(tee "$proof/versions.txt")
 for target in "${targets[@]}"; do
   node tools/probe-editors.cjs "$base" "$target"
 done
+if [[ "$PROBE_EDITOR" != jetbrains ]]; then
+  # Compare identical launches isolated from each other, with and without the palette.
+  node tools/probe-editors.cjs "$base" "${targets[0]}" baseline
+  targets+=("${targets[0]}-baseline")
+fi
 install -m 0755 tools/probe-editors.render.sh "$base/render.sh"
 cd "$base"
 # Data-only downloads over HTTPS. No package post-install scripts run.
@@ -24,6 +30,7 @@ download() {
 }
 case "$PROBE_EDITOR" in
   cursor) download 'https://downloads.cursor.com/production/f95ea8356c851019b59cc1c68184dccdb45b10a9/linux/x64/deb/amd64/deb/cursor_3.36.19_amd64.deb' editor.deb ;;
+  cursor-3) download 'https://downloads.cursor.com/production/475871d112608994deb2e3065dfb7c6b0baa0c54/linux/x64/deb/amd64/deb/cursor_3.0.16_amd64.deb' editor.deb ;;
   trae) download 'https://lf-cdn.trae.com.cn/obj/trae-com-cn/pkg/app/releases/stable/2.3.17110/linux/Trae%20CN-linux-x64.deb' editor.deb ;;
   kiro) download 'https://prod.download.desktop.kiro.dev/releases/stable/linux-x64/signed/1.7.54/deb/kiro-ide-1.7.54-stable-linux-x64.deb' editor.deb ;;
   antigravity)
@@ -34,7 +41,11 @@ case "$PROBE_EDITOR" in
     # The current 'windsurf' apt package is a transition to Devin Desktop.
     download 'https://windsurf-stable.codeiumdata.com/linux-x64/stable/d33d40f6cd3a4d7e451b22e94359230a4aa8c161/Windsurf-linux-x64-1.0.5.tar.gz' editor.tar.gz
     ;;
-  zed) download 'https://zed.dev/api/releases/stable/latest/zed-linux-x86_64.tar.gz' editor.tar.gz ;;
+  zed)
+    echo 'Zed 1.33.0'
+    download 'https://github.com/zed-industries/zed/releases/download/v1.33.0/zed-linux-x86_64.tar.gz' editor.tar.gz
+    echo '6faf1458d6b77315b9db8d1e5d2ce8d38bf0b0ed31b70d546abc040760da3eba  editor.tar.gz' | sha256sum -c -
+    ;;
   jetbrains)
     # IntelliJ IDEA build IU-263.9005.84 and matching Marketplace updates.
     source_url='https://download.jetbrains.com/idea/idea-2026.3.2.tar.gz'
@@ -88,6 +99,7 @@ chmod 755 "$base"
 status=0
 for target in "${targets[@]}"; do
   echo "Rendering $target on a private X server with loopback only"
+  mkdir -m 700 "$base/$target/run"
   sudo chown -R tintprobe:tintprobe "$base/$target"
   sudo timeout 85s unshare --net --pid --fork --kill-child --mount-proc -- bash -euc '
     ip link set lo up
