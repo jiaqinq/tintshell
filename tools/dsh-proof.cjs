@@ -74,13 +74,28 @@ async function proofRun(){
     await page.goto(ready,{waitUntil:'domcontentloaded',timeout:30000});
     const dock=page.locator('[data-tintshell-dock]').first();
     const slider=dock.locator('input[type=range]');
-    // Dismiss the first-run tour and skip account setup. Do not sign in,
-    // grant file access, interact with the prompt, or contact a model.
-    for(let i=0;i<75;i++){
-      const dismiss=page.getByRole('button',{name:/^(Continue|Skip|Skip for now|Maybe later|Not now|Got it|Close|Later|Dismiss)$/i}).first();
+    // The dock is session-scoped. Like upstream connectFreshWorkspace,
+    // choose an empty directory in this fresh test home without a prompt.
+    const sample=path.join(HOME,'TintShell');
+    fs.mkdirSync(sample);
+    let connected=false;
+    for(let i=0;i<48;i++){
+      const dismiss=page.getByRole('dialog').getByRole('button',{name:/^(Continue|Skip|Skip for now|Maybe later|Not now|Got it|Close|Later|Dismiss)$/i}).first();
       if(await dismiss.isVisible()){
         await dismiss.click({timeout:1500}).catch(()=>{});
         await delay(400);
+      }else if(!connected&&!await slider.isVisible()&&await page.getByRole('button',{name:'Add workspace',exact:true}).first().isVisible()){
+        const add=page.getByRole('button',{name:'Add workspace',exact:true}).first();
+        await add.click();
+        const dialog=page.getByRole('dialog',{name:'Select folder'});
+        await dialog.getByRole('button',{name:'Edit path'}).click();
+        const field=dialog.getByRole('textbox',{name:'Edit path'});
+        await field.fill(sample);
+        await field.press('Enter');
+        await dialog.getByRole('button',{name:'Open',exact:true}).click();
+        connected=true;
+        console.log('Selected the temporary empty workspace.');
+        await delay(550);
       }else if(await slider.isVisible()){
         try{await slider.click({trial:true,timeout:600});break;}catch{}
       }
@@ -118,6 +133,7 @@ async function proofRun(){
     console.error(clean(logs).slice(-4200));
     if(page){
       console.error(clean(await page.locator('body').innerText({timeout:2000}).catch(()=>'' )).slice(0,900));
+      console.error(clean(await page.locator('body').ariaSnapshot({timeout:2000}).catch(()=>'' )).slice(0,1900));
       // The address bar and server launch URL never belong in the proof.
       if(!page.url().includes('token='))await page.screenshot({path:path.join(proof,'diagnostic.png')}).catch(()=>{});
     }

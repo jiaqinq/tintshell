@@ -6,6 +6,9 @@
     window.__ModuleLoader__.load({id:'tintshell-dsh',factory(require) {
       const React=require('react'),h=React.createElement;
       const {theme,slider,wall,poster,stickers,art,parts}=data;
+      let portal;
+      try{portal=require('react-dom').createPortal;}catch{}
+      const overlay=element=>portal?portal(element,document.body):element;
       const en=!/^zh/i.test(document.documentElement.lang||navigator.language||'en');
       function Dock(){
         const [value,setValue]=React.useState(slider.value);
@@ -34,8 +37,8 @@
         const face=still(portrait);
         return h('div',{'data-tintshell-dock':'',style:{width:'100%',minWidth:0}},
           h('style',null,'@keyframes ts-float{50%{translate:0 -12px}}@keyframes ts-turn{to{rotate:360deg}}@keyframes ts-swing{50%{rotate:12deg}}@keyframes ts-pulse{50%{scale:1.12}}[data-tintshell-dock] input[type=range]{appearance:none;margin:0;cursor:pointer}[data-tintshell-dock] input::-webkit-slider-thumb{appearance:none;width:var(--ts-size);height:var(--ts-size);background:var(--ts-thumb);border:2px solid white;border-radius:50%}'),
-          h('div',{'aria-hidden':true,style:{...backdrop,position:'fixed',overflow:'hidden',opacity:.19,zIndex:1}},
-            picture&&h('img',{src:picture,alt:'',style:backdrop}),...images),
+          overlay(h('div',{'aria-hidden':true,'data-tintshell-media':'',style:{...backdrop,position:'fixed',overflow:'hidden',opacity:.19,zIndex:1}},
+            picture&&h('img',{src:picture,alt:'',style:backdrop}),...images)),
           h('div',{style:bar},
             picture&&h('img',{src:picture,alt:'',style:{...backdrop,opacity:.34,zIndex:-1}}),
             h('span',{style:{fontSize:26,color:accent,width:38,height:38,display:'grid',placeItems:'center'}},
