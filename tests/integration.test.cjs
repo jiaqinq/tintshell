@@ -12,11 +12,17 @@ const {presets,serialize,convert}=require('../palette.js');
 require('../color.js');
 require('../exports.js');
 require('../host-exports.js');
+require('../editor-exports.js');
+require('../cn-agents.js');
+require('../opencode.js');
+require('../terminal-hosts.js');
+require('../more-agents.js');
 require('../card.js');
 require('../formats.js');
 const cli=(args,input='')=>execFileSync(process.execPath,[path.resolve(__dirname,'../cli.cjs'),...args],{encoding:'utf8',input,windowsHide:true});
-test('six palettes produce ten target formats, with no private wall data',()=>{
-  assert.equal(Object.keys(TintFormats.labels).length,10);
+test('six palettes produce all target formats, with no private wall data',()=>{
+  assert.equal(Object.keys(TintFormats.labels).length,23);
+  assert.deepEqual(Object.values(TintFormats.groups).flat().sort(),Object.keys(TintFormats.labels).sort());
   for(const t of presets) {
     for(const format of Object.keys(TintFormats.labels)) {
       const {filename,mime,content}=TintFormats.build(format,{...t,wall:'private-photo'});
@@ -39,6 +45,35 @@ test('six palettes produce ten target formats, with no private wall data',()=>{
       }
     }
   }
+});
+test('direct, editor and terminal profiles resolve to the documented outputs',()=>{
+  const agents=JSON.parse(cli(['agents'])).profiles;
+  assert.equal(Object.keys(agents).length,38);
+  for(const [key,profile] of Object.entries(agents)) {
+    assert.ok(Object.hasOwn(TintFormats.labels,profile.format));
+    assert.deepEqual(TintFormats.build(key,presets[0]),TintFormats.build(profile.format,presets[0]));
+  }
+  const input=serialize(presets[1]);
+  assert.equal(cli(['export','copilot-cli','--host','kitty'],input),cli(['export','kitty'],input));
+  assert.equal(cli(['export','cursor'],input),cli(['export','vscode-settings'],input));
+  assert.equal(agents.copilot.kind,'editor');
+  assert.equal(agents['copilot-cli'].kind,'terminal');
+});
+test('editor colors and Aider fragments are data-only and retain syntax settings',()=>{
+  const t={...presets[1],name:'枝 <芽> & "木"'};
+  const parse=key=>JSON.parse(TintFormats.build(key,t).content);
+  assert.equal(parse('vscode-settings')['workbench.colorCustomizations']['editor.background'],t.bg);
+  assert.equal(parse('vscode-settings')['editor.tokenColorCustomizations'].textMateRules.length,6);
+  const zed=parse('zed').themes[0];
+  assert.equal(zed.appearance,'light');
+  assert.equal(zed.style['terminal.ansi.bright_magenta'].length,7);
+  assert.equal(zed.style.syntax.function.color,t.accent);
+  const idea=TintFormats.build('junie',t).content;
+  assert.ok(idea.includes('枝 &lt;芽&gt; &amp; &quot;木&quot;'));
+  assert.ok(idea.includes('parent_scheme="Default"'));
+  const aider=TintFormats.build('aider',t).content.trim().split('\n');
+  assert.equal(aider.length,9);
+  assert.ok(aider.every(line=>/^[a-z-]+-color: "#[a-f0-9]{6}"$/i.test(line)));
 });
 test('site contains only index and two public JSON resources',t=>{
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'tintshell-site-'));

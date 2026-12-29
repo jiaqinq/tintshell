@@ -31,7 +31,9 @@ async function check(browser) {
   for (const [width,height] of [[320,640],[375,812],[390,844],[430,860],[540,940],[768,1024],[950,750],[960,720],[1024,768],[1280,720],[1440,900],[1920,1080]]) {
     await page.setViewportSize({width,height});
     for(const type of ['codex','claude','terminal','pi','gemini']){
-      await click('[data-target='+type+']');
+      const direct='[data-target='+type+']';
+      if(await el(direct).isVisible()) await click(direct);
+      else {await click('#allAgents');await click('[data-agent='+type+']');}
       for(const scene of ['chat','code','diff','log']){
         await click('[data-scene='+scene+']');
         const overflow=await page.evaluate(()=>['body','#canvas','#preview','.stage','.stageHead','.stageFoot','.editor'].filter(s=>{
@@ -43,6 +45,17 @@ async function check(browser) {
     }
   }
   console.log('OK: 12 viewport sizes × 5 clients × 4 scenes');
+  await click('#allAgents');
+  const agents=await el('[data-agent]').evaluateAll(btns=>btns.map(b=>b.dataset.agent));
+  assert.equal(agents.length,38);
+  await page.keyboard.press('Escape');
+  for(const id of agents) {
+    await click('#allAgents');await click('[data-agent="'+id+'"]');
+    await click('#export');assert.ok(await value('#content'));
+    assert.ok(!(await el('#how').textContent()).includes('undefined'));
+    await page.keyboard.press('Escape');
+  }
+  console.log('OK: every Agent and host profile selects a default export');
   await click('#wall');assert.equal(await el('.wall').isVisible(),false);await click('#wall');
   await click('#expand');assert.ok(await el('body.full').count());await page.keyboard.press('Escape');
   assert.equal(await el('body.full').count(),0);
@@ -63,8 +76,10 @@ async function check(browser) {
   assert.equal(await value('#hex-accent'),'#AABBCC');
   const downloads={};
   await click('#export');
-  for(const fmt of ['codex','claude','terminal','pi','gemini','css','windows-terminal','vscode','card','palette']){
-    await click('[data-format='+fmt+']');
+  const formats=await el('#formats option').evaluateAll(options=>options.map(o=>o.value));
+  assert.equal(formats.length,23);
+  for(const fmt of formats){
+    await el('#formats').selectOption(fmt);
     const [download]=await Promise.all([page.waitForEvent('download'),click('#download')]);
     downloads[fmt]=await fs.readFile(await download.path(),'utf8');
     assert.equal(downloads[fmt],await value('#content'));
@@ -79,13 +94,13 @@ async function check(browser) {
   const file=buffer=>el('#jsonFile').setInputFiles({name:'example.tint.json',mimeType:'application/json',buffer:Buffer.from(buffer)});
   await file('{"theme":{}}');await page.getByText(/请选择有效的彩壳/).waitFor();await expectName(name);
   await file(downloads.palette);await page.getByText('已导入彩壳配色').waitFor();await expectName('测试 <主题>');
-  console.log('OK: saved theme after reload, ten downloads, malformed file and palette round trip');
+  console.log('OK: saved theme after reload, 23 downloads, malformed file and palette round trip');
   await el('#imageFile').setInputFiles({name:'my-local-picture.png',mimeType:'image/png',buffer:image});
   await page.getByText(/已在本地取色/).waitFor();
   await expectName('图片取色');
   assert.match(await el('.wall').getAttribute('src'),/^data:image\//);
   await click('#store');await click('#confirmName');
-  await click('#export');await click('[data-format=palette]');
+  await click('#export');await click('[data-out=palette]');
   assert.doesNotMatch(await value('#content'),/my-local-picture|data:image|blob:/);
   await page.reload();await click('[data-list=mine]');
   await el('.tile').first().click();

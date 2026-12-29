@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
+<meta name="description" content="彩壳 TintShell 在线编辑、预览和分享编程助手主题，支持多种客户端、编辑器及终端配色。">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'">
 <title>TintShell 彩壳 · 主题设计器</title>
 <link rel="icon" href="data:,">
@@ -46,6 +47,7 @@
 <button data-target="gemini" aria-pressed="false"><i data-icon="sparkle"></i>Gemini CLI</button>
 <button data-target="pi" aria-pressed="false">Pi</button>
 </div>
+<button id="allAgents" class="btn" aria-label="选择更多 Agent"><span>更多 Agent</span><i data-icon="down"></i></button>
 <button id="expand" class="square" aria-label="放大预览" title="放大预览"><i data-icon="expand"></i></button>
 </div>
 <div id="canvas">
@@ -92,8 +94,8 @@
 </dialog>
 <dialog id="delivery">
 <div class="line"><h2>导出主题</h2><button class="square close" aria-label="关闭"><i data-icon="close"></i></button></div>
-<div id="formats" class="seg" role="group" aria-label="导出格式">
-</div>
+<div class="exportTools"><label for="formats">导出格式</label><select id="formats"></select></div>
+<div id="shortcuts"><button data-out="active">当前助手</button><button data-out="palette">彩壳配色</button><button data-out="card">分享卡片</button></div>
 <p id="how"></p>
 <div class="line"><b id="file"></b><button id="copy"><i data-icon="copy"></i>复制内容</button></div>
 <textarea id="content" readonly aria-label="导出内容" spellcheck="false"></textarea>
@@ -101,9 +103,15 @@
 <p id="note"></p>
 <div class="buttons"><button class="btn close">关闭</button><button class="btn primary" id="download"><i data-icon="download"></i>下载文件</button></div>
 </dialog>
+<dialog id="chooser">
+<div class="line"><h2>选择 Agent</h2><button class="square close" aria-label="关闭"><i data-icon="close"></i></button></div>
+<p>预览使用模拟内容。编辑器或终端配色仅影响宿主支持的区域，助手自绘界面可能保持原样。</p>
+<input type="search" id="agentSearch" aria-label="搜索 Agent" placeholder="搜索名称，例如 Cursor、Kimi、OpenCode">
+<div id="choices"></div>
+</dialog>
 <dialog id="hall">
 <div class="line"><h2>社区主题</h2><button class="square close" aria-label="关闭"><i data-icon="close"></i></button></div>
-<p>选择喜欢的配色，打开后可以继续修改或另存。<a href="https://github.com/jiaqinq/tintshell/blob/main/COMMUNITY.md" target="_blank" rel="noopener noreferrer">投稿指南 ↗</a></p>
+<p>点击作品即可改色或另存。打开原作链接可以分享该版本。<a href="https://github.com/jiaqinq/tintshell/blob/main/COMMUNITY.md" target="_blank" rel="noopener noreferrer">投稿指南 ↗</a></p>
 <input id="search" type="search" aria-label="搜索主题或作者" placeholder="搜索主题或作者">
 <div id="collection"></div>
 <details id="share">
@@ -120,6 +128,11 @@
 <script src="exports.js"></script>
 <script src="palette.js"></script>
 <script src="host-exports.js"></script>
+<script src="editor-exports.js"></script>
+<script src="cn-agents.js"></script>
+<script src="opencode.js"></script>
+<script src="more-agents.js"></script>
+<script src="terminal-hosts.js"></script>
 <script src="card.js"></script>
 <script src="formats.js"></script>
 <script src="app.js"></script>

@@ -14,7 +14,7 @@ function site(output=path.join(__dirname,'public')){
   const index=render();
   const catalogue={
     version:1,format:'tintshell-v1',schema:'theme.schema.json',
-    targets:TintFormats.labels,presets:palette.presets,community:entries
+    targets:TintFormats.labels,profiles:TintFormats.profiles,presets:palette.presets,community:entries
   };
   const files={
     'index.html':index,

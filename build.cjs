@@ -6,7 +6,7 @@ const path = require('node:path');
 
 function bundle(readText) {
   const remaining = new Set(['styles.css', 'color.js', 'exports.js', 'palette.js', 'app.js']);
-  const optional = new Set(['host-exports.js','card.js','formats.js']);
+  const optional = new Set(['host-exports.js','card.js','formats.js','editor-exports.js','cn-agents.js','opencode.js','terminal-hosts.js','more-agents.js']);
   const art = new Map();
 
   function inlineArt(source) {

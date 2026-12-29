@@ -48,3 +48,21 @@ node site.cjs
 ```
 
 单文件版位于 dist/TintShell.html。发布目录仅为 public。可选浏览器测试见 README。不要把测试档案、投稿草稿或临时文件打入发布目录。
+
+## 适配范围发现
+
+调用 `node cli.cjs agents` 或读取站点的 [catalog.json](https://jiaqinq.github.io/tintshell/catalog.json) 获取 profiles 和 targets。按 profiles 中的 kind 告知用户实际范围。
+
+| kind | 交付 |
+| --- | --- |
+| direct | 按 format 输出对应客户端的主题、专用着色文件或颜色片段 |
+| editor | 仅输出编辑器可识别的配色，独立的助手窗口不保证跟随 |
+| terminal | 输出终端方案，应用自定义的颜色可能不变。默认 windows-terminal，也可显式指定 alternatives 中的宿主 |
+
+```sh
+node cli.cjs create city | node cli.cjs export opencode
+node cli.cjs create grove | node cli.cjs export cursor
+node cli.cjs create ink | node cli.cjs export copilot-cli --host iterm2
+```
+
+格式和版本说明见 [FORMATS.md](FORMATS.md)。有多个版本时请按用户已知的使用环境选择，无法确定时交付带标注的候选导出，不探测本机。

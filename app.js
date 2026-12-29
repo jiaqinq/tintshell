@@ -37,6 +37,9 @@ try {
 let library='presets',target='codex',scene='chat',shown=true;
 let state={theme:presets[0],base:presets[0]},back=[],ahead=[],draft=null;
 const clients=TintFormats.labels;
+const profiles=TintFormats.profiles;
+let preferredTerminal='windows-terminal';
+const defaultOutput=()=>profiles[target].kind==='terminal'?preferredTerminal:profiles[target].format;
 let toastTimer;
 function toast(message) {
   const box=$('#toast');
@@ -149,18 +152,28 @@ document.addEventListener('keydown',event=>{
 });
 function preview() {
   select('#targets','target',target);select('#scenes','scene',scene);
-  const cli=target!=='codex';
+  const profile=profiles[target];
+  const cli=target!=='codex'&&profile.kind!=='editor';
+  const pinned=$$('#targets [data-target]').some(b=>b.dataset.target===target&&b.offsetWidth);
+  $('#allAgents').classList.toggle('chosen',!pinned);
+  $('#allAgents span').textContent=pinned?'更多 Agent':profile.name;
   const identity={
     terminal:['›','●','✓ Ready','? for shortcuts'],
     claude:['❯','✳','✓ Done','accept edits'],
     pi:['>','π','✓ Idle','thinking · off'],
-    gemini:['>','✦','✓ Ready','auto · model']
-  }[target];
+    gemini:['>','✦','✓ Ready','auto · model'],
+    opencode:['›','◆','✓ Build','Tab · agent'],
+    kimi:['›','✳','✓ Ready','Kimi Code'],
+    qwen:['>','✦','✓ Ready','Qwen Code'],
+    aider:['>','•','✓ Done','edit · code'],
+    hermes:['›','✦','✓ Ready','Hermes']
+  }[target]||['›','◆','✓ Ready','TintShell'];
   $('#canvas').classList.toggle('log',scene==='log');
-  $('#client').textContent=clients[target];
+  $('#client').textContent=profile.name+(profile.kind==='editor'?' · 编辑器':profile.kind==='terminal'?' · 终端':'');
   const area=$('#preview');
   area.dataset.client=target;
   area.classList.toggle('cli',cli);
+  area.classList.toggle('ide',profile.kind==='editor');
   if(scene==='log') {
     area.innerHTML='<div class="accent">$ tintshell preview</div><pre>Loading theme\nReading palette\n<span class="bad">Error: missing accent color</span>\nUsing default palette</pre><div class="footline"><span>TintShell</span><span>模拟日志</span></div>';
     return;
@@ -180,6 +193,29 @@ function preview() {
       '<div class="composer">继续提问…<div class="footline"><span class="model">'+icon('plus')+' &nbsp; 自动选择 '+icon('down')+'</span><span class="send">'+icon('up')+'</span></div></div>');
 }
 $$('[data-target]').forEach(button=>button.onclick=()=>{target=button.dataset.target;preview();});
+function showProfiles(){
+  const search=$('#agentSearch').value.trim().toLowerCase();
+  const result=$('#choices');result.replaceChildren();
+  for(const [kind,title] of Object.entries({direct:'专用主题与配色',editor:'通过编辑器配色',terminal:'仅终端配色'})){
+    const rows=Object.entries(profiles).filter(([id,p])=>p.kind===kind&&
+      [id,p.name,clients[p.format]].some(label=>label.toLowerCase().includes(search)));
+    if(!rows.length)continue;
+    const heading=document.createElement('h3');heading.textContent=title;
+    const grid=document.createElement('div');
+    for(const [id,p] of rows){
+      const b=document.createElement('button');
+      b.textContent=p.name;b.dataset.agent=id;b.setAttribute('aria-pressed',id===target);
+      b.onclick=()=>{target=id;preview();$('#chooser').close();};
+      grid.append(b);
+    }
+    result.append(heading,grid);
+  }
+  if(!result.childElementCount)result.textContent='没有匹配项。也可以在导出时选择通用配色、编辑器或终端。';
+}
+$('#allAgents').onclick=()=>{
+  $('#agentSearch').value='';showProfiles();$('#chooser').showModal();$('#agentSearch').focus();
+};
+$('#agentSearch').oninput=showProfiles;
 $$('[data-scene]').forEach(button=>button.onclick=()=>{scene=button.dataset.scene;preview();});
 $('#wall').onclick=()=>{
   shown=!shown;$('#wall').setAttribute('aria-pressed',shown);render();
@@ -269,6 +305,19 @@ for (const id of ['rename','store']) active(id).onclick=()=>{
   };
 };
 const help={
+  opencode:'OpenCode V2 主题 JSON，包含基础配色和一组深色或浅色色阶。旧版客户端请选择 OpenCode V1。',
+  'opencode-v1':'OpenCode V1 终端主题 JSON。与 V2 主题结构不同，请按客户端版本选择。',
+  kimi:'Kimi Code CLI 主题 JSON。文件名对应主题标识，可通过 /theme 选择。终端负责背景。',
+  qwen:'Qwen Code 自定义主题 JSON，提供 ui.theme 可以引用的独立颜色文件。不同版本支持的差异色可能有区别。',
+  aider:'Aider YAML 配色片段，仅包含输入、输出、状态和补全菜单颜色。请单独合并需要的颜色项。',
+  hermes:'Hermes Agent 的 YAML 皮肤，包含提示、输出和界面配色。实际显示可能受终端影响。',
+  'vscode-settings':'VS Code 风格的设置片段。仅供支持这两组颜色设置的编辑器手动合并。不会改变助手独立窗口或自绘面板。',
+  zed:'Zed 编辑器配色，含语法、面板与集成终端。Agent 面板使用编辑器能映射的颜色。',
+  jetbrains:'IntelliJ 平台的 .icls 编辑器颜色方案。可在编辑器颜色方案中手动导入，影响代码与行标记，不控制助手聊天面板。',
+  iterm2:'iTerm2 的 .itermcolors 预设，包含前景、背景、光标、选区和 16 种 ANSI 颜色。',
+  ghostty:'Ghostty 独立主题文件，可通过文件路径引用。自定义颜色可能优先于主题。',
+  alacritty:'Alacritty 的 TOML 颜色片段，由终端的 general.import 引用。',
+  kitty:'kitty 的独立颜色配置片段，供现有终端配置按需引用。',
   pi:'Pi 的主题 JSON。主题名采用文件中的英文标识，含界面、Markdown、语法与工具输出颜色。终端背景由终端决定。',
   gemini:'Gemini CLI 的独立 custom 主题对象，含正文、边框、状态和差异配色。请勿用此文件替换整个应用设置。',
   vscode:'给 VS Code 兼容主题扩展引用的颜色文件。需要主题扩展声明，无法作为用户设置或扩展安装包直接使用。',
@@ -281,18 +330,25 @@ const help={
   palette:'用「导入配色」在另一台设备打开此文件，恢复名称、八个色值、内置插画选择和预览不透明度。'
 };
 let output;
-for (const [format,label] of Object.entries(clients)) {
-  const button=document.createElement('button');
-  button.dataset.format=format;button.textContent=label;
-  $('#formats').append(button);
+for (const [label,formats] of Object.entries(TintFormats.groups)) {
+  const group=document.createElement('optgroup');group.label=label;
+  for (const key of formats)group.append(new Option(clients[key],key));
+  $('#formats').append(group);
 }
 function prepare(format) {
   const t=state.theme;
   const palette=format==='palette';
   output=TintFormats.build(format,t);
-  select('#formats','format',format);
+  $('#formats').value=format;
+  if(TintFormats.groups['终端'].includes(format))preferredTerminal=format;
+  const profile=profiles[target];
+  const host=profile.kind!=='direct'&&format===defaultOutput();
+  const category=profile.kind==='terminal'?'终端':'编辑器';
+  const scope=host?profile.name+' 仅预览'+category+'配色。':'';
+  $('#shortcuts button').textContent=profile.kind==='direct'?profile.name:category+'配色';
+  $$('#shortcuts button').forEach(b=>b.setAttribute('aria-pressed',format===(b.dataset.out==='active'?defaultOutput():b.dataset.out)));
   $('#file').textContent=output.filename;
-  $('#how').textContent=help[format];
+  $('#how').textContent=scope+help[format]+(host&&profile.kind==='terminal'?' 可切换终端类型，应用固定色可能不变。':'');
   $('#content').value=output.content;
   const card=format==='card';
   $('#cardPreview').hidden=!card;
@@ -301,8 +357,9 @@ function prepare(format) {
   if(card)$('#cardPreview').src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(output.content);
   $('#note').textContent=card?'仅含主题名称、配色和生成的插画。请确认名称中不含隐私。':palette?'彩壳专用文件，不包含原图或本机路径。':'仅生成主题内容，不写入客户端。壁纸和不透明度只用于预览。'+(inspect(t).failed?' 当前有低对比度颜色。':'');
 }
-$('#export').onclick=()=>{prepare(target);$('#delivery').showModal();};
-$$('[data-format]').forEach(button=>button.onclick=()=>prepare(button.dataset.format));
+$('#export').onclick=()=>{prepare(defaultOutput());$('#delivery').showModal();};
+$('#formats').onchange=()=>prepare($('#formats').value);
+$$('[data-out]').forEach(button=>button.onclick=()=>prepare(button.dataset.out==='active'?defaultOutput():button.dataset.out));
 function saveDownload(file) {
   const url=URL.createObjectURL(new Blob([file.content],{type:file.mime}));
   const a=document.createElement('a');a.href=url;a.download=file.filename;a.click();
@@ -381,11 +438,19 @@ function filterThemes(){
     sample.querySelector('b').style.color=t.success;
     entry.querySelector('strong').textContent=t.name;
     const source=gallery.find(x=>x.slug===remixOf);
-    entry.lastChild.textContent=author+(author==='TintShell'?' · 团队示例':'')+(source?' · 改编自「'+source.theme.name+'」':'');
+    const demo=author==='TintShell'&&['tidal-night','tidal-sunrise'].includes(slug);
+    entry.lastChild.textContent=author+(demo?' · 团队示例':'')+(source?' · 改编自「'+source.theme.name+'」':'');
     entry.onclick=()=>{
       loadTheme(t,null,slug);$('#hall').close();toast('已载入「'+t.name+'」，可继续改色');
     };
-    box.append(entry);
+    const link=document.createElement('a');
+    link.href='https://jiaqinq.github.io/tintshell/#theme/'+slug;
+    link.textContent='原作链接 ↗';
+    link.target='_blank';link.rel='noopener noreferrer';
+    link.setAttribute('aria-label','打开「'+t.name+'」的公开链接');
+    const wrapper=document.createElement('div');wrapper.className='work';
+    wrapper.append(entry,link);
+    box.append(wrapper);
   }
   if(!box.childElementCount)box.textContent=gallery.length?'没有匹配的作品。':'暂无收录，请打开打包版查看主题。';
 }
@@ -412,6 +477,11 @@ if(startup){
 }
 drawGallery();preview();render();
 function visitLink(){
+  if(location.hash.startsWith('#agent/')){
+    const key=location.hash.slice(7);
+    if(Object.hasOwn(profiles,key)){target=key;preview();}
+    return;
+  }
   if(location.hash==='#community'){
     if(!$('dialog[open]'))$('#community').click();
     return;

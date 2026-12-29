@@ -4,6 +4,13 @@ const colors=require('./color.js');
 const palette=require('./palette.js');
 const schema=require('./theme.schema.json');
 require('./exports.js');
+require('./host-exports.js');
+require('./editor-exports.js');
+require('./cn-agents.js');
+require('./terminal-hosts.js');
+require('./opencode.js');
+require('./more-agents.js');
+require('./card.js');
 require('./formats.js');
 const {render}=require('./build.cjs');
 const formats=globalThis.TintFormats;
@@ -11,9 +18,10 @@ const targets=Object.keys(formats.labels);
 const presetIds=palette.presets.map(t=>t.id);
 const options=['name','opacity',...palette.keys];
 const describe={
-  name:'TintShell',version:'0.1.0',format:'tintshell-v1',offline:true,
+  name:'TintShell',version:'0.2.0',format:'tintshell-v1',offline:true,
   commands:{
     list:'List all built-in palettes as JSON',
+    agents:'List Agent IDs, direct formats, host-only fallbacks and available terminal formats',
     gallery:'List reviewed community themes and attribution as JSON',
     pick:'pick <slug>. Print a community theme document for editing',
     draft:'draft --author <nickname> [--remix-of <slug>]. Read stdin, print a submission JSON, never upload it',
@@ -22,7 +30,7 @@ const describe={
     edit:'edit [--field value ...]. Modify a theme document from stdin',
     check:'Read stdin. Report minimum contrast on solid background and surface (JSON)',
     fix:'Read stdin. Print an adjusted theme document',
-    export:'export <target>. Read stdin, emit raw target content',
+    export:'export <target-or-agent-id> [--host <terminal>]. Read stdin, emit raw content. For terminal-only aliases the default is windows-terminal',
     preview:'Read stdin. Emit a single offline HTML designer with this theme preloaded'
   },
   presets:presetIds,fields:options,targets,stdin:'UTF-8 JSON, 32768 bytes maximum',
@@ -77,10 +85,13 @@ async function main([cmd,...args]) {
     return edit(preset,args.slice(1));
   }
   if(cmd==='export') {
-    if(args.length!==1 || !targets.includes(args[0]))throw new Error('Expected target: '+targets.join(', '));
-    if(args[0]==='card')require('./card.js');
-    if(['css','vscode','windows-terminal'].includes(args[0]))require('./host-exports.js');
-    return formats.build(args[0],await readInput()).content;
+    const [key,flag,host]=args;
+    const profile=Object.hasOwn(formats.profiles,key)?formats.profiles[key]:null;
+    if(!targets.includes(key)&&!profile)throw new Error('Expected an ID from agents or a target: '+targets.join(', '));
+    if(args.length!==1 && !(args.length===3 && flag==='--host' &&
+       profile?.kind==='terminal' && [profile.format,...profile.alternatives].includes(host)))
+      throw new Error('Use --host only for terminal-hosted agents. See node cli.cjs agents');
+    return formats.build(host||key,await readInput()).content;
   }
   if(cmd==='pick' || cmd==='draft'){
     const items=require('./community.cjs').readCommunity();
@@ -99,6 +110,7 @@ async function main([cmd,...args]) {
   }
   if(cmd!=='edit' && args.length)throw new Error('Unexpected argument');
   if(cmd==='list')return {presets:palette.presets,targets};
+  if(cmd==='agents')return {profiles:formats.profiles,targets:formats.labels};
   if(cmd==='gallery')return {themes:require('./community.cjs').readCommunity()};
   if(cmd==='schema')return schema;
   const t=await readInput();

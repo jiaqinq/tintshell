@@ -79,3 +79,39 @@
 - `card` 生成 1080 × 1350 的独立 SVG 配色卡片。使用色板重新绘制插画，无上传的原图。适合展示，继续修改使用 palette。
 
 以上格式都可以从网页下载，或将彩壳配色 JSON 传给 `node cli.cjs export <目标>`。CLI 仅写入标准输出，文件名由调用方决定。Pi 主题保存时用其 name 字段加 .json。不要用任何主题文件替换整个应用配置。
+
+## 按助手选择适配范围
+
+「更多 Agent」和 `node cli.cjs agents` 使用相同映射。直接指定助手 ID 时，CLI 按映射选择文件格式。预览是示意图，没有读取或实测本机客户端。新格式遵循下面列出的公开说明，客户端更新可能改变可用字段。
+
+### 专用主题或配色
+
+| 标识 | 范围与依据 |
+| --- | --- |
+| `opencode` | [OpenCode V2](https://opencode.ai/docs/themes/) 的完整 base、八类色阶及单一深色或浅色模式。另见 [V2 结构定义](https://github.com/anomalyco/opencode/blob/v2.7.0/packages/theme/src/tui/schema.ts)。 |
+| `opencode-v1` | [OpenCode V1](https://opencode.ai/v1/docs/themes/) 的 theme 结构，独立于 V2。[V1 Schema](https://opencode.ai/v1/docs/theme.json) |
+| `kimi` | [Kimi Code CLI](https://moonshotai.github.io/kimi-code/en/customization/themes.html) 的单个主题 JSON，含 base、displayName 和 colors，使用文件名主体作为内部名称。 |
+| `qwen` | [Qwen Code](https://qwenlm.github.io/qwen-code-docs/zh/users/configuration/themes/) 的独立主题 JSON，可以通过 ui.theme 引用。不同版本可能忽略部分差异底色。 |
+| `aider` | [Aider YAML](https://aider.chat/docs/config/aider_conf.html) 配色片段，九个颜色选项涵盖输入、工具消息、回答和补全菜单。仅合并需要的颜色字段。 |
+| `hermes` | [Hermes Agent 皮肤](https://github.com/NousResearch/hermes-agent/blob/main/hermes_cli/skin_engine.py) 的 YAML 文件，含 33 个颜色项。由用户在支持自定义皮肤的终端版本中手动选择。 |
+
+### 编辑器与扩展
+
+- `vscode-settings` 使用 [VS Code 颜色自定义设置](https://code.visualstudio.com/docs/configure/themes) 中的两组字段。可在兼容编辑器手动合并，保留已有设置。这与需要主题扩展声明的 `vscode` 文件用途不同。
+- Cursor、Windsurf、TRAE、Kiro、Antigravity 等提供编辑器配色参考。Copilot、Cline、Kilo Code、Continue 等在 VS Code 中使用的入口也生成编辑器配色。仅对支持相应配置项的版本和区域有效。独立应用、嵌入式网页和扩展的自绘面板不保证跟随。
+- `zed` 按 [Zed 主题规范](https://zed.dev/docs/extensions/themes) 生成编辑器、面板、代码和集成终端配色。[官方 Schema](https://zed.dev/schema/themes/v0.2.0.json)
+- `jetbrains` 生成 [IntelliJ 平台 .icls](https://www.jetbrains.com/help/idea/configuring-colors-and-fonts.html) 编辑器方案，覆盖基础代码颜色、光标、行号和改动标记。Junie、JetBrains AI Assistant 和 Copilot for JetBrains 入口只对应编辑器色彩，不包含专用聊天皮肤。
+
+### 终端宿主
+
+终端入口适用于使用 ANSI 调色板或终端默认颜色的区域。GitHub Copilot CLI、Cursor CLI、OpenClaw TUI、Droid、Goose、Amp 和 Crush 的入口只选择终端宿主。应用指定的真彩色和固定配色可能完全不变。例如 [Copilot CLI 官方配置](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-config-dir-reference) 列出了预设主题，彩壳不生成专用的 Copilot 主题文件。
+
+| 标识 | 用途 |
+| --- | --- |
+| `windows-terminal` | Windows Terminal 的单个配色方案 JSON |
+| `iterm2` | [iTerm2 颜色预设](https://iterm2.com/documentation-preferences-profiles-colors.html)，扩展名 .itermcolors |
+| `ghostty` | [Ghostty 主题](https://ghostty.org/docs/features/theme)，可通过路径引用 |
+| `alacritty` | [Alacritty TOML](https://alacritty.org/config-alacritty.html) 颜色片段，可用 general.import 引用 |
+| `kitty` | [kitty 配置片段](https://sw.kovidgoyal.net/kitty/conf/)，可用 include 引用 |
+
+终端入口初始选择 Windows Terminal，网页内可改选。命令行显式指定宿主的示例为 `node cli.cjs create ink | node cli.cjs export copilot-cli --host iterm2`。

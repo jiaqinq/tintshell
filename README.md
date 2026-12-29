@@ -14,7 +14,9 @@ TintShell is an offline-capable theme designer for coding agents. Remix palettes
 2. 在「配色编辑」里改背景、正文或强调色，切换到「差异」检查新增和删除是否容易区分。「对比度检查 → 自动调整」可以修复低对比度颜色，调整后可以撤销。
 3. 点「保存主题」存到当前浏览器的「我的」。跨设备或想让别人接着改，选「导出主题 → 彩壳配色」，把 `.tint.json` 发给对方，用「导入配色」打开。只想展示效果，可以导出 SVG 分享卡片。
 
-**五类预览均为示意。** Codex 桌面版、Claude Code、Codex CLI、Gemini CLI 和 Pi 使用本地样例，终端类预览共用布局。对比度检查取前景色与纯色背景、面板对比度的较低值，正文目标为 4.5∶1，次要文字参考 3∶1。实际字体、透明度、终端设置和客户端版本都会影响显示。
+**点「更多 Agent」按名称搜索。** 38 个入口包括 11 个专用主题或配色选项、20 个编辑器映射、7 个终端映射。OpenCode V1/V2 分开列出。Cursor、Windsurf 和 Copilot 等按宿主提供配色建议，自绘面板或应用固定色可能保持不变。所有预览均使用虚构样例，未在每个客户端实机导入。
+
+对比度检查取前景色与纯色背景、面板对比度的较低值，正文目标为 4.5∶1，次要文字参考 3∶1。实际字体、透明度、终端设置和客户端版本都会影响显示。
 
 编辑器无需登录或 API 密钥，不读取真实会话或客户端配置，也不会安装、启用主题。图片在本地处理，当前页面的撤销历史可能暂留图片。收藏、配色文件和分享卡片均不包含用户原图。图片取色的配色重新导入后，预览会使用渐变背景。
 
@@ -24,7 +26,9 @@ TintShell is an offline-capable theme designer for coding agents. Remix palettes
 
 按[投稿指南](COMMUNITY.md)在 [community/](https://github.com/jiaqinq/tintshell/tree/main/community) 新增一份 JSON，并提交 Pull Request。可对照团队示例 [潮汐夜航](community/tidal-night.json) 和它的浅色改编 [晨光浅滩](community/tidal-sunrise.json) 查看来源字段。社区展示随站点发布更新，离线副本保留下载时的作品。
 
-## 十种导出
+## 23 种导出
+
+试一下 [OpenCode V2](https://jiaqinq.github.io/tintshell/#agent/opencode)、[Kimi Code CLI](https://jiaqinq.github.io/tintshell/#agent/kimi)、[Cursor 编辑器配色](https://jiaqinq.github.io/tintshell/#agent/cursor)，或者[直接逛社区](https://jiaqinq.github.io/tintshell/#community)。
 
 | 用途 | CLI 标识 | 生成内容与使用范围 |
 | --- | --- | --- |
@@ -33,6 +37,11 @@ TintShell is an offline-capable theme designer for coding agents. Remix palettes
 | Codex CLI | `terminal` | `.tmTheme`，用于代码高亮和差异底色 |
 | Gemini CLI | `gemini` | 单个自定义主题 JSON 对象 |
 | Pi | `pi` | 终端界面、工具输出、语法与 HTML 导出颜色 |
+| OpenCode | `opencode`、`opencode-v1` | 区分 V2 和 V1 的主题 JSON |
+| Kimi Code CLI、Qwen Code | `kimi`、`qwen` | 各自的 JSON 配色文件 |
+| Aider、Hermes Agent | `aider`、`hermes` | YAML 配色片段或皮肤文件 |
+| 编辑器配色 | `vscode-settings`、`zed`、`jetbrains` | 设置片段、Zed 主题、IntelliJ 平台 .icls 文件 |
+| 更多终端 | `iterm2`、`ghostty`、`alacritty`、`kitty` | 各终端的颜色预设或主题配置片段 |
 | VS Code 兼容编辑器 | `vscode` | 供主题扩展引用的颜色文件，需由扩展声明 |
 | Windows Terminal | `windows-terminal` | 单个配色方案，含 16 个 ANSI 色 |
 | 网页或自建界面 | `css` | 八个 `--tintshell-*` 变量，供样式表引用 |
@@ -48,6 +57,7 @@ TintShell is an offline-capable theme designer for coding agents. Remix palettes
 在仓库根目录使用 Node.js 22。下面两条管道分别检查改编配色的对比度，以及从内置预设生成网页 CSS。
 
 ```sh
+node cli.cjs agents
 node cli.cjs pick tidal-night | node cli.cjs edit --name "Tide" --accent "#8ECFFF" | node cli.cjs check
 node cli.cjs create ink | node cli.cjs fix | node cli.cjs export css
 ```

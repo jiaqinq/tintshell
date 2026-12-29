@@ -3,9 +3,36 @@
   'use strict';
   const labels={
     codex:'Codex',claude:'Claude Code',terminal:'Codex CLI',gemini:'Gemini CLI',pi:'Pi',
-    vscode:'VS Code','windows-terminal':'Windows Terminal',css:'CSS 变量',
+    opencode:'OpenCode V2','opencode-v1':'OpenCode V1',kimi:'Kimi Code CLI',qwen:'Qwen Code',aider:'Aider',hermes:'Hermes Agent',
+    'vscode-settings':'VS Code 配色片段',vscode:'VS Code 主题文件',zed:'Zed',jetbrains:'JetBrains 编辑器',
+    'windows-terminal':'Windows Terminal',iterm2:'iTerm2',ghostty:'Ghostty',alacritty:'Alacritty',kitty:'kitty',css:'CSS 变量',
     palette:'彩壳配色',card:'分享卡片'
   };
+  const groups={
+    '专用主题与配色':['codex','claude','terminal','gemini','pi','opencode','opencode-v1','kimi','qwen','aider','hermes'],
+    '编辑器':['vscode-settings','vscode','zed','jetbrains'],
+    '终端':['windows-terminal','iterm2','ghostty','alacritty','kitty'],
+    '分享与网页':['palette','card','css']
+  };
+  const profiles={};
+  for(const key of groups['专用主题与配色']){
+    profiles[key]={name:labels[key],kind:'direct',format:key};
+  }
+  const editors={cursor:'Cursor',windsurf:'Windsurf',trae:'TRAE IDE',kiro:'Kiro IDE',antigravity:'Antigravity IDE',
+    copilot:'GitHub Copilot',cline:'Cline',continue:'Continue',kilo:'Kilo Code',roo:'Roo Code',augment:'Augment Code',
+    'gemini-assist':'Gemini Code Assist','amazon-q':'Amazon Q Developer','codex-ide':'Codex IDE','claude-ide':'Claude Code for VS Code',
+    'vscode-agent':'VS Code Agent'};
+  for (const [key,name] of Object.entries(editors)) {
+    profiles[key]={name,kind:'editor',format:'vscode-settings'};
+  }
+  profiles.zed={name:'Zed Agent',kind:'editor',format:'zed'};
+  for(const [key,name] of Object.entries({junie:'Junie','jetbrains-ai':'JetBrains AI Assistant','copilot-jb':'Copilot for JetBrains'})){
+    profiles[key]={name,kind:'editor',format:'jetbrains'};
+  }
+  for(const [key,name] of Object.entries({'copilot-cli':'GitHub Copilot CLI','cursor-cli':'Cursor CLI',
+    openclaw:'OpenClaw TUI',droid:'Factory Droid',goose:'Goose CLI',amp:'Amp CLI',crush:'Crush'})){
+    profiles[key]={name,kind:'terminal',format:'windows-terminal',alternatives:groups['终端'].slice(1)};
+  }
   function pi(t) {
     const {bg,surface,text,accent,muted,success,danger,syntax}=t;
     const colors={
@@ -32,6 +59,7 @@
   }
   function build(target,theme) {
     const t=TintPalette.normalize(theme);
+    if(Object.hasOwn(profiles,target))target=profiles[target].format;
     if (!Object.hasOwn(labels,target)) throw new Error('Unknown export format');
     const id='tintshell-'+t.id+'-'+t.accent.slice(1).toLowerCase();
     if(target==='palette')return {filename:id+'.tint.json',content:TintPalette.serialize(t),mime:'application/json'};
@@ -39,9 +67,14 @@
     const native={...t,id};
     if(['codex','terminal','claude'].includes(target))return SkinExports.build(target,native);
     if(['vscode','windows-terminal','css'].includes(target))return HostExports.build(target,native);
+    if(['opencode','opencode-v1'].includes(target))return OpenCodeExports.build(target,native);
+    if(['kimi','qwen'].includes(target))return CnExports.build(target,native);
+    if(target==='hermes')return MoreExports.build(target,native);
+    if(['aider','zed','jetbrains','vscode-settings'].includes(target))return EditorExports.build(target,t);
+    if(['iterm2','ghostty','alacritty','kitty'].includes(target))return TerminalExports.build(target,native);
     const stem=id+'-'+target;
     return {filename:stem+'.json',mime:'application/json',
       content:JSON.stringify(target==='gemini'?gemini(native):pi({...native,id:stem}),null,2)};
   }
-  globalThis.TintFormats=Object.freeze({labels:Object.freeze(labels),build});
+  globalThis.TintFormats=Object.freeze({labels:Object.freeze(labels),groups,profiles,build});
 })();
