@@ -41,5 +41,13 @@
         style==='steps'?'repeating-linear-gradient(90deg,transparent 0 8px,#182337 8px 11px),'+fill:
         style==='ember'?'linear-gradient(90deg,#ff8568,'+accent+' '+p+'%, #8992ae52 '+p+'%)':fill};
   }
-  globalThis.TintReaction={styles,art,preset,clean,track};
+  function animated(src){
+    if(/^data:image\/gif;/i.test(src))return true;
+    if(!/^data:image\/webp;/i.test(src))return false;
+    try{
+      const header=atob(src.slice(src.indexOf(',')+1).slice(0,32));
+      return header.slice(12,16)==='VP8X'&&Boolean(header.charCodeAt(20)&2);
+    }catch{return true;}
+  }
+  globalThis.TintReaction={styles,art,preset,clean,track,animated};
 })();

@@ -1,7 +1,7 @@
 // DeepSeek Harness web bundle. Only the fixed function below is executable.
 (() => {
   'use strict';
-  function client(data,track) {
+  function client(data,track,animated) {
     const name='conversation.input.dock';
     window.__ModuleLoader__.load({id:'tintshell-dsh',factory(require) {
       const React=require('react'),h=React.createElement;
@@ -16,7 +16,7 @@
         const s=slider.steps[value],max=slider.steps.length-1;
         const portrait=s.portrait,accent=s.color;
         const bg=art[s.wall]||s.wall||wall;
-        const still=(src,alt)=>playing?src:alt||(!/^data:image\/(?:gif|webp)/i.test(src||'')?src:null);
+        const still=(src,alt)=>playing?src:alt||(!animated(src)?src:null);
         const picture=still(bg,!s.wall?poster:null);
         const t=parts.footer||{},p=parts.slider||{},l=parts.effortLabel||{};
         const border='1px solid '+accent+'88';
@@ -46,7 +46,7 @@
             h('strong',{style:{fontSize:l.fontSize||14,color:l.color||accent,overflow:'hidden',whiteSpace:'nowrap',textOverflow:'ellipsis',maxWidth:'28%'}},s.label),
             h('input',{type:'range','aria-label':en?'Visual theme':'切换外观','aria-valuetext':s.label,min:0,max,step:1,value,
               onChange:e=>setValue(Number(e.currentTarget.value)),style:{...track(slider.style,accent,100*value/max),flex:1,width:0,minWidth:40,
-                '--ts-thumb':p.color||accent,'--ts-size':(p.thumbSize||17)+'px',...(p.trackSize?{height:p.trackSize}:{})}}),
+                '--ts-thumb':p.thumb||accent,'--ts-size':(p.thumbSize||17)+'px',...(p.trackSize?{height:p.trackSize}:{})}}),
             h('small',null,(value+1)+' / '+(max+1)),
             h('button',{type:'button','aria-pressed':playing,'aria-label':en?'Media motion':'动态素材',
               style:{color:theme.text,background:theme.surface,border,borderRadius:10,padding:'4px 9px',cursor:'pointer'},
@@ -77,7 +77,7 @@
       exports:{'.':'./index.js','./client':'./client.js'},dsh:{bundle:{patch:'./cordis.patch.yml'},client:{platform:'web'}}};
     const files={'package.json':JSON.stringify(manifest,null,2)+'\n','index.js':'export function apply() {}\n',
       'cordis.patch.yml':'- insert:\n    - id: tintshell-dsh\n      name: tintshell-dsh\n',
-      'client.js':'('+client.toString()+')(JSON.parse('+payload+'),'+TintReaction.track.toString()+');\n',
+      'client.js':'('+client.toString()+')(JSON.parse('+payload+'),'+TintReaction.track.toString()+','+TintReaction.animated.toString()+');\n',
       'README.md':'# TintShell · DeepSeek Harness\n\n解压至独立目录。审阅代码后在 Web 插件管理中添加此目录的绝对路径。移除 tintshell-dsh 即可撤销。滑块只改外观，包含原始媒体，分享前请检查隐私。\n\nExtract to a separate directory. Review the code, then add the absolute folder path in the Web plugin manager. Remove tintshell-dsh to undo. The slider only changes visuals. Check original media before sharing.\n'};
     return {filename:'tintshell-dsh.zip',mime:'application/zip',content:TintZip.pack(files)};
   }

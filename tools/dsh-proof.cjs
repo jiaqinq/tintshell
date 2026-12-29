@@ -107,7 +107,10 @@ async function proofRun(){
       const state=await dock.evaluate(async el=>{
         const image=el.querySelector('img');
         if(image)await image.decode();
-        return {label:el.querySelector('strong').textContent,wall:image?.src,accent:getComputedStyle(el.querySelector('strong')).color};
+        // The label can have a fixed user-selected text color. The track is
+        // the actual step accent, independent of the label's typography.
+        const track=el.querySelector('input[type=range]');
+        return {label:el.querySelector('strong').textContent,wall:image?.src,accent:getComputedStyle(track).accentColor};
       });
       assert.ok(state.wall?.startsWith('data:image/'));
       await page.screenshot({path:path.join(proof,'dsh-'+name+'.png')});
@@ -126,7 +129,9 @@ async function proofRun(){
     await page.mouse.up();
     const after=await snap('after','3');
     assert.ok(before.wall!==after.wall,'Expected a change of wallpaper');
-    assert.ok(before.accent!==after.accent&&before.label!==after.label,'Expected a change of slider step');
+    assert.equal(before.label,'Low tide');assert.equal(after.label,'Daybreak');
+    assert.equal(before.accent,'rgb(122, 203, 255)');
+    assert.equal(after.accent,'rgb(255, 187, 119)');
     fs.writeFileSync(path.join(proof,'result.json'),JSON.stringify({version,from:before.label,to:after.label,promptsSubmitted:0,fixture:'aurora-station'},null,2));
     console.log('Verified the local plugin in DSH Web. No prompts submitted.');
   }catch(error){

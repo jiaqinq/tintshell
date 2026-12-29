@@ -245,6 +245,7 @@ function prepareScene(slug, doc) {
   if (Object.hasOwn(doc,'reaction')) {
     require('./reaction.js');
     project.reaction = TintReaction.clean(doc.reaction, image);
+    for(const step of project.reaction.steps){plainText(step.label);plainText(step.icon);}
   }
   if (Object.hasOwn(doc,'surface')) {
     check(target==='codex' && ['dsh','chatgpt'].includes(doc.surface),'界面');
@@ -258,7 +259,8 @@ function prepareScene(slug, doc) {
     stickers.some(s => s.cover && (s.kind === 'video' || s.poster || s.fx !== 'none'));
   return {
     project, asset:{filename, content, sha256},
-    summary:{target, scene, motion, stickers:stickers.length, parts:Object.keys(parts).length, animatedWall}
+    summary:{target, scene, motion, stickers:stickers.length, parts:Object.keys(parts).length, animatedWall,
+      ...(project.surface?{surface:project.surface}:{}),...(project.reaction?{steps:project.reaction.steps.length}:{})}
   };
 }
 
