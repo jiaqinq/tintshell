@@ -9,7 +9,7 @@ openbox >openbox.log 2>&1 &
 sleep 1
 case "${1%-baseline}" in
   zed)
-    export ZED_ALLOW_EMULATED_GPU=1
+    export ZED_ALLOW_EMULATED_GPU=1 SHELL=/bin/bash
     export VK_ICD_FILENAMES
     VK_ICD_FILENAMES=$(find /usr/share/vulkan/icd.d -name 'lvp_icd*.json' -print -quit)
     command=("$2" "$HOME/sample.ts")
@@ -32,7 +32,7 @@ if [[ "${1%-baseline}" == zed ]] && xdotool getactivewindow getwindowname | grep
   # Zed 1.33.0: Stay in Restricted Mode, then ToggleFocus on its agent panel.
   xdotool key --clearmodifiers ctrl+alt+shift+s
   sleep 2
-  xdotool key --clearmodifiers ctrl+shift+F8
+  xdotool key --clearmodifiers ctrl+shift+slash
   sleep 4
 fi
 windows=$(xdotool search --onlyvisible --name '.+' 2>/dev/null || true)

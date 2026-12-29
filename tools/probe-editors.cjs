@@ -25,7 +25,6 @@ const save = (file, content) => {
 };
 save('sample.ts', '// TintShell · 暮色山岚\n\nfunction greet(name: string) {\n  return "Hello, " + name + "!";\n}\n\nconsole.log(greet("World"));\n');
 if (format === 'zed') {
-  save('.config/zed/keymap.json', [{context:'Workspace', bindings:{'ctrl-shift-f8':'agent::ToggleFocus'}}]);
   if (!baseline) save('.config/zed/themes/tintshell.json', output.content);
   save('.config/zed/settings.json', {
     theme: baseline ? undefined : JSON.parse(output.content).themes[0].name,
