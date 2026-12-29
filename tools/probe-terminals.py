@@ -1,4 +1,4 @@
-"""GitHub-hosted only. No raw PTY output leaves memory or enters CI logs."""
+"""GitHub-hosted only. The PTY byte stream stays inside a disposable display."""
 import os
 import sys
 
@@ -19,6 +19,7 @@ import subprocess
 import tempfile
 import termios
 import time
+import tty
 
 import pyte
 from PIL import Image, ImageDraw, ImageFont
@@ -126,6 +127,51 @@ class Viewport(pyte.Screen):
         pass
 
 
+# No X socket is mounted in the client sandbox. The outer xterm consumes
+# the same bytes observed by pyte. Gate screenshots on both visible text and
+# OCR; deny anything resembling credentials, code challenges or personal data.
+def unsafe(text):
+    for reason, pattern in (
+        ("challenge", r"\b[A-Z0-9]{4}[- ][A-Z0-9]{4}\b|\b\d{6,}\b|(?:enter|use|copy|visit)\s+(?:this |the )?(?:code|link|url)\b"),
+        ("link", r"https?://\S*[?#=%]|https?://(?:\S*/)?(?:login|device|oauth|authorize|activate|auth)\b|[?&]\w+="),
+        ("credential", r"[\w.%-]+@[\w.-]+\.[a-zA-Z]{2,}|(?:sk-|gh[opsu]_|bearer\s+)\S+|[a-z0-9_-]{32,}|(?:token|password|secret|api[_ -]?key)\s*[:=]\s*\S{3,}"),
+        ("path", r"/(?:home|root|Users|var|opt|run|github|mnt)/|/tmp/(?!demo\b|home\b)"),
+        ("qr", r"qr[\s-]*code|[\u2580\u2584]{4,}|[\u2801-\u28ff]{20,}"),
+    ):
+        if re.search(pattern, text, 0 if reason == "challenge" else re.I):
+            return reason
+    for url in re.findall(r"https?://[^\s)]+", text):
+        if not re.fullmatch(r"https?://(?:[\w-]+\.)*(?:anthropic\.com|claude\.com|openai\.com|"
+                            r"geminicli\.com|aider\.chat|github\.com|opencode\.ai|openclaw\.ai|"
+                            r"factory\.ai|qwen\.ai|ampcode\.com|cursor\.com|pi\.dev|kimi\.com|"
+                            r"nousresearch\.com)(?:/[\w./:-]*)?", url):
+            return "unrecognized-link"
+    return None
+
+
+def capture(screen):
+    if not info.get("version") or not os.getenv("WINDOWID", "").isdigit():
+        return "withheld: version or window missing"
+    text = "\n".join(screen.display)
+    reason = unsafe(text)
+    if reason or not labels.search(text):
+        return "withheld: " + (reason or "empty")
+    time.sleep(.35)
+    def quiet(cmd, data=b""):
+        return subprocess.run(cmd, input=data, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                              check=True, timeout=10).stdout
+    try:
+        png = quiet(["import", "-silent", "-window", os.environ["WINDOWID"], "-strip", "png:-"])
+        ocr = quiet(["tesseract", "stdin", "stdout", "--psm", "6"], png).decode(errors="ignore")
+        reason = unsafe(ocr)
+        if reason or not labels.search(ocr) or len(png) > 1_000_000:
+            return "withheld: OCR " + (reason or "inconclusive")
+        (PROOF / "xterm.png").write_bytes(png)
+        return "xterm"
+    except (OSError, subprocess.SubprocessError):
+        return "withheld: capture error"
+
+
 def isolated(command, seconds):
     env = dict(HOME="/tmp/home", USER="nobody", TERM="xterm-256color", COLORTERM="truecolor",
                PATH="/kit:/usr/bin:/bin", PYTHONPATH="/kit", LANG="C.UTF-8", SHELL="/bin/sh",
@@ -156,10 +202,16 @@ def isolated(command, seconds):
     budget = 1_000_000
     begin = time.monotonic()
     end = begin + seconds + 4
+    live = "--version" not in command and os.isatty(1) and os.getenv("WINDOWID", "").isdigit()
+    if live:
+        tty.setraw(1)
+        os.write(1, b"\x1b[2J\x1b[H")
     sent = False
     while budget > 0 and time.monotonic() < end:
+        if live and "capture" not in info and time.monotonic() > begin + seconds - 3:
+            info["capture"] = capture(screen)
         if (not sent and "--version" not in command and time.monotonic() > begin + 6
-                and CLIENT in ("opencode", "opencode-v1", "pi")):
+                and CLIENT in ("opencode", "opencode-v1")):
             visible = " ".join(screen.display).lower()
             if ((CLIENT == "pi" and ("pi " in visible or "model" in visible))
                     or (CLIENT != "pi" and "ask anything" in visible and "build" in visible)):
@@ -185,7 +237,11 @@ def isolated(command, seconds):
         if not chunk:
             break
         stream.feed(chunk)
+        if live:
+            os.write(1, chunk)
         budget -= len(chunk)
+    if live and "capture" not in info:
+        info["capture"] = capture(screen)
     os.close(master)
     return proc.wait(timeout=seconds + 4), screen
 

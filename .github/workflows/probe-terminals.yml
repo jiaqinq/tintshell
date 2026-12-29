@@ -14,7 +14,7 @@ jobs:
     timeout-minutes: 6
     strategy:
       fail-fast: false
-      max-parallel: 8
+      max-parallel: 17
       matrix:
         client: >-
           ${{ fromJSON(startsWith(github.event.head_commit.message, 'Probe model keys')
@@ -30,11 +30,18 @@ jobs:
       - name: Prepare terminal emulator and isolation
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends bubblewrap python3-pyte python3-pil fonts-dejavu-core python3-pip
+          sudo apt-get install -y -qq --no-install-recommends bubblewrap python3-pyte python3-pil fonts-dejavu-core python3-pip xvfb xauth xterm xfonts-base imagemagick tesseract-ocr tesseract-ocr-eng
       - name: Stage release and inspect offline UI without sending prompts
         env:
           CLIENT: ${{ matrix.client }}
-        run: /usr/bin/python3 tools/probe-terminals.py
+        run: |
+          xvfb-run -a -s '-screen 0 1800x1100x24 -nolisten tcp' \
+            xterm -geometry 118x32+0+0 -fa 'DejaVu Sans Mono' -fs 12 -bg '#13171f' -fg '#eceff4' +sb \
+              -xrm '*allowWindowOps: false' -xrm '*allowTitleOps: false' -xrm '*allowFontOps: false' \
+              -xrm '*allowColorOps: false' -xrm '*allowSendEvents: false' -xrm '*allowTcapOps: false' \
+              -e /usr/bin/python3 "$GITHUB_WORKSPACE/tools/probe-terminals.py"
+          cat "$RUNNER_TEMP/proof/result.json"
+          jq -e '.version and .labels and .capture' "$RUNNER_TEMP/proof/result.json"
       - uses: actions/upload-artifact@v6
         if: always()
         with:
