@@ -7,6 +7,11 @@ const url = 'https://api.github.com/repos/example/gallery/releases/123/assets';
 const version = slug => ({slug, filename: slug + '--0123456789abcdef.tint.json'});
 const night = version('tidal-night');
 const old = 'tidal-night--123456789abcdef0.tint.json';
+test('each full project counts only its own published files across revisions', () => {
+  const item={slug:'sample',filename:'sample--abcdef9876543210.scene.json'};
+  const totals=summary([file(item.filename,2),file('sample--abcdef9876543211.scene.json',5),file(old,7)],[item]);
+  assert.deepEqual(totals.sample,{count:7,available:true});
+});
 const file = (name, count = 1) => ({name, state:'uploaded', download_count:count});
 const response = rows => ({ok:true, status:200, json:async () => rows});
 const page = (n = 0) => Array.from({length:100}, (_,i) => file('test-' + (n*100+i) + '.zip'));

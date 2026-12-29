@@ -178,3 +178,13 @@ test('explicit language affects labels, built-in names and preview, never schema
   assert.equal(run(zh('schema')),run(en('schema')));
   run(['--lang','fr','list'],'',2);
 });
+
+test('full project export preserves its source while pick and gallery omit the media', () => {
+  const data=JSON.parse(run(['scene','aurora-station']));
+  assert.equal(data.origin,'aurora-station');
+  assert.equal(data.format,'tintshell-scene-v1');
+  assert.match(data.wall,/^data:image\/gif/);
+  assert.ok(data.stickers.length&&Object.keys(data.parts).length);
+  assert.doesNotMatch(run(['gallery'])+run(['pick','aurora-station']),/data:image|data:video/);
+  run(['scene','tidal-night'],'',2);
+});

@@ -96,12 +96,12 @@ const note = { kind: 'text', value: '夏夜 ✨' };
 test('stickers preserve local content, constrain geometry and discard unknown effects and colors', () => {
   const [photo, label] = normalize([
     { ...image, poster: pixel, fx: 'float', behind: true },
-    { ...note, x: -2, y: 128, angle: 300, opacity: 1, size: 150, poster: pixel, ink: 'red', fx: 'unknown' }
+    { ...note, x: -2, y: 128, angle: 300, opacity: 1, size: 250, poster: pixel, ink: 'red', fx: 'unknown' }
   ]);
   assert.equal(photo.poster, pixel);
   assert.equal(photo.fx, 'float');
   assert.equal(photo.behind, true);
-  assert.deepEqual(label, { ...note, x: 0, y: 100, angle: 180, opacity: 5, size: 80, poster: null,
+  assert.deepEqual(label, { ...note, x: 0, y: 100, angle: 180, opacity: 5, size: 200, poster: null,
     behind: false, ink: '#ffffff', fx: 'none' });
   assert.deepEqual(normalize([photo, label]), [photo, label]);
   assert.equal(normalize([{ ...note, ink: ['#112233'] }])[0].ink, '#ffffff');

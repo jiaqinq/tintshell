@@ -47,6 +47,10 @@
     '暮色山岚':'Dusk','水墨江南':'Ink wash','深海蓝鲸':'Blue whale','抹茶山谷':'Matcha','敦煌流金':'Dunes','霓虹山城':'Neon city',
     '潮汐夜航':'Tidal Night','晨光浅滩':'Tidal Sunrise','图片取色':'From image',
     '紫藤星幕':'Wisteria Dusk','苔间晨雾':'Mosslight','霓虹兰影':'Neon Orchid','黄沙来信':'Desert Letter',
+    '极光驿站':'Aurora Station','插入图片、动图或视频':'Insert media','更换壁纸':'Set wallpaper',
+    '仅配色':'Palette only','完整主题':'Full theme','投稿内容':'Submission type',
+    '保存配色':'Save palette','完整主题投稿':'Submit a full theme',
+    '我已检查全部图层和原始媒体，确认可公开分享，并拥有分享权。':'I checked all layers and original media and have permission to share them publicly.',
     '社区展厅':'Gallery','浏览全部作品 ↗':'Full gallery ↗',
     '浏览器无法保存。可导出彩壳配色文件留存。':'Storage unavailable. Export a palette file to keep your colors.',
     '请输入三位或六位十六进制色值':'Enter a three- or six-digit hex color.',
@@ -143,7 +147,7 @@
       refresh();
     };
   }
-  const samples=['tidal-night','tidal-sunrise','wisteria-dusk','neon-orchid','mosslight','desert-letter'];
+  const samples=['tidal-night','tidal-sunrise','wisteria-dusk','neon-orchid','mosslight','desert-letter','aurora-station'];
   const isSample=({author,slug})=>author==='TintShell'&&samples.includes(slug);
   globalThis.TintLang=Object.freeze({get en(){return language==='en';},get code(){return language;},set,tr,ui,label,init,tips,isSample});
 })();

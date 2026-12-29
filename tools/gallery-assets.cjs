@@ -10,8 +10,8 @@ const {assetFor,renderGallery}=require('../gallery.cjs');
 const {summary,fetchAll}=require('../gallery-counts.js');
 const repo='jiaqinq/tintshell', base='repos/'+repo+'/releases/';
 const notes='[浏览展厅 / Open the gallery](https://jiaqinq.github.io/tintshell/gallery.html)\n\n'+
-  '这里保留已收录配色的各次发布版本。请在展厅选择当前版本。下载次数按作品汇总，包含旧版文件，不能推算人数。\n\n'+
-  'This archive preserves published palette revisions. Find current versions in the gallery. Download totals include older versions and repeat downloads.';
+  '这里保留已收录的完整主题和配色的历史版本。请在展厅选择当前版本。下载次数按作品汇总，不能推算人数。\n\n'+
+  'This archive preserves published full themes and palette revisions. Find current versions in the gallery. Download totals include older versions and repeat downloads.';
 const gh=(...args)=>execFileSync('gh',args,{encoding:'utf8',maxBuffer:16*1024*1024,windowsHide:true,stdio:['ignore','pipe','pipe']});
 function plan(works,assets){
   const files=new Map(assets.map(a=>[a.name,a]));
@@ -44,7 +44,7 @@ function publish(){
       const chunk=paths.slice(offset,offset+40);
       if(!release&&!offset){
         gh('release','create','gallery','--repo',repo,'--target',process.env.GITHUB_SHA||'main','--latest=false',
-          '--title','TintShell · 社区配色 / Gallery palettes','--notes',notes,...chunk);
+          '--title','TintShell · 社区作品 / Gallery downloads','--notes',notes,...chunk);
       }else gh('release','upload','gallery','--repo',repo,...chunk);
     }
     console.log('Published '+todo.length+' new gallery files.');

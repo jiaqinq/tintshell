@@ -18,7 +18,7 @@
     return image;
   }
   async function sticker(item,index,motion){
-    const image=item.kind==='image'?await decode(item.poster||item.value):null;
+    const image=item.kind!=='text'?await decode(item.poster||item.value):null;
     const title='layer-'+(index+1);
     const common={x:item.x,y:item.y,opacity:item.opacity};
     if(image&&motion&&item.value.startsWith('data:image/gif;')){
@@ -44,6 +44,7 @@
       const zoom=scale*(animated&&item.fx==='pulse'?.98-.08*Math.cos(phase):1);
       ctx.scale(zoom,zoom);
       ctx.rotate(angle+(!animated?0:item.fx==='rotate'?phase:item.fx==='swing'?-Math.cos(phase)*Math.PI/20:0));
+      ctx.scale(item.flipX?-1:1,item.flipY?-1:1);
       if(image)ctx.drawImage(image,-w/2,-h/2,w,h);
       else{
         ctx.textBaseline='middle';ctx.textAlign='center';ctx.font=font;ctx.fillStyle=item.ink;

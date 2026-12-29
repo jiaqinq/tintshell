@@ -26,11 +26,16 @@ async function check(){
   const embedded=gallery.match(/<script id="data" type="application\/json">([\s\S]*?)<\/script>/);
   assert.ok(embedded,'missing gallery data');
   const {items,snapshot}=JSON.parse(embedded[1]);
-  assert.deepEqual(items.map(({slug,author,theme,remixOf})=>({slug,author,theme,remixOf})),catalog.community);
+  assert.deepEqual(items.map(({filename,sample,dark,...item})=>item),catalog.community);
   assert.ok(Number.isSafeInteger(snapshot?.releaseId)&&snapshot.releaseId>0,'missing archive');
   for(const item of items){
     const record=snapshot.counts[item.slug];
     assert.ok(record.available&&Number.isSafeInteger(record.count)&&record.count>=0,item.slug+' download missing');
+    if(item.sceneFile){
+      assert.match(item.sceneFile,/^[a-z0-9-]+--[a-f0-9]{16}\.scene\.json$/);
+      const expected=fs.readFileSync(path.join(__dirname,'public',item.sceneFile),'utf8');
+      assert.ok(await read(item.sceneFile)===expected,item.slug+' project differs');
+    }
   }
   console.log('Pages OK:',Object.keys(catalog.targets).length,'formats,',Object.keys(catalog.profiles).length,'profiles,',catalog.community.length,'community themes');
 }

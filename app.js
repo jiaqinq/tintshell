@@ -6,6 +6,7 @@ const freshPage=(()=>{
   const root=document.documentElement.cloneNode(true);
   const body=root.querySelector('body');
   body.removeAttribute('data-project');body.removeAttribute('data-tint');body.removeAttribute('data-locale');
+  body.removeAttribute('data-examples');
   return '<!doctype html>\n'+root.outerHTML;
 })();
 const $=q=>document.querySelector(q);
@@ -13,6 +14,8 @@ const $$=q=>[...document.querySelectorAll(q)];
 const {presets,keys,roles,art,inspect,normalize,serialize,convert,cleanName}=TintPalette;
 const {tr,ui}=TintLang;
 const toggleLanguage=TintLang.init(document);
+const exhibition=new URLSearchParams(location.search).get('view')==='scene';
+if(exhibition)document.body.classList.add('exhibition','loadingWork');
 const defaultNames=new WeakSet(presets);
 const localName=t=>defaultNames.has(t)?ui(t.name):t.name;
 function currentTheme(){
@@ -48,7 +51,7 @@ $$('[data-icon]').forEach(i=>i.outerHTML=icon(i.dataset.icon));
 const storageKey='tintshell.themes.v1';
 let mine=[];
 try {
-  const saved=JSON.parse(localStorage.getItem(storageKey)||'[]');
+  const saved=exhibition?[]:JSON.parse(localStorage.getItem(storageKey)||'[]');
   mine=saved.map(item=>({...normalize(item),origin:typeof item.origin==='string'?item.origin:''}));
 } catch {}
 let library='presets',target='codex',scene='chat',shown=true;
@@ -159,14 +162,14 @@ $('#shuffle').onclick=()=>{
   loadTheme(options[Math.floor(Math.random()*options.length)]);
   $('.tile[aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'});
 };
-function loadTheme(theme,wall=null,origin='') {
-  commit({...state,theme,base:theme,wall,origin,customName:undefined});
+function loadTheme(theme,wall=null,origin='',wallPoster=null) {
+  commit({...state,theme,base:theme,wall,wallPoster,origin,customName:undefined});
 }
 const viewState=()=>({target,scene,shown,motion:studio.isPlaying()});
 function commit(next,previousView=null) {
   const old=draft||state;draft=null;
   const changedParts=next.parts!==old.parts&&JSON.stringify(next.parts||{})!==JSON.stringify(old.parts||{});
-  if (previousView||changedParts||['base','wall','stickers','effort','policy','origin','customName'].some(k=>next[k]!==old[k])||serialize(next.theme)!==serialize(old.theme)){
+  if (previousView||changedParts||['base','wall','wallPoster','stickers','effort','policy','origin','customName'].some(k=>next[k]!==old[k])||serialize(next.theme)!==serialize(old.theme)){
     back.push({state:old,view:previousView});
     if(back.length>60) back.shift();
     ahead=[];
@@ -314,8 +317,9 @@ $('#opacity').oninput=e=>change({opacity:+e.target.value},true);
 $('#opacity').onchange=()=>commit(state);
 function render() {
   const {theme:t,wall}=state;
-  const bg=wall||art[t.id];
+  const bg=(!studio?.isPlaying()&&state.wallPoster)||wall||art[t.id];
   const img=$('.wall');
+  $('#canvas').classList.toggle('noWall',!shown);
   if(bg && img.getAttribute('src')!==bg)img.src=bg;
   img.hidden=!shown||!bg;
   $('#canvas').style.background=shown&&!bg?'linear-gradient(140deg,'+t.accent+','+t.bg+')':'';
@@ -365,7 +369,7 @@ for (const id of ['rename','store']) active(id).onclick=()=>{
     if(saving) {
       if(state.origin)t.origin=state.origin;
       if(!saveList([t,...mine.filter(item=>serialize(item)!==serialize(t))]))return;
-      loadTheme(t,state.wall,state.origin);
+      loadTheme(t,state.wall,state.origin,state.wallPoster);
     } else if(name!==currentTheme().name)commit({...state,theme:t,customName:defaultNames.has(state.base)||undefined});
     $('#naming').close();
     if(saving)toast('已保存到「我的」');
@@ -400,6 +404,8 @@ let output;
 const help={};
 function relabel(){
   Object.assign(help,tr(originalHelp,TintLang.tips));
+  $('#projectPrivacy').textContent=tr('视频在画布中静音，但作品与独立演示会保留原音轨、元数据和隐藏图层。保存不会安装到客户端或自动公开。','Videos play muted, but projects and demos retain the original audio, metadata and hidden layers. Saving does not install or publish anything.');
+  $('#mediaWarning').textContent=tr('完整主题包含壁纸、贴纸、隐藏图层和原始视频（含音轨及元数据）。请先移除隐私内容。仅下载稿件，不自动上传。上限 40 MiB。','Full themes include wallpaper, stickers, hidden layers and original videos with audio and metadata. Remove private material first. This only downloads a submission file. Limit 40 MiB.');
   for(const link of $$('.exhibit'))link.href='https://jiaqinq.github.io/tintshell/gallery.html?lang='+TintLang.code;
   $('#hall p a').href='https://github.com/jiaqinq/tintshell/blob/main/'+tr('COMMUNITY.md','README.en.md#share-a-palette-with-the-community');
   for(const key of keys){
@@ -460,14 +466,17 @@ $('#copy').onclick=async()=>{
   try {await navigator.clipboard.writeText(output.content);toast('已复制');}
   catch {$('#content').select();toast('已选中内容，请手动复制');}
 };
-async function localImage(file) {
-  if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>20*1024*1024) {
-    toast('请选择不超过 20 MB 的 PNG、JPG 或 WebP 图片');return;
+async function localImage(file,keepColors=false) {
+  if(!file||!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)||file.size>20*1024*1024) {
+    toast(tr('请选择 20 MB 内的 PNG、JPG、GIF 或 WebP','Choose a PNG, JPEG, GIF or WebP up to 20 MB.'));return;
   }
   const url=URL.createObjectURL(file);
   try {
     const img=new Image();img.src=url;
     await img.decode();
+    if(img.naturalWidth*img.naturalHeight>32000000)throw Error();
+    const animated=file.type==='image/gif'||(file.type==='image/webp'&&(await file.slice(0,128).text()).includes('ANIM'));
+    if(animated&&file.size>6*1024*1024){toast(tr('动态壁纸最大 6 MB','Animated wallpapers must be 6 MB or smaller.'));return;}
     const canvas=document.createElement('canvas');
     function draw(limit) {
       const scale=Math.min(1,limit/Math.max(img.naturalWidth,img.naturalHeight));
@@ -475,17 +484,30 @@ async function localImage(file) {
       const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,canvas.width,canvas.height);
       return ctx;
     }
-    const ctx=draw(136);
-    const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;
-    const colors=SkinColor.fromPixels(pixels,'auto');
+    const colors=keepColors?null:SkinColor.fromPixels(draw(136).getImageData(0,0,canvas.width,canvas.height).data,'auto');
     draw(1600);
+    const still=canvas.toDataURL('image/webp',.85);
+    const wall=animated?await TintStickers.readURL(file):still,wallPoster=animated?still:null;
     if(!shown)$('#wall').click();
-    loadTheme(normalize({id:'custom',name:ui('图片取色'),...colors}),canvas.toDataURL('image/webp',.85));
-    toast('已在本地取色，原图不会写入主题');
+    if(keepColors)commit({...state,wall,wallPoster});
+    else loadTheme(normalize({id:'custom',name:ui('图片取色'),...colors}),wall,'',wallPoster);
+    toast(keepColors?tr('已更换壁纸，配色保持不变','Wallpaper changed. Your colors are unchanged.'):tr('已在本地取色，完整作品会包含壁纸','Colors extracted. Full projects include the wallpaper.'));
   } catch {toast('无法读取图片，请重新选择');}
   finally {URL.revokeObjectURL(url);}
 }
 $('#upload').onclick=()=>$('#imageFile').click();
+$('#insertMedia').onclick=()=>{$('#panes [data-pane=stickers]').click();$('#pics').click();};
+$('#newWall').onclick=()=>$('#wallFile').click();
+$('#wallFile').onchange=e=>{
+  const file=e.target.files[0];e.target.value='';
+  if(!file)return;
+  setMode(false);
+  if(file.type.startsWith('video/')){
+    if(!shown)$('#wall').click();
+    studio.importPictures([file],true);
+  }
+  else localImage(file,true);
+};
 $('#imageFile').onchange=e=>{
   const file=e.target.files[0];e.target.value='';
   if(file)localImage(file);
@@ -495,7 +517,9 @@ canvas.ondragover=e=>{e.preventDefault();canvas.classList.add('drag');};
 canvas.ondragleave=e=>{if(!canvas.contains(e.relatedTarget))canvas.classList.remove('drag');};
 canvas.ondrop=e=>{
   e.preventDefault();canvas.classList.remove('drag');
-  if(studio.stickerMode())studio.importPictures(e.dataTransfer.files);
+  if(studio.stickerMode()||Array.from(e.dataTransfer.files).some(f=>f.type.startsWith('video/')||f.type==='image/gif')){
+    setMode(false);studio.importPictures(e.dataTransfer.files);
+  }
   else localImage(e.dataTransfer.files[0]);
 };
 $('#import').onclick=()=>$('#jsonFile').click();
@@ -520,7 +544,8 @@ for(const item of gallery){
 function filterThemes(){
   const query=$('#search').value.trim().toLowerCase();
   const box=$('#collection');box.replaceChildren();
-  for (const {theme:t,author,slug,remixOf} of gallery) {
+  for (const item of gallery) {
+    const {theme:t,author,slug,remixOf}=item;
     const name=localName(t);
     if(![t.name,name,author,slug].some(s=>s.toLowerCase().includes(query)))continue;
     const entry=document.createElement('button');entry.className='entry';
@@ -531,15 +556,15 @@ function filterThemes(){
     sample.querySelector('em').textContent='"'+t.accent+'"';
     sample.querySelector('em').style.color=t.syntax;
     sample.querySelector('b').style.color=t.success;
-    entry.querySelector('strong').textContent=name;
+    entry.querySelector('strong').textContent=name+(item.sceneFile?tr(' · 完整主题',' · Full theme'):'');
     const source=gallery.find(x=>x.slug===remixOf);
     const demo=TintLang.isSample({author,slug});
     entry.lastChild.textContent=author+(demo?tr(' · 团队示例',' · Team sample'):'')+(source?tr(' · 改编自「'+source.theme.name+'」',' · Remix of '+localName(source.theme)):'');
     entry.onclick=()=>{
-      loadTheme(t,null,slug);$('#hall').close();toast(tr('已载入「'+name+'」，可继续改色','Loaded “'+name+'”. Ready to edit.'));
+      $('#hall').close();openWork(item);
     };
     const link=document.createElement('a');
-    link.href='https://jiaqinq.github.io/tintshell/#theme/'+slug;
+    link.href='https://jiaqinq.github.io/tintshell/gallery.html?lang='+TintLang.code+'#theme/'+slug;
     link.textContent=tr('原作链接 ↗','Original ↗');
     link.target='_blank';link.rel='noopener noreferrer';
     link.setAttribute('aria-label',tr('打开「'+name+'」的公开链接','Open the public link for '+name));
@@ -549,11 +574,21 @@ function filterThemes(){
   }
   if(!box.childElementCount)box.textContent=gallery.length?tr('没有匹配的作品。','No matching themes.'):tr('暂无收录，请打开打包版查看主题。','Open the standalone build to browse the gallery.');
 }
+function submissionType(){
+  const full=$('#submissionKind').value==='full';
+  $('#paletteNote').hidden=full;$('#fullNote').hidden=!full;
+  $('#rights').checked=false;
+  $('#contribute').disabled=full;
+  $('#share .buttons a').href='https://github.com/jiaqinq/tintshell/tree/main/'+(full?'scenes':'community');
+}
+$('#submissionKind').onchange=submissionType;
+$('#rights').onchange=()=>{$('#contribute').disabled=!$('#rights').checked;};
 $('#community').onclick=()=>{
   $('#search').value='';filterThemes();
   $('#origin').value=state.origin||'';
   $('#shareTitle').textContent=tr('当前主题「'+currentTheme().name+'」','Current theme · '+currentTheme().name);
   $('#share').open=false;
+  $('#submissionKind').value='palette';submissionType();
   $('#hall').showModal();
 };
 $('#search').oninput=filterThemes;
@@ -562,7 +597,16 @@ $('#contribute').onclick=()=>{
   if(!/^[\p{Script=Han}A-Za-z0-9 ._-]{1,32}$/u.test(author)||!/[\p{Script=Han}A-Za-z0-9]/u.test(author)){
     toast('署名请使用中英文或数字，可带空格、点、短横线和下划线');return;
   }
-  const doc={author,remixOf:$('#origin').value||null,...JSON.parse(serialize(currentTheme()))};
+  const remixOf=$('#origin').value||null;
+  if($('#submissionKind').value==='full'){
+    if(!$('#rights').checked)return;
+    const project=sceneData();project.origin=remixOf||'';
+    const content=JSON.stringify({author,remixOf,format:'tintshell-community-scene-v1',project});
+    if(!fitsProject(content))return;
+    saveDownload({filename:'full-'+project.theme.accent.slice(1).toLowerCase()+'.json',content,mime:'application/json'});
+    return;
+  }
+  const doc={author,remixOf,...JSON.parse(serialize(currentTheme()))};
   saveDownload({filename:'theme-'+state.theme.accent.slice(1).toLowerCase()+'.json',content:JSON.stringify(doc,null,2),mime:'application/json'});
 };
 const startup=data('tint');
@@ -575,15 +619,26 @@ const installer=TintInstall.mount({deliver,saveDownload,toast,defaultOutput,setM
   current:()=>({target,state:{...state,theme:currentTheme()},shown,motion:studio.isPlaying()})});
 const projectDialog=$('#projectDialog');
 $('#projectOpen').onclick=()=>projectDialog.showModal();
+$('#quickProject').onclick=()=>projectDialog.showModal();
+$('#projectShare').onclick=()=>{
+  projectDialog.close();$('#community').click();$('#share').open=true;
+  $('#submissionKind').value='full';submissionType();$('#author').focus();
+};
 $('#fullWork').onclick=()=>{$('#delivery').close();projectDialog.showModal();};
-function sceneFile(){
-  const {wall=null,origin='',stickers=[],parts={},effort=2,policy=0}=state;
-  return JSON.stringify({format:'tintshell-scene-v1',theme:normalize(currentTheme()),wall,origin,stickers,parts,
-    bindings:studio.bindings(),effort,policy,target,scene,shown,motion:studio.isPlaying()});
+function sceneData(){
+  const {wall=null,wallPoster=null,origin='',stickers=[],parts={},effort=2,policy=0}=state;
+  return {format:'tintshell-scene-v1',theme:normalize(currentTheme()),wall,wallPoster,origin,stickers,parts,
+    bindings:studio.bindings(),effort,policy,target,scene,shown,motion:studio.isPlaying()};
+}
+function fitsProject(content){
+  if(new Blob([content]).size<=40*1024*1024)return true;
+  toast(tr('作品超过 40 MiB，请先减小素材。','Project exceeds 40 MiB. Reduce the media size.'));
+  return false;
 }
 function restoreScene(doc){
   if(doc?.format!=='tintshell-scene-v1'||typeof doc.target!=='string'||!Object.hasOwn(profiles,doc.target)||!['chat','code','diff','log'].includes(doc.scene)||
-     ![0,1,2,3].includes(doc.effort)||![0,1,2].includes(doc.policy)||(doc.wall!==null&&!TintStickers.isImage(doc.wall)))
+     ![0,1,2,3].includes(doc.effort)||![0,1,2].includes(doc.policy)||(doc.wall!==null&&!TintStickers.isImage(doc.wall))||
+     (doc.wallPoster!=null&&(!doc.wall||!TintStickers.isImage(doc.wallPoster))))
     throw new Error('无效作品');
   const theme=normalize(doc.theme),stickers=TintStickers.normalize(doc.stickers),parts=TintStudio.cleanParts(doc.parts);
   const origin=gallery.some(x=>x.slug===doc.origin)?doc.origin:'';
@@ -591,16 +646,19 @@ function restoreScene(doc){
   nativeMode=false;
   target=doc.target;scene=doc.scene;shown=doc.shown!==false;
   $('#wall').setAttribute('aria-pressed',shown);
-  commit({theme,base:theme,stickers,parts,origin,wall:doc.wall,policy:doc.policy,effort:doc.effort},previousView);
+  commit({theme,base:theme,stickers,parts,origin,wall:doc.wall,wallPoster:doc.wallPoster||null,policy:doc.policy,effort:doc.effort},previousView);
   studio.play(doc.motion===true&&!matchMedia('(prefers-reduced-motion: reduce)').matches);
   preview();
 }
 $('#projectSave').onclick=()=>{
-  saveDownload({filename:'TintShell.scene.json',mime:'application/json',content:sceneFile()});
+  const content=JSON.stringify(sceneData());
+  if(fitsProject(content))saveDownload({filename:'TintShell.scene.json',mime:'application/json',content});
 };
 $('#projectShow').disabled=!freshPage;
 $('#projectShow').onclick=()=>{
-  const payload=encodeURIComponent(sceneFile());
+  const doc=JSON.stringify(sceneData());
+  if(!fitsProject(doc))return;
+  const payload=encodeURIComponent(doc);
   const html=freshPage.replace('<body',()=>'<body data-locale="'+TintLang.code+'" data-project="'+payload+'"');
   saveDownload({filename:'TintShell-live.html',mime:'text/html;charset=utf-8',content:html});
 };
@@ -618,7 +676,44 @@ if(document.body.dataset.project){
   catch{toast('作品无法恢复，已打开默认主题');}
   document.body.removeAttribute('data-project');
 }
+let workRequest;
+async function openWork(match){
+  workRequest?.abort();
+  const request=new AbortController();
+  workRequest=request;
+  const {slug,sceneFile}=match;
+  try{
+    if(sceneFile){
+      if(!/^[a-z0-9-]+--[a-f0-9]{16}\.scene\.json$/.test(sceneFile)||!sceneFile.startsWith(slug+'--'))throw Error();
+      document.body.classList.add('loadingWork');
+      $('#workStatus').textContent=tr('正在加载完整主题…','Loading full theme…');
+      let project;
+      if(location.protocol==='file:'){
+        project=data('examples')?.[slug];
+        if(!project)throw Error();
+      }else{
+        const response=await fetch('./'+sceneFile,{signal:request.signal,mode:'same-origin',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'});
+        if(!response.ok||Number(response.headers.get('Content-Length'))>40*1024*1024)throw Error();
+        const blob=await response.blob();
+        if(blob.size>40*1024*1024)throw Error();
+        project=JSON.parse(await blob.text());
+      }
+      if(request.signal.aborted)return;
+      if(project?.origin!==slug)throw Error();
+      restoreScene(project);
+      if(match.author==='TintShell'&&TintLang.isSample(match)){defaultNames.add(state.base);render();}
+    }else loadTheme(match.theme,null,slug);
+    if(!exhibition)toast(tr('已载入「'+localName(match.theme)+'」 · ','Loaded “'+localName(match.theme)+'” · ')+match.author);
+  }catch(err){
+    if(request.signal.aborted)return;
+    const message=tr('无法加载完整主题。请下载 .scene.json 后在「作品存取」导入。','Could not load this theme. Download the .scene.json and open it in Project files.');
+    if(exhibition){document.body.classList.add('workError');$('#workStatus').textContent=message;}
+    else toast(message);
+  }finally{if(!request.signal.aborted)document.body.classList.remove('loadingWork');}
+}
 function visitLink(){
+  document.body.classList.remove('workError');
+  if(!location.hash.startsWith('#theme/')){workRequest?.abort();document.body.classList.remove('loadingWork');}
   if(location.hash.startsWith('#agent/')){
     const key=location.hash.slice(7);
     if(Object.hasOwn(profiles,key)){target=key;preview();}
@@ -636,9 +731,12 @@ function visitLink(){
   const match=gallery.find(x=>x.slug===location.hash.slice(7));
   if(match){
     if($('#hall').open)$('#hall').close();
-    loadTheme(match.theme,null,match.slug);
-    toast(tr('已载入「'+match.theme.name+'」 · ','Loaded “'+localName(match.theme)+'” · ')+match.author);
-  }else toast('当前版本没有收录该作品');
+    openWork(match);
+  }else {
+    document.body.classList.remove('loadingWork');
+    if(exhibition){document.body.classList.add('workError');$('#workStatus').textContent=ui('当前版本没有收录该作品');}
+    else toast('当前版本没有收录该作品');
+  }
 }
 window.addEventListener('hashchange',visitLink);
 visitLink();

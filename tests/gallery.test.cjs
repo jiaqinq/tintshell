@@ -17,7 +17,7 @@ function dataFrom(html) {
 }
 
 test('gallery downloads are importable palettes with filenames tied to the published bytes', () => {
-  for (const item of entries) {
+  for (const item of entries.filter(item=>!item.sceneFile)) {
     const {filename, content, sha256} = assetFor(item);
     assert.deepEqual(JSON.parse(content), {format:'tintshell-v1', theme:item.theme});
     assert.deepEqual(palette.convert(content), item.theme);
@@ -47,8 +47,14 @@ test('gallery embeds every approved work, its source and a shared copy of each i
     assert.deepEqual(rendered.theme, item.theme);
   }
   const ids = new Set(entries.map(item => item.theme.id).filter(id => Object.hasOwn(palette.art,id)));
-  assert.deepEqual(new Set(Object.keys(artwork)), ids);
-  for (const image of Object.values(artwork)) assert.match(image, /^data:image\/svg\+xml;base64,[A-Za-z0-9+/]+=*$/);
+  assert.deepEqual(new Set(Object.keys(artwork).filter(k=>!k.startsWith('cover-'))), ids);
+  for (const key of ids) assert.match(artwork[key], /^data:image\/svg\+xml;base64,[A-Za-z0-9+/]+=*$/);
+  for(const item of entries.filter(i=>i.sceneFile)){
+    const file=assetFor(item);
+    assert.equal(file.filename,item.sceneFile);
+    assert.deepEqual(JSON.parse(file.content),item.project);
+    assert.ok(!JSON.stringify(items).includes('data:image/'));
+  }
   assert.equal(items.find(item => item.slug === night.slug).dark, true);
   assert.equal(items.find(item => item.slug === sunrise.slug).dark, false);
 });
@@ -83,7 +89,7 @@ test('publishing skips identical bytes, detects accidental changes and never ove
 
 test('all first-party examples meet contrast targets and stay localized', () => {
   const examples=entries.filter(item=>TintLang.isSample(item));
-  assert.equal(examples.length,6);
+  assert.equal(examples.length,7);
   const lang=TintLang.code;
   try{
     TintLang.set('en');

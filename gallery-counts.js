@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const pattern = /^([a-z0-9]+(?:-[a-z0-9]+)*)--[0-9a-f]{16}\.tint\.json$/;
+  const pattern = /^([a-z0-9]+(?:-[a-z0-9]+)*)--[0-9a-f]{16}\.(?:tint|scene)\.json$/;
   const slugOf = name => typeof name === 'string' && pattern.exec(name)?.[1];
   const validCount = n => Number.isSafeInteger(n) && n >= 0;
 

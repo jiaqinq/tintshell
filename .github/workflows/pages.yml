@@ -28,7 +28,7 @@ jobs:
         with:
           node-version: 22
       - run: node --test
-      - name: Publish new palette revisions without replacing earlier files
+      - name: Publish approved full themes and palettes without overwriting earlier files
         env:
           GH_TOKEN: ${{ github.token }}
         run: node tools/gallery-assets.cjs publish
@@ -47,7 +47,7 @@ jobs:
       - run: node --test
       - run: node build.cjs
       - run: node site.cjs
-      - name: Embed public per-palette counts for offline fallback
+      - name: Embed public download counts by work for offline fallback
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'jiaqinq/tintshell'
         env:
           GH_TOKEN: ${{ github.token }}

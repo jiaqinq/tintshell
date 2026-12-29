@@ -155,7 +155,7 @@
    }
    function show(tab){
      section=tab;
-     for(const b of $$('[data-pane]')){
+     for(const b of $$('#panes [data-pane]')){
        b.setAttribute('aria-pressed',b.dataset.pane===tab);
        $('#'+b.dataset.pane+'Pane').hidden=b.dataset.pane!==tab;
      }
@@ -164,7 +164,7 @@
      else {hints();fields();}
      $('.editor').scrollTop=0;
    }
-   $$('[data-pane]').forEach(b=>b.onclick=()=>show(b.dataset.pane));
+   $$('#panes [data-pane]').forEach(b=>b.onclick=()=>show(b.dataset.pane));
    $('#pick').onclick=()=>pickMode(!picking);
    document.addEventListener('keydown',e=>{if(e.key==='Escape'){pickMode(false);menu(false);}});
    mock.addEventListener('click',e=>{
@@ -293,8 +293,12 @@
    function sync(refresh=false){
      const s=get();
      const projection=project?.(bindings());
+     if(s.wallPoster){
+       const img=canvas.querySelector('.wall'),src=motion&&!projection?s.wall:s.wallPoster;
+       if(img.getAttribute('src')!==src)img.src=src;
+     }
      controls();apply(projection?.parts||s.parts||{});
-     stickers.sync(s.stickers||[],motion);
+     stickers.sync(s.stickers||[],motion&&!projection);
      $('#motion').setAttribute('aria-pressed',motion);
      canvas.classList.toggle('playing',motion);
      ambience.update({id:s.theme.id,accent:s.theme.accent,enabled:!projection&&motion&&$('#wall').getAttribute('aria-pressed')==='true'});

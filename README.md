@@ -18,9 +18,12 @@ TintShell is an offline theme designer for coding agents. Preview a palette in c
 
 ## 逛社区展厅
 
-[社区展厅](https://jiaqinq.github.io/tintshell/gallery.html?lang=zh)集中展示所有经审核收录的公开配色，团队示例有单独标记。可以按作品名或作者搜索，筛选深色、浅色、原创或改编作品。找到喜欢的主题后，可以查看署名和改编来源、复制作品链接、下载 `.tint.json`，或直接在设计器里继续改色。
+[社区展厅](https://jiaqinq.github.io/tintshell/gallery.html?lang=zh)集中展示经审核收录的配色和完整主题。按作品名或作者搜索，筛选深色、浅色、原创或改编作品。每件作品都可以查看署名和来源、复制链接或打开设计器改编。
 
-**每件作品的下载次数**按作品标识汇总 GitHub 历次公开发布中对应 `.tint.json` 附件的下载量。统计可能有延迟，重复下载和自动下载都可能计入，不含设计器内的导出，无法据此推算使用人数。
+- **仅配色**可下载 `.tint.json`，在设计器中点「导入配色」打开。
+- **完整主题**可点「在线预览」在彩壳设计器画布上查看效果。试试团队示例[极光驿站](https://jiaqinq.github.io/tintshell/gallery.html?lang=zh#theme/aurora-station)，或下载 `.scene.json`，通过「作品存取」导入、修改和保存。
+
+**每件作品的下载次数**按作品标识汇总 GitHub 公开发布的历版配色或完整主题附件下载量。在线预览按需从彩壳站点加载作品，预览和设计器内导出均不计入。统计可能有延迟，重复下载和自动下载都可能计入，无法据此推算使用人数。
 
 展厅打开时会向 GitHub 公开 API 请求下载汇总，页面可见期间会定时刷新。彩壳不会在请求中附加搜索词、作品内容或访客标识。离线设计器不发起网络请求。
 
@@ -45,21 +48,22 @@ TintShell is an offline theme designer for coding agents. Preview a palette in c
 
 1. 打开「组件 → 点选美化」，再点击预览中的气泡、代码、图标或输入框。下拉列表前半部分用于统一修改同类控件，后半部分「逐层选择」可定位当前助手、当前场景中的嵌套元素。贴纸不会挡住点选。局部设置优先于同类控件设置。
 2. 单独调节颜色、底色浓度、字体、字距、边框、投影和背景模糊。选择「推理强度滑条」还可调轨道、进度和滑块。选择「权限菜单」可展开菜单预览。支持撤销、重做和还原。每份作品最多可为 250 个组件分别设置样式，每个组件可调整多项属性。
-3. 「动态」控制插画动效、流式回复和贴纸动画。浏览器启用减少动态效果时默认关闭。在「贴纸」中拖入 PNG、JPEG、GIF、WebP、AVIF 或 SVG，也可添加文字和表情。支持拖动、方向键微调、缩放、旋转、透明度、图层和四种动画。GIF 和动态 WebP 保留动画，SVG 会转成静态图片。每张最多 6 MB，每次导入最多 20 MB，每份作品最多 32 个元素。
+3. 可导入 GIF 或动态 WebP 壁纸。「动态」控制插画动效、流式回复和贴纸动画。浏览器启用减少动态效果时默认关闭。
+4. 在「贴纸」中添加独立元素。支持 PNG、JPEG、GIF、WebP、AVIF、SVG、MP4、WebM、文字和表情。GIF 和动态 WebP 保留动画，SVG 转为静态图片，视频静音循环预览。可以拖动位置、尺寸和旋转手柄，水平或垂直翻转，调透明度和图层顺序，复制、删除，或铺满画布用作背景。每张图片最多 6 MB，每段视频最多 12 MB，单次导入最多 20 MB，每份作品最多 32 个元素、40 MiB。
 
 | 想保留的内容 | 操作 |
 | --- | --- |
-| 配色、预设插画标识与预览不透明度 | 「保存主题」保存在此浏览器，或导出彩壳配色 `.tint.json` |
-| 组件、模拟选项、场景、动态、壁纸与贴纸 | 「作品存取」保存 `.scene.json`，在同一入口导入继续编辑 |
+| 配色、预设插画标识与预览不透明度 | 「保存配色」保存在此浏览器，或导出彩壳配色 `.tint.json` |
+| 组件、模拟选项、场景、动态、壁纸、贴纸与视频 | 「作品存取」保存 `.scene.json`，在同一入口导入继续编辑 |
 | 可直接打开的动态演示 | 在线版或单文件版中选择「作品存取 → 导出独立演示」获取 HTML |
 
-**完整作品、演示 HTML 和 WezTerm 图层包可能包含个人图片，分享前请检查。** 投稿、普通配色和跨软件配色包不包含用户图片。客户端主题仅写入该格式支持的组件字段。不同软件支持范围各异，无法通用还原任意动效和布局。导出不会调整模型或授予权限。
+**完整作品保留原视频，即使预览静音，原声和元数据仍可能随文件公开。** 分享作品、演示 HTML 和 WezTerm 图层包前请检查内容。仅配色投稿、普通配色和跨软件配色包不包含用户图片或视频。真实客户端只能应用目标格式支持的样式，部分区域、动效和布局可能无法还原。推理强度和权限控件仅模拟外观。
 
 ## 试着改一套主题
 
 1. 在「精选」里选一套内置配色，或打开「主题库 → 社区」，搜索团队示例「潮汐夜航」。点击作品即可改色。也可以拖入一张 PNG、JPEG 或 WebP 图片，在浏览器内取色，单张限 20 MB。
 2. 在「配色编辑」里改背景、正文或强调色，切换到「差异」检查新增和删除是否容易区分。「对比度检查 → 自动调整」可以修复低对比度颜色，调整后可以撤销。
-3. 点「保存主题」存到当前浏览器的「我的」。跨设备或想让别人接着改，选「导出主题 → 彩壳配色」，把 `.tint.json` 发给对方，用「导入配色」打开。只想展示效果，可以导出 SVG 分享卡片。
+3. 点「保存配色」存到当前浏览器的「我的」。跨设备或想让别人接着改，选「导出主题 → 彩壳配色」，把 `.tint.json` 发给对方，用「导入配色」打开。只想展示效果，可以导出 SVG 分享卡片。
 
 **点「更多 Agent」按名称搜索。** 38 个入口包括 11 个专用主题或配色选项、20 个编辑器映射、7 个终端映射。OpenCode V1/V2 分开列出。Cursor、Windsurf 和 Copilot 等按宿主提供配色建议，自绘面板或应用固定色可能保持不变。所有预览均使用虚构样例，未在每个客户端实机导入。
 
@@ -69,11 +73,12 @@ TintShell is an offline theme designer for coding agents. Preview a palette in c
 
 ## 分享与社区投稿
 
-在设计器中，打开「主题库 → 社区」可快速选取配色。完成编辑后，在同一窗口展开「制作我的投稿文件」，填写公开昵称，确认改编来源，点击「下载投稿 JSON」。如果还没开始编辑，也可以直接[打开投稿表单](https://jiaqinq.github.io/tintshell/?lang=zh#submit)。
+在设计器「主题库 → 社区」中展开「制作我的投稿文件」，填写公开昵称，确认改编来源。也可以直接[打开投稿表单](https://jiaqinq.github.io/tintshell/?lang=zh#submit)。
 
-**下载只在本地生成文件。** 投稿文件比普通配色多了署名和来源，公开前请检查主题名称与昵称。
+- 默认**仅配色**，投稿 JSON 放入 [community/](https://github.com/jiaqinq/tintshell/tree/main/community)，最大 8 KiB。团队示例[晨光浅滩](community/tidal-sunrise.json)改编自[潮汐夜航](community/tidal-night.json)。
+- 选择**完整主题**，投稿文件放入 [scenes/](https://github.com/jiaqinq/tintshell/tree/main/scenes)，最大 40 MiB。壁纸、贴纸原图、文字、隐藏图层、原视频、音频和元数据都可能公开。请先移除隐私信息和密钥，仅保留有权公开分享和允许改编的素材，再勾选公开确认。
 
-按[投稿指南](COMMUNITY.md)在 [community/](https://github.com/jiaqinq/tintshell/tree/main/community) 新增一份 JSON，并提交 Pull Request。可对照团队示例 [潮汐夜航](community/tidal-night.json) 和它的浅色改编 [晨光浅滩](community/tidal-sunrise.json) 查看来源字段。社区展示随站点发布更新，离线副本保留下载时的作品。
+点击「下载投稿 JSON」只会在本地生成带署名和来源的文件。检查文件后，按[投稿指南](COMMUNITY.md)向对应目录提交 GitHub Pull Request。通过审核、合并并部署后，作品才会在展厅公开展示。
 
 ## 23 种导出
 
@@ -117,7 +122,7 @@ CLI 通过标准输入和输出交换数据。`export` 输出文件内容，`mak
 
 ## 离线使用、构建与验证
 
-从 [GitHub Releases](https://github.com/jiaqinq/tintshell/releases/latest) 下载 `TintShell.html`，双击即可离线使用。页面内嵌六幅原创插画、实测截图、编辑器和当次发布的社区数据。
+从 [GitHub Releases](https://github.com/jiaqinq/tintshell/releases/latest) 下载 `TintShell.html`，双击即可离线使用。页面内嵌六幅原创插画、实测截图、编辑器和当次发布的社区配色。若要离线编辑某件完整主题，请一并下载它的 `.scene.json`。
 
 也可以下载[仓库源码](https://github.com/jiaqinq/tintshell)，在根目录运行以下命令。常规构建和单元测试无需安装依赖。
 
@@ -138,6 +143,7 @@ node tests/studio-browser.cjs
 node tests/delivery-browser.cjs
 node tests/language-browser.cjs
 node tests/gallery-browser.cjs
+node tests/media-browser.cjs
 ```
 
 第二组浏览器测试覆盖组件点选、撤销与重做、滑条和权限模拟、动图与图层、完整作品回读及投稿数据范围。第三组检查组件映射、实测截图、VSIX 和 WezTerm 图层包。

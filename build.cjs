@@ -63,13 +63,26 @@ function render(root = __dirname, theme, language) {
   const attrs=[];
   if(language==='en'||language==='zh')attrs.push(' data-locale="'+language+'"');
   const data=(name,value)=>attrs.push(' data-'+name+'="'+Buffer.from(JSON.stringify(value),'utf8').toString('base64')+'"');
-  if(fs.existsSync(dir))data('community',require('./community.cjs').readCommunity(dir));
+  if(fs.existsSync(dir)){
+    const scenes=path.join(root,'scenes');
+    data('community',require('./community.cjs').readCommunity(dir,fs.existsSync(scenes)?scenes:undefined));
+  }
   if(theme)data('tint',{format:'tintshell-v1',theme});
   return html.replace('<body>',()=>'<body'+attrs.join('')+'>');
 }
 
 function build(root = __dirname) {
-  const html = render(root);
+  let html = render(root);
+  // The standalone file keeps one reviewed example. Pages fetches media only
+  // when a visitor opens that work. Never bundle the entire video collection.
+  if(fs.existsSync(path.join(root,'scenes','aurora-station.json'))){
+    const entries=require('./community.cjs').readCommunity(path.join(root,'community'),path.join(root,'scenes'));
+    const demo=entries.find(entry=>entry.slug==='aurora-station'&&entry.author==='TintShell');
+    if(demo?.project){
+      const encoded=Buffer.from(JSON.stringify({[demo.slug]:demo.project})).toString('base64');
+      if(encoded.length<2*1024*1024)html=html.replace('<body ','<body data-examples="'+encoded+'" ');
+    }
+  }
   const output = path.join(root, 'dist', 'TintShell.html');
   fs.mkdirSync(path.dirname(output), { recursive: true });
   fs.writeFileSync(output, html, 'utf8');

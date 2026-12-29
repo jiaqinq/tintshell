@@ -4,7 +4,7 @@
 
 TintShell is an offline theme designer for coding agents. Start with an image or a community palette. Check how the colors look in chat, code, diffs, and logs, then export a theme for your editor or terminal.
 
-**[Open the designer](https://jiaqinq.github.io/tintshell/?lang=en)** · **[Community gallery](https://jiaqinq.github.io/tintshell/gallery.html?lang=en)** · [Download the offline version](https://github.com/jiaqinq/tintshell/releases/latest) · [Contribute a palette](COMMUNITY.md) · [Agent interface](AGENTS.md) · [JSON catalog](https://jiaqinq.github.io/tintshell/catalog.json) · [Export guide](FORMATS.md)
+**[Open the designer](https://jiaqinq.github.io/tintshell/?lang=en)** · **[Community gallery](https://jiaqinq.github.io/tintshell/gallery.html?lang=en)** · [Download the offline version](https://github.com/jiaqinq/tintshell/releases/latest) · [Contribute a theme](COMMUNITY.md) · [Agent interface](AGENTS.md) · [JSON catalog](https://jiaqinq.github.io/tintshell/catalog.json) · [Export guide](FORMATS.md)
 
 [![GitHub release file downloads](https://jiaqinq.github.io/tintshell/deliveries-en.svg)](https://github.com/jiaqinq/tintshell/releases)
 
@@ -16,9 +16,12 @@ Choose [English](https://jiaqinq.github.io/tintshell/?lang=en) or [简体中文]
 
 ## Explore the community gallery
 
-The [community gallery](https://jiaqinq.github.io/tintshell/gallery.html?lang=en) brings together every public palette accepted after review. Team samples are labeled. Search by title or creator and filter by light or dark palettes, originals, or remixes. Check the creator and source, copy a link to a specific theme, download its `.tint.json` file, or open it in the designer to make a remix.
+The [community gallery](https://jiaqinq.github.io/tintshell/gallery.html?lang=en) features reviewed palettes and full themes. Search by title or creator and filter by light or dark themes, originals, or remixes. Check the creator and source, copy a link, or open a theme in the designer to make a remix.
 
-**Each theme’s download count** totals downloads of its `.tint.json` files across public GitHub releases, grouped by the community slug. Counts may lag and can include repeated or automated downloads. They exclude exports from the designer and cannot tell you how many people use a theme.
+- For a **palette**, download its `.tint.json` and open it with **Import palette**.
+- For a **full theme**, select **Live preview** to see it on the TintShell canvas. Try the team sample [Aurora Station](https://jiaqinq.github.io/tintshell/gallery.html?lang=en#theme/aurora-station), or download its `.scene.json` and use **Project files** to open, edit, and save it.
+
+**Each theme’s download count** totals downloads of its palette or full project files across public GitHub releases, grouped by the community slug. A live preview loads the project from the gallery site on demand. Previews and designer exports do not count. Counts may lag and include repeated or automated downloads, so they cannot tell you how many people use a theme.
 
 The gallery requests download totals from GitHub’s public API when you open the page and refreshes them periodically while the page is visible. TintShell sends no search terms, theme contents, or visitor IDs with those requests. The offline designer makes no network requests.
 
@@ -45,21 +48,22 @@ Try the [Codex desktop layout](https://jiaqinq.github.io/tintshell/?lang=en#agen
 
 1. Open **Parts → Pick an element (组件 → 点选美化)** and click a bubble, code block, icon, or input. The first part of the dropdown styles a whole category. **Select by layer (逐层选择)** targets nested elements in the current agent and scene. You can pick through stickers. Individual overrides take precedence over category styles.
 2. Adjust colors, background opacity, fonts, letter spacing, borders, shadows, and blur. The reasoning slider (推理强度滑条) has separate controls for the track, fill, and thumb. Select the permissions menu (权限菜单) to preview it open. You can undo, redo, or reset changes. You can style up to 250 components per project, with multiple properties per component.
-3. **Motion (动态)** controls animated backgrounds, streaming replies, and stickers. It starts off if your browser requests reduced motion. In **Stickers (贴纸)**, drop PNG, JPEG, GIF, WebP, AVIF, or SVG files, or add text and emoji. Drag or nudge with the arrow keys, resize, rotate, change opacity, reorder layers, or choose one of four animations. The designer keeps GIF and animated WebP motion and rasterizes SVGs. Limits are 6 MB per file, 20 MB per import, and 32 elements per project.
+3. Import GIF or animated WebP wallpaper. **Motion (动态)** controls animated backgrounds, streaming replies, and stickers. It starts off if your browser requests reduced motion.
+4. Add individual elements in **Stickers (贴纸)**. You can use PNG, JPEG, GIF, WebP, AVIF, SVG, MP4, WebM, text, and emoji. GIF and animated WebP retain motion, SVGs become still images, and videos loop silently in the preview. Drag to move, resize, or rotate. Flip horizontally or vertically, adjust opacity, reorder layers, duplicate, delete, or fill the canvas with an element as a background. Limits are 6 MB per image, 12 MB per video, 20 MB per import, and 32 elements and 40 MiB per project.
 
 | What to keep | How to save it |
 | --- | --- |
-| Palette, preset illustration ID, and preview opacity | **Save theme (保存主题)** stores it in this browser. Export a `.tint.json` palette to move it elsewhere. |
-| Components, simulated controls, scene, motion, wallpaper, and stickers | Open **Project files (作品存取)** and save a `.scene.json` project. Import it from the same dialog to resume editing. |
+| Palette, preset illustration ID, and preview opacity | **Save palette (保存配色)** stores it in this browser. Export a `.tint.json` palette to move it elsewhere. |
+| Components, simulated controls, scene, motion, wallpaper, stickers, and videos | Open **Project files (作品存取)** and save a `.scene.json` project. Import it from the same dialog to resume editing. |
 | A standalone animated demo | In the online or single-file designer, choose **Project files → Export standalone demo** to download HTML. |
 
-**Check full projects, demo HTML, and WezTerm packages before sharing. They may contain personal images.** Gallery submissions, palette files, and cross-app color bundles exclude user images. Client themes include only supported fields. Layouts and animations may differ between apps. Exporting a theme cannot change model settings or grant permissions.
+**Full projects retain original videos, including any audio and metadata, even when the preview is muted.** Check projects, demo HTML, and WezTerm packages before sharing. Palette-only submissions, palette files, and cross-app color bundles exclude user images and videos. Actual clients may support only some styles, layouts, and animations. The reasoning and permission controls simulate appearance only.
 
 ## Remix a theme
 
 1. Pick a preset under **Featured (精选)** or open **Themes → Gallery (主题库 → 社区)** and search for the team example **Tidal Night (潮汐夜航)**. Click a palette to edit it. You can also drop a PNG, JPEG, or WebP image up to 20 MB into the palette editor to extract colors in the browser.
 2. Change the background, text, or accent under **Palette (配色编辑)**. Switch to **Diff (差异)** to compare additions and deletions. **Contrast check → Auto-adjust (对比度检查 → 自动调整)** fixes low-contrast colors. You can undo the changes.
-3. **Save theme (保存主题)** adds a palette to **Saved (我的)** in this browser. To continue on another device, use **Export → TintShell palette (导出主题 → 彩壳配色)**, then open the `.tint.json` file with **Import palette (导入配色)**. To share a visual sample, export an SVG card.
+3. **Save palette (保存配色)** adds a palette to **Saved (我的)** in this browser. To continue on another device, use **Export → TintShell palette (导出主题 → 彩壳配色)**, then open the `.tint.json` file with **Import palette (导入配色)**. To share a visual sample, export an SVG card.
 
 Use **More agents (更多 Agent)** to search by name. The 38 entries include 11 dedicated theme or color formats, 20 editor profiles, and 7 terminal profiles. OpenCode V1 and V2 have separate entries. Cursor, Windsurf, and Copilot use host editor colors. Custom panels and hard-coded colors may stay unchanged.
 
@@ -69,11 +73,12 @@ The designer works without a login or API key. It never reads real sessions or c
 
 ## Share a palette with the community
 
-In the designer, use **Themes → Gallery** to pick a palette. When you finish editing, return to the same dialog and expand **Prepare a submission**. Enter a public nickname, confirm the source of your remix, and choose **Download submission JSON**. If you haven't started editing yet, you can also [open the submission form directly](https://jiaqinq.github.io/tintshell/?lang=en#submit).
+In **Themes → Gallery**, expand **Prepare a submission**. Enter a public nickname and confirm the source of your remix. You can also [open the submission form directly](https://jiaqinq.github.io/tintshell/?lang=en#submit).
 
-**This only downloads a file to your device.** The submission adds attribution and the source to the palette. Review the theme name and nickname before publishing.
+- **Palette only** is the default. Submit a JSON file up to 8 KiB under [community/](https://github.com/jiaqinq/tintshell/tree/main/community). The team sample [Tidal Sunrise](community/tidal-sunrise.json) is a remix of [Tidal Night](community/tidal-night.json).
+- For a **Full theme**, submit a JSON file up to 40 MiB under [scenes/](https://github.com/jiaqinq/tintshell/tree/main/scenes). Wallpaper, original sticker images, text, hidden layers, videos, audio, and metadata may all become public. Remove private information and secrets. Check that you have permission to share each asset and allow remixes, then confirm that the assets may be published.
 
-Follow the [submission guide](COMMUNITY.md) to add a new JSON file under [community/](https://github.com/jiaqinq/tintshell/tree/main/community) and open a pull request. To see how attribution works, compare the team example [Tidal Night](community/tidal-night.json) with its light remix [Tidal Sunrise](community/tidal-sunrise.json). The online gallery updates with each site deployment. Offline copies keep the gallery from the time of download.
+**Download submission JSON** saves a local file with attribution and source details. Review the file, then follow the [submission guide](COMMUNITY.md) and open a GitHub pull request for the appropriate directory. The gallery lists your work after approval, merge, and deployment.
 
 ## 23 export formats
 
@@ -117,7 +122,7 @@ The CLI reads standard input and writes to standard output. `export` emits raw f
 
 ## Work offline, build, and test
 
-Download `TintShell.html` from [GitHub Releases](https://github.com/jiaqinq/tintshell/releases/latest) and open it in your browser. It includes the editor, six original illustrations, verified screenshots, and a snapshot of the gallery.
+Download `TintShell.html` from [GitHub Releases](https://github.com/jiaqinq/tintshell/releases/latest) and open it in your browser. It includes the editor, six original illustrations, verified screenshots, and a snapshot of community palettes. To edit a full theme offline, download its `.scene.json` too.
 
 To build from [source](https://github.com/jiaqinq/tintshell), run the following commands in the repository root. The standard build and unit tests have no external dependencies.
 
@@ -138,6 +143,7 @@ node tests/studio-browser.cjs
 node tests/delivery-browser.cjs
 node tests/language-browser.cjs
 node tests/gallery-browser.cjs
+node tests/media-browser.cjs
 ```
 
 The second suite tests element selection, undo and redo, simulated sliders and permissions, animated images, layers, reopening projects, and the data included in submissions. The third checks component mappings, verified screenshots, VSIX packages, and WezTerm layers.

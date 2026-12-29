@@ -9,10 +9,11 @@ const {assetFor,renderGallery}=require('../gallery.cjs');
 const {summary}=require('../gallery-counts.js');
 
 async function check(browser){
-  const items=readCommunity().map(w=>({...w,filename:assetFor(w).filename}));
+  const works=readCommunity();
+  const items=works.map(w=>({...w,filename:assetFor(w).filename}));
   const rows=items.map(w=>({name:w.filename,state:'uploaded',download_count:0}));
   const snapshot={releaseId:123,asOfUTC:'2026-01-01T06:00:00Z',counts:summary(rows,items)};
-  const gallery=renderGallery(items.map(({filename,...w})=>w),snapshot);
+  const gallery=renderGallery(works,snapshot);
   const designer=await fs.readFile(path.join(__dirname,'../public/index.html'),'utf8');
   const page=await browser.newPage({locale:'zh-CN',viewport:{width:1440,height:960}});
   page.setDefaultTimeout(5000);
@@ -21,6 +22,8 @@ async function check(browser){
   let failed=false;
   await page.route('**/*',async route=>{
     const url=route.request().url();
+    const scene=works.find(item=>item.sceneFile&&origin+item.sceneFile===url);
+    if(scene)return route.fulfill({contentType:'application/json',body:assetFor(scene).content});
     if(url.startsWith(origin)){
       return route.fulfill({contentType:'text/html',body:url.includes('gallery.html')?gallery:designer});
     }
@@ -83,6 +86,29 @@ async function check(browser){
   }
   await click('#submit');
   await page.waitForFunction(()=>document.querySelector('#hall')?.open&&document.querySelector('#share')?.open);
+  const demo=works.find(w=>w.slug==='aurora-station');
+  await page.goto(origin+'gallery.html?lang=en#theme/aurora-station');
+  const frame=page.frameLocator('iframe.live');
+  await frame.locator('#decals .decal').first().waitFor({state:'attached'});
+  assert.equal(await frame.locator('#decals .decal').count(),demo.project.stickers.length);
+  assert.match(await frame.locator('.wall').getAttribute('src'),/^data:image\/gif/);
+  assert.equal(await frame.locator('#motion').getAttribute('aria-pressed'),'true');
+  await frame.locator('#motion').click();
+  assert.match(await frame.locator('.wall').getAttribute('src'),/^data:image\/png/);
+  assert.ok((await el('#feature .dl').getAttribute('href')).endsWith(demo.sceneFile));
+  await click('#feature .try');
+  await el('#decals .decal').first().waitFor({state:'attached'});
+  assert.equal(await el('#name').innerText(),'Aurora Station');
+  await click('#projectOpen');
+  const [download]=await Promise.all([page.waitForEvent('download'),click('#projectSave')]);
+  const project=JSON.parse(await fs.readFile(await download.path(),'utf8'));
+  for(const key of ['origin','scene','target','parts','wall','wallPoster','policy','effort','motion','stickers']){
+    assert.ok(JSON.stringify(project[key])===JSON.stringify(demo.project[key]),key+' did not round-trip');
+  }
+  await page.keyboard.press('Escape');
+  await click('#community');
+  assert.equal(await el('#origin').inputValue(),demo.slug);
+  assert.ok(api.every(h=>!h.authorization&&!h.cookie&&!h.referer));
   assert.deepEqual(errors,[]);
   console.log('OK: gallery, timer, private search, filters, snapshot, failed API, remix, submission and 8 viewport sizes');
 }

@@ -109,3 +109,39 @@
   #scenes button{padding-inline:7px}
   #motion{font-size:12px}
 }
+#decals .decal:has(img),#decals .decal:has(video){width:var(--size);max-width:none}
+#decals img,#decals video{display:block;pointer-events:none;width:100%;height:auto;max-height:none}
+#decals .decal.cover{width:100%;height:100%;left:0!important;top:0!important;transform:none!important;z-index:-1!important;cursor:default;pointer-events:none;border-radius:0}
+#decals .cover :is(img,video){width:100%;height:100%;object-fit:cover}
+#decals [data-handle]{display:none}
+body[data-pane=stickers] #decals .active:not(.cover) [data-handle]{position:absolute;display:block;width:14px;height:14px;background:#fff;border:2px solid #7054ec;box-shadow:0 1px 4px #22133345;box-sizing:border-box;border-radius:4px;touch-action:none}
+#decals [data-handle=nw]{top:-10px;left:-10px;cursor:nwse-resize}
+#decals [data-handle=ne]{top:-10px;right:-10px;cursor:nesw-resize}
+#decals [data-handle=sw]{bottom:-10px;left:-10px;cursor:nesw-resize}
+#decals [data-handle=se]{bottom:-10px;right:-10px;cursor:nwse-resize}
+body[data-pane=stickers] #decals .active [data-handle=turn]{top:-36px;left:calc(50% - 7px);border-radius:50%;cursor:grab;background:#927cf9}
+#decals [data-handle=turn]:after{content:"";position:absolute;top:12px;left:4px;height:17px;border-left:2px solid white;box-shadow:1px 0 #795ae7}
+#cover{grid-column:1/-1}
+.layerButtons button[aria-pressed=true]{background:#ece8ff;color:#6142da}
+#stickersPane #addPics{width:100%;background:#eeeaff;color:#5435c7;border-color:#d8d0ff}
+@media(pointer:coarse){#decals [data-handle]:before{content:"";position:absolute;inset:-6px}}
+#insertMedia{font-weight:600;color:#5538ce;background:#eeeaff;gap:6px}
+#newWall{border:1px solid #dedfeb}
+.tools>button{padding-inline:4px}
+#fullNote{margin:12px 0;border-radius:10px;background:#fff5e7;padding:12px 14px;color:#734518;font-size:13px}
+#fullNote p{margin:0 0 9px;color:inherit}
+#fullNote label{display:flex;align-items:flex-start;flex-direction:row;gap:6px}
+#fullNote input[type=checkbox]{width:16px;height:16px;flex:none;accent-color:var(--p)}
+#canvas.noWall .decal.cover{display:none}
+#workStatus{display:none}
+body.loadingWork #workStatus,body.workError #workStatus{display:grid;place-items:center;padding:25px;position:fixed;inset:0;color:#493987;background:#f6f5fded;z-index:12;font-weight:600}
+body.exhibition{margin:0;padding:0;overflow:hidden;background:#f7f8fc}
+body.exhibition :is(header,aside,.stageHead,.fitBar,dialog,#toast){display:none!important}
+body.exhibition main,body.exhibition .stage{height:100dvh;min-height:0;max-height:none;width:100%;display:flex;gap:0;padding:0}
+body.exhibition .stage{flex:1}
+body.exhibition #canvas{border-radius:0;width:100%;height:auto;flex:1;min-height:0}
+body.exhibition .stageFoot{padding:7px 12px;min-height:44px}
+body.exhibition #decals .decal{pointer-events:none}
+body.exhibition .drop{display:none}
+@media(max-width:450px){#insertMedia{grid-column:1/-1}.tools #newWall{grid-column:1/-1}.tools #upload{font-size:12px}.tools{gap:5px}}
+#replaceMedia{width:100%;height:32px;font-size:13px;color:#5335b8;background:#faf9ff;margin:4px 0}

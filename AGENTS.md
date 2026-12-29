@@ -4,6 +4,10 @@
 
 ## 直接使用
 
+用 `node cli.cjs gallery` 查询公开作品。带 `sceneFile` 的项目可用 `node cli.cjs scene aurora-station` 输出含媒体的完整作品。仅需配色时使用 `pick`。不要把视频、贴纸或壁纸的原始内容写进日志或公开稿件。
+
+Use `gallery` to discover entries with a `sceneFile`. The `scene <slug>` command writes the full, reviewed project to stdout. Use `pick <slug>` for colors only. Keep embedded media out of logs.
+
 在命令前添加 `--lang zh` 或 `--lang en`，可选择帮助、内置主题显示名及预览语言。命令、格式 ID 和 JSON 字段名保持不变。
 
 Use `node cli.cjs --lang en --help` or `node cli.cjs --lang zh --help` for localized help. Apply the flag before each command in a pipeline. IDs and JSON keys are language independent.

@@ -19,13 +19,14 @@ const targets=Object.keys(formats.labels);
 const presetIds=palette.presets.map(t=>t.id);
 const options=['name','opacity',...palette.keys];
 const describe={
-  name:'TintShell',version:'0.6.0',format:'tintshell-v1',offline:true,
+  name:'TintShell',version:'0.7.0',format:'tintshell-v1',offline:true,
   usage:'node cli.cjs [--lang en|zh] <command>',
   commands:{
     list:'List all built-in palettes as JSON',
     agents:'List Agent IDs, direct formats, host-only fallbacks and available terminal formats',
     gallery:'List reviewed community themes and attribution as JSON',
-    pick:'pick <slug>. Print a community theme document for editing',
+    pick:'pick <slug>. Print the palette of a community work',
+    scene:'scene <slug>. Print the complete .scene.json of a reviewed full theme, including its original media',
     draft:'draft --author <nickname> [--remix-of <slug>]. Read stdin, print a submission JSON, never upload it',
     schema:'Print the JSON Schema for a theme document',
     create:'create <preset> [--name <value>] [--accent "#RRGGBB"] [...]. Print a theme document',
@@ -112,6 +113,7 @@ function failure(message){
     'Use --host only for terminal-hosted agents. See node cli.cjs agents':'仅终端映射入口可用 --host，请查看 node cli.cjs agents',
     'Expected a theme format, Agent ID, or vsix':'请指定主题格式、助手 ID、vsix 或 bundle',
     'Unknown theme format':'未知主题格式','Expected a slug from gallery':'请输入已收录作品的标识',
+    'Expected a gallery slug with a sceneFile':'请指定带 sceneFile 字段的完整社区主题标识',
     'Expected --author followed by a public nickname (1..32 characters)':'请在 --author 后提供 1 到 32 个字符的公开署名',
     'Expected --remix-of followed by a known community slug':'请在 --remix-of 后提供已收录作品的标识',
     'Unexpected argument':'存在多余参数'
@@ -123,6 +125,7 @@ function localHelp(){
   return {...describe,commands:{
     list:'列出内置配色',agents:'列出助手 ID、适配方式和导出格式',
     gallery:'列出已收录的社区配色及署名',pick:'pick <slug> 输出指定社区配色',
+    scene:'scene <slug> 输出已收录的完整 .scene.json 主题，包含原始媒体',
     draft:'draft --author <昵称> [--remix-of <slug>] 生成投稿文件，不上传',
     schema:'输出配色的 JSON Schema',create:'create <预设> [--name <主题名>] [--accent "#RRGGBB"] 从预设创建配色',
     edit:'edit [--字段 值 ...] 修改标准输入中的配色',check:'检查文字与背景、面板的对比度',
@@ -162,6 +165,11 @@ async function main([cmd,...args]) {
     const binary=file.content instanceof Uint8Array;
     return {format,filename:file.filename,mime:file.mime,mapped,skipped,encoding:binary?'base64':'utf8',
       content:binary?Buffer.from(file.content).toString('base64'):file.content};
+  }
+  if(cmd==='scene'){
+    const item=require('./community.cjs').readCommunity().find(work=>work.slug===args[0]);
+    if(args.length!==1||!item?.sceneFile)throw Error('Expected a gallery slug with a sceneFile');
+    return require('./scene.cjs').sceneAsset(item.slug,item.project).content;
   }
   if(cmd==='pick' || cmd==='draft'){
     const items=galleryItems();

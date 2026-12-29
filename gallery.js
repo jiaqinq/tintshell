@@ -58,10 +58,27 @@
   }
   function preview(item,detail){
     const t=item.theme;
+    if(item.sceneFile&&detail){
+      const frame=el('iframe','live');
+      frame.referrerPolicy='no-referrer';
+      frame.title=tr('完整主题在线预览 · ','Live preview · ')+name(item);
+      frame.src=designer()+'&view=scene'+hash(item);
+      return frame;
+    }
     const photo=el(detail?'div':'a','art');
     if(!detail){photo.href=hash(item);title(photo,tr('查看 ','View ')+name(item));}
     for(const key of fields)photo.style.setProperty('--'+(key==='muted'?'mutedTheme':key),t[key]);
     photo.style.backgroundImage=artwork[t.id]?'url("'+artwork[t.id]+'")':'linear-gradient(140deg,var(--surface),var(--accent) 80%,var(--syntax))';
+    if(item.sceneFile){
+      const poster=artwork['cover-'+item.slug];
+      if(poster)photo.style.backgroundImage='url("'+poster+'")';
+      photo.classList.add('sceneCard');
+      title(photo,tr('在线预览 · ','Live preview · ')+name(item));
+      photo.append(el('span','flag',tr('完整主题','Full theme')),el('span','play','▶  '+tr('在线预览','Live preview')));
+      const summary=item.sceneSummary;
+      photo.append(el('span','pieces',tr(summary.stickers+' 个元素 · '+summary.parts+' 项组件样式',summary.stickers+' layers · '+summary.parts+' styled parts')));
+      return photo;
+    }
     photo.innerHTML='<div class="mock" aria-hidden="true"><div class="mockHead"><i></i><i></i><i></i><span>theme.ts</span></div>'+
       '<div class="code"><b>const</b> palette = {\n  accent: <em>"'+t.accent+'"</em>,\n  syntax: <em>"'+t.syntax+'"</em>\n};\n<s>✓</s> '+tr('配色已就绪','Palette ready')+'</div></div>';
     photo.firstElementChild.style.backgroundColor='color-mix(in srgb, '+t.bg+' '+t.opacity+'%, transparent)';
@@ -91,6 +108,10 @@
     }
     info.append(line,by);
     if(detail){
+      if(item.sceneFile){
+        const summary=item.sceneSummary;
+        info.append(el('p','summary',tr('完整主题 · '+summary.stickers+' 个元素 · '+summary.parts+' 项组件样式 · 下载 .scene.json 可继续编辑','Full theme · '+summary.stickers+' layers · '+summary.parts+' styled parts · Editable .scene.json')));
+      }
       const tiles=el('div','swatches');
       fields.forEach((key,i)=>{
         const tile=el('button'),swatch=el('i');swatch.style.background=t[key];
@@ -119,12 +140,12 @@
       const count=stats?.count;
       link.querySelector('strong').textContent=number(count);
       const label=count==null?tr('暂无下载统计','Downloads unavailable'):tr('下载 '+number(count)+' 次',number(count)+' downloads');
-      title(link,tr('下载配色文件','Download palette')+' · '+label);
+      title(link,(item.sceneFile?tr('下载完整主题 .scene.json','Download full theme .scene.json'):tr('下载配色文件','Download palette'))+' · '+label);
       if(stats?.available){
         link.href=downloads+item.filename;link.removeAttribute('download');
       }else{
         // The gallery remains usable if GitHub is unavailable or the file is still being published.
-        link.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify({format:'tintshell-v1',theme:item.theme},null,2)+'\n');
+        link.href=item.sceneFile?'./'+item.sceneFile:'data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify({format:'tintshell-v1',theme:item.theme},null,2)+'\n');
         link.download=item.filename;
         title(link,tr('保存本地副本，不计入下载次数','Save local copy (uncounted)')+' · '+label);
       }
@@ -138,12 +159,12 @@
   function draw(){
     const q=$('#search').value.trim().toLocaleLowerCase(),kind=$('#kind').value;
     const list=items.filter(i=>(tone==='all'||(tone==='dark')===i.dark)&&
-      (kind==='all'||(kind==='remix')===!!i.remixOf)&&
+      (kind==='all'||(kind==='full'||kind==='palette'?(kind==='full')===!!i.sceneFile:(kind==='remix')===!!i.remixOf))&&
       [i.theme.name,name(i),i.author,i.slug].some(x=>x.toLocaleLowerCase().includes(q)));
-    const picks=['wisteria-dusk','mosslight','tidal-night','desert-letter','neon-orchid','tidal-sunrise'];
+    const picks=['aurora-station','mosslight','wisteria-dusk','desert-letter','neon-orchid','tidal-sunrise','tidal-night'];
     if($('#order').value==='name')list.sort((a,b)=>name(a).localeCompare(name(b),TintLang.code));
     else if($('#order').value==='popular')list.sort((a,b)=>(statsFor(b)?.count??-1)-(statsFor(a)?.count??-1));
-    else list.sort((a,b)=>picks.indexOf(a.slug)-picks.indexOf(b.slug));
+    else list.sort((a,b)=>Number(!!b.sceneFile)-Number(!!a.sceneFile)||picks.indexOf(a.slug)-picks.indexOf(b.slug));
     $('#grid').replaceChildren(...list.map(i=>card(i)));
     $('#empty').hidden=!!list.length;
     $('#total').textContent=items.length;
@@ -158,6 +179,7 @@
       if(key)toast(tr('该作品未收录或已下架','Theme not found'));
       return;
     }
+    modal.classList.toggle('fullTheme',!!item.sceneFile);
     $('#feature').replaceChildren(card(item,true));
     if(!modal.open)modal.showModal();
     modal.scrollTop=0;numbers();
@@ -190,6 +212,7 @@
     if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!modal.open&&e.target!==$('#search')){e.preventDefault();$('#search').focus();}
   });
   window.addEventListener('hashchange',showHash);
+  modal.onclose=()=>{if(!modal.open)$('#feature').replaceChildren();};
   modal.oncancel=e=>{e.preventDefault();$('#close').click()};
   modal.onclick=e=>{if(e.target===modal)$('#close').click()};
   $('#close').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);modal.close();};

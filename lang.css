@@ -62,3 +62,6 @@ html[lang=en] #partFields select{font-size:13px}
 @media(max-width:850px){nav .exhibit span{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}}
 @media(max-width:550px){nav .exhibit{padding:5px}}
 @media(max-width:390px){nav .exhibit{display:none}#hall .exhibit{padding:5px;font-size:12px}}
+@media(max-width:1040px){#quickProject{display:none}}
+@media(max-width:740px){nav .exhibit{display:none}}
+#quickProject{color:#5939c9;border-color:#d9d1ff;background:#f5f3ff}
