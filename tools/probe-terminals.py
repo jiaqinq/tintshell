@@ -131,12 +131,16 @@ class Viewport(pyte.Screen):
 # the same bytes observed by pyte. Gate screenshots on both visible text and
 # OCR; deny anything resembling credentials, code challenges or personal data.
 def unsafe(text):
+    # A QR finder requires many rows. Gemini and Crush have short headings
+    # with solid horizontal rules made out of half blocks.
+    if sum(bool(re.search(r"[\u2580-\u259f\u2801-\u28ff]", row)) for row in text.splitlines()) >= 8:
+        return "block matrix"
     for reason, pattern in (
         ("challenge", r"\b[A-Z0-9]{4}[- ][A-Z0-9]{4}\b|\b\d{6,}\b|(?:enter|use|copy|visit)\s+(?:this |the )?(?:code|link|url)\b"),
         ("link", r"https?://\S*[?#=%]|https?://(?:\S*/)?(?:login|device|oauth|authorize|activate|auth)\b|[?&]\w+="),
         ("credential", r"[\w.%-]+@[\w.-]+\.[a-zA-Z]{2,}|(?:sk-|gh[opsu]_|bearer\s+)\S+|[a-z0-9_-]{32,}|(?:token|password|secret|api[_ -]?key)\s*[:=]\s*\S{3,}"),
         ("path", r"/(?:home|root|Users|var|opt|run|github|mnt)/|/tmp/(?!demo\b|home\b)"),
-        ("qr", r"qr[\s-]*code|[\u2580\u2584]{4,}|[\u2801-\u28ff]{20,}"),
+        ("qr", r"qr[\s-]*code|(?:▀▄|▄▀){3,}|[\u2801-\u28ff]{20,}"),
     ):
         if re.search(pattern, text, 0 if reason == "challenge" else re.I):
             return reason
@@ -173,17 +177,17 @@ def capture(screen):
 
 
 def isolated(command, seconds):
-    env = dict(HOME="/tmp/home", USER="nobody", TERM="xterm-256color", COLORTERM="truecolor",
+    env = dict(HOME="/fixture", USER="nobody", TERM="xterm-256color", COLORTERM="truecolor",
                PATH="/kit:/usr/bin:/bin", PYTHONPATH="/kit", LANG="C.UTF-8", SHELL="/bin/sh",
                DO_NOT_TRACK="1", DISABLE_TELEMETRY="1", CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1",
                DISABLE_AUTOUPDATER="1", OPENCODE_DISABLE_AUTOUPDATE="1", OPENCODE_DISABLE_MODELS_FETCH="1",
                CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY="1", CLAUDE_CODE_DISABLE_TERMINAL_TITLE="1",
-               XDG_CONFIG_HOME="/tmp/home/config", XDG_CACHE_HOME="/tmp/home/cache")
+               XDG_CONFIG_HOME="/fixture/config", XDG_CACHE_HOME="/fixture/cache")
     args = ["sudo", "-n", "timeout", "-k", "2s", f"{seconds}s", "bwrap", "--die-with-parent",
             "--unshare-all", "--uid", "65534", "--gid", "65534", "--cap-drop", "ALL",
             "--ro-bind", "/usr", "/usr", "--symlink", "usr/bin", "/bin", "--symlink", "usr/lib", "/lib",
             "--symlink", "usr/lib64", "/lib64", "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp",
-            "--ro-bind", "/etc/passwd", "/etc/passwd", "--ro-bind", str(KIT), "/kit",
+            "--tmpfs", "/fixture", "--ro-bind", "/etc/passwd", "/etc/passwd", "--ro-bind", str(KIT), "/kit",
             "--chdir", "/tmp", "--clearenv"]
     for k, v in env.items():
         args.extend(["--setenv", k, v])
@@ -191,7 +195,7 @@ def isolated(command, seconds):
     staging = 'mkdir /tmp/packages; cp -R /kit/node_modules /tmp/packages/; ' if CLIENT == "openclaw" else ''
     args.extend(["--", "/bin/sh", "-ec", 'test "$(id -u)" = 65534 || exit 71; '
                  'test "$(wc -l < /proc/net/dev)" = 3 && grep -q "lo:" /proc/net/dev || exit 72; '
-                 'mkdir -m700 "$HOME" /tmp/demo; cd /tmp/demo; ' + staging + 'exec "$@"',
+                 'mkdir -m700 "$HOME/demo"; cd "$HOME/demo"; ' + staging + 'exec "$@"',
                  "probe", *command])
     screen = Viewport(118, 32)
     stream = pyte.ByteStream(screen)
@@ -213,18 +217,13 @@ def isolated(command, seconds):
         if (not sent and "--version" not in command and time.monotonic() > begin + 6
                 and CLIENT in ("opencode", "opencode-v1")):
             visible = " ".join(screen.display).lower()
-            if ((CLIENT == "pi" and ("pi " in visible or "model" in visible))
-                    or (CLIENT != "pi" and "ask anything" in visible and "build" in visible)):
+            if "ask anything" in visible and "build" in visible:
                 # No Enter key, login, model selection or tool invocation.
                 info["startup_labels"] = evidence(screen)
-                if CLIENT == "pi":
-                    os.write(master, b"\x0c")
-                    info["scope"] = "Offline Pi model menu only, Ctrl+L"
-                else:
-                    os.write(master, b"\x18")
-                    time.sleep(.12)
-                    os.write(master, b"m")
-                    info["scope"] = "Offline OpenCode model menu only, Ctrl+X then M"
+                os.write(master, b"\x18")
+                time.sleep(.12)
+                os.write(master, b"m")
+                info["scope"] = "Offline OpenCode model menu only, Ctrl+X then M"
                 sent = True
         if not select.select([master], [], [], .1)[0]:
             if proc.poll() is not None:

@@ -18,7 +18,7 @@ jobs:
       matrix:
         client: >-
           ${{ fromJSON(startsWith(github.event.head_commit.message, 'Probe model keys')
-             && '["opencode","opencode-v1","pi","openclaw","crush"]'
+             && '["opencode","opencode-v1","qwen","openclaw","crush","gemini"]'
              || '["terminal","claude","gemini","opencode","opencode-v1","kimi","qwen","aider","hermes","copilot-cli","cursor-cli","openclaw","droid","goose","amp","crush","pi"]') }}
     steps:
       - uses: actions/checkout@v6
