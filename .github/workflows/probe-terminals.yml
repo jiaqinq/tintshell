@@ -14,12 +14,9 @@ jobs:
     timeout-minutes: 6
     strategy:
       fail-fast: false
-      max-parallel: 17
+      max-parallel: 1
       matrix:
-        client: >-
-          ${{ fromJSON(startsWith(github.event.head_commit.message, 'Probe model keys')
-             && '["opencode","opencode-v1","qwen","openclaw","crush","gemini"]'
-             || '["terminal","claude","gemini","opencode","opencode-v1","kimi","qwen","aider","hermes","copilot-cli","cursor-cli","openclaw","droid","goose","amp","crush","pi"]') }}
+        client: [qwen]
     steps:
       - uses: actions/checkout@v6
         with:
@@ -29,8 +26,8 @@ jobs:
           node-version: 24
       - name: Prepare terminal emulator and isolation
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends bubblewrap python3-pyte python3-pil fonts-dejavu-core python3-pip xvfb xauth xterm xfonts-base imagemagick tesseract-ocr tesseract-ocr-eng
+          sudo apt-get -o Acquire::Retries=1 -o Acquire::https::Timeout=12 update -qq
+          sudo apt-get install -y -qq --no-install-recommends bubblewrap python3-pyte python3-pil fonts-dejavu-core xvfb xauth xterm x11-utils xfonts-base imagemagick tesseract-ocr tesseract-ocr-eng
       - name: Stage release and inspect offline UI without sending prompts
         env:
           CLIENT: ${{ matrix.client }}

@@ -25,6 +25,8 @@ import pyte
 from PIL import Image, ImageDraw, ImageFont
 
 CLIENT = os.environ["CLIENT"]
+if CLIENT != "qwen":
+    sys.exit("Qwen-only observation")
 NPM = {
     "terminal": "@openai/codex@0.180.0-linux-x64",
     "claude": "@anthropic-ai/claude-code-linux-x64@2.1.358",
@@ -139,7 +141,7 @@ def unsafe(text):
         ("challenge", r"\b[A-Z0-9]{4}[- ][A-Z0-9]{4}\b|\b\d{6,}\b|(?:enter|use|copy|visit)\s+(?:this |the )?(?:code|link|url)\b"),
         ("link", r"https?://\S*[?#=%]|https?://(?:\S*/)?(?:login|device|oauth|authorize|activate|auth)\b|[?&]\w+="),
         ("credential", r"[\w.%-]+@[\w.-]+\.[a-zA-Z]{2,}|(?:sk-|gh[opsu]_|bearer\s+)\S+|[a-z0-9_-]{32,}|(?:token|password|secret|api[_ -]?key)\s*[:=]\s*\S{3,}"),
-        ("path", r"/(?:home|root|Users|var|opt|run|github|mnt)/|/tmp/(?!demo\b|home\b)"),
+        ("path", r"/(?:home|root|Users|var|opt|run|github|mnt)/|/tmp/|/fixture/(?!demo\b)|~/\."),
         ("qr", r"qr[\s-]*code|(?:▀▄|▄▀){3,}|[\u2801-\u28ff]{20,}"),
     ):
         if re.search(pattern, text, 0 if reason == "challenge" else re.I):
@@ -156,20 +158,54 @@ def unsafe(text):
 def capture(screen):
     if not info.get("version") or not os.getenv("WINDOWID", "").isdigit():
         return "withheld: version or window missing"
-    text = "\n".join(screen.display)
+    lines = screen.display
+    text = "\n".join(lines)
     reason = unsafe(text)
-    if reason or not labels.search(text):
-        return "withheld: " + (reason or "empty")
+    if not re.search(r"Connect\s+a\s+Provider", text, re.I) or "Qwen" not in text:
+        return "withheld: not the provider chooser"
+    if reason and reason != "path":
+        return "withheld: " + reason
     time.sleep(.35)
     def quiet(cmd, data=b""):
         return subprocess.run(cmd, input=data, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                               check=True, timeout=10).stdout
     try:
-        png = quiet(["import", "-silent", "-window", os.environ["WINDOWID"], "-strip", "png:-"])
+        window = os.environ["WINDOWID"]
+        cmd = ["import", "-silent", "-window", window]
+        area = "full"
+        if reason == "path":
+            # Only report a fixed category and 1-based row. Never report the
+            # original path, location or neighbouring free form characters.
+            classes = {"temp": r"/tmp/|/fixture/(?!demo\b)", "home": r"/(?:home|root|Users)/|~/\.",
+                       "system": r"/(?:var|opt|run|mnt)/", "github": r"/github/"}
+            flagged = [(idx, code) for idx, row in enumerate(lines) for code, pat in classes.items()
+                       if re.search(pat, row, re.I)]
+            info["blocked_rows"] = [[idx + 1, code] for idx, code in flagged]
+            # Restrict the X11 capture to the fixed provider chooser. A two-row
+            # guard on either side excludes startup notices and footers. An
+            # unexpected layout or path in the chooser suppresses the image.
+            if (not flagged or any(7 <= idx <= 26 for idx, _ in flagged)
+                    or not re.search(r"Connect\s+a\s+Provider", lines[9], re.I)
+                    or "Custom Provider" not in lines[23]):
+                return "withheld: path inside or near chooser"
+            selected = "\n".join(lines[9:25])
+            if unsafe(selected) or re.search(r"[/\\@]|https?:", selected, re.I):
+                return "withheld: chooser text"
+            layout = quiet(["xwininfo", "-id", window]).decode(errors="ignore")
+            if not (re.search(r"Width:\s+1184\b", layout) and re.search(r"Height:\s+644\b", layout)):
+                return "withheld: unexpected terminal geometry"
+            cmd.extend(["-crop", "1184x320+0+182"])
+            area = "provider-rows-10-25"
+        png = quiet(cmd + ["-strip", "png:-"])
+        size = struct.unpack(">II", png[16:24])
+        if size != (1184, 644 if area == "full" else 320):
+            return "withheld: capture geometry"
         ocr = quiet(["tesseract", "stdin", "stdout", "--psm", "6"], png).decode(errors="ignore")
         reason = unsafe(ocr)
-        if reason or not labels.search(ocr) or len(png) > 1_000_000:
+        if (reason or not re.search(r"provider", ocr, re.I) or len(png) > 1_000_000
+                or (area != "full" and re.search(r"[/\\@]|https?:", ocr, re.I))):
             return "withheld: OCR " + (reason or "inconclusive")
+        info["xterm_region"] = area
         (PROOF / "xterm.png").write_bytes(png)
         return "xterm"
     except (OSError, subprocess.SubprocessError):
@@ -182,7 +218,8 @@ def isolated(command, seconds):
                DO_NOT_TRACK="1", DISABLE_TELEMETRY="1", CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1",
                DISABLE_AUTOUPDATER="1", OPENCODE_DISABLE_AUTOUPDATE="1", OPENCODE_DISABLE_MODELS_FETCH="1",
                CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY="1", CLAUDE_CODE_DISABLE_TERMINAL_TITLE="1",
-               XDG_CONFIG_HOME="/fixture/config", XDG_CACHE_HOME="/fixture/cache")
+               XDG_CONFIG_HOME="/fixture/config", XDG_CACHE_HOME="/fixture/cache",
+               TMPDIR="/fixture/scratch", TMP="/fixture/scratch", TEMP="/fixture/scratch")
     args = ["sudo", "-n", "timeout", "-k", "2s", f"{seconds}s", "bwrap", "--die-with-parent",
             "--unshare-all", "--uid", "65534", "--gid", "65534", "--cap-drop", "ALL",
             "--ro-bind", "/usr", "/usr", "--symlink", "usr/bin", "/bin", "--symlink", "usr/lib", "/lib",
@@ -195,7 +232,7 @@ def isolated(command, seconds):
     staging = 'mkdir /tmp/packages; cp -R /kit/node_modules /tmp/packages/; ' if CLIENT == "openclaw" else ''
     args.extend(["--", "/bin/sh", "-ec", 'test "$(id -u)" = 65534 || exit 71; '
                  'test "$(wc -l < /proc/net/dev)" = 3 && grep -q "lo:" /proc/net/dev || exit 72; '
-                 'mkdir -m700 "$HOME/demo"; cd "$HOME/demo"; ' + staging + 'exec "$@"',
+                 'mkdir -m700 "$HOME/demo" "$TMPDIR"; cd "$HOME/demo"; ' + staging + 'exec "$@"',
                  "probe", *command])
     screen = Viewport(118, 32)
     stream = pyte.ByteStream(screen)
