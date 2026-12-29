@@ -1,0 +1,72 @@
+name: Verify VS Code assistants on isolated desktops
+on:
+  push:
+    branches: [proof-ext]
+  workflow_dispatch:
+    inputs:
+      only:
+        description: Exact profile ID or all
+        default: all
+        type: string
+permissions:
+  contents: read
+jobs:
+  probe:
+    if: github.repository == 'jiaqinq/tintshell'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [first, second]
+    env:
+      GROUP: ${{ matrix.group }}
+      ONLY: ${{ inputs.only || 'all' }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24.22.3'
+      - name: Resolve profile list from fixed identifiers
+        run: node tools/probe-extensions.cjs list > "$RUNNER_TEMP/cases"
+      - name: Get official editor and diagnostic tools
+        working-directory: ${{ runner.temp }}
+        run: |
+          if ! test -s cases; then exit 0; fi
+          curl -fsSL --retry 3 'https://update.code.visualstudio.com/1.151.1/linux-deb-x64/stable' -o vscode.deb
+          sudo apt-get update -qq
+          sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq ./vscode.deb xvfb xauth iproute2 util-linux openbox xdotool imagemagick fonts-noto-cjk
+          npm install --prefix "$RUNNER_TEMP/automation" --no-audit --no-save --ignore-scripts --no-fund playwright-core@1.56.1
+          mkdir -p proof
+      - name: Download official extensions into separate temporary profiles
+        run: |
+          test -s "$RUNNER_TEMP/cases" || exit 0
+          while read -r profile; do
+            node tools/probe-extensions.cjs prepare "$profile"
+          done < "$RUNNER_TEMP/cases"
+      - name: Open each isolated profile without external networking
+        run: |
+          test -s "$RUNNER_TEMP/cases" || exit 0
+          while read -r profile; do
+            if ! test -f "$RUNNER_TEMP/probe-$profile/prepared"; then continue; fi
+            echo "Rendering $profile"
+            sudo unshare --net --pid --fork --kill-child -- bash -euc '
+              ip link set lo up
+              exec runuser -u "$1" -- env -i PATH="$2" HOME="$3/probe-$8/home" LANG=C.UTF-8 \
+                RUNNER_TEMP="$3" RUNNER_OS="$4" RUNNER_ENVIRONMENT="$5" GITHUB_ACTIONS="$6" \
+                xvfb-run -a -s "-screen 0 1440x940x24" node "$7/tools/probe-extensions.cjs" render "$8"
+            ' isolated "$(id -un)" "$PATH" "$RUNNER_TEMP" "$RUNNER_OS" "$RUNNER_ENVIRONMENT" \
+              "$GITHUB_ACTIONS" "$GITHUB_WORKSPACE" "$profile" || echo "::warning::No proof for $profile"
+          done < "$RUNNER_TEMP/cases"
+      - name: Report evidence and missing views separately
+        if: always()
+        run: node tools/probe-extensions.cjs report
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: vs-code-views-${{ matrix.group }}
+          path: ${{ runner.temp }}/proof/
+          retention-days: 7
+          if-no-files-found: ignore
