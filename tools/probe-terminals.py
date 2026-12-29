@@ -36,6 +36,7 @@ NPM = {
     "kimi": "@moonshot-ai/kimi-code@2.11.1",
     "qwen": "@qwen-code/qwen-code@0.34.0",
     "openclaw": "openclaw@2026.12.23",
+    "pi": "@earendil-works/pi-coding-agent@1.12.0",
 }
 JS = {"gemini": "bundle/gemini.js", "kimi": "dist/main.mjs", "qwen": "cli-entry.js"}
 PYPI = {"aider": "aider-chat==0.86.2", "hermes": "hermes-agent==0.19.0"}
@@ -82,12 +83,16 @@ def prepare():
         stage("python3", "-m", "pip", "install", "--disable-pip-version-check", "--only-binary=:all:",
               "--target", str(KIT), SOURCE)
         return ["python3", "/kit/bin/" + CLIENT]
-    if CLIENT in JS or CLIENT == "openclaw":
+    if CLIENT in JS or CLIENT in ("openclaw", "pi"):
         shutil.copy2(shutil.which("node"), KIT / "node")
-    if CLIENT == "openclaw":
+    if CLIENT in ("openclaw", "pi"):
         stage("npm", "install", "--prefix", str(KIT), "--ignore-scripts", "--no-audit",
               "--no-fund", SOURCE)
-        return ["/kit/node", "/kit/node_modules/openclaw/openclaw.mjs"]
+        if CLIENT == "pi":
+            return ["/kit/node", "/kit/node_modules/.bin/pi"]
+        # OpenClaw's launcher completes package lifecycle at first boot. Only
+        # its disposable copy in the networkless, unprivileged tmpfs may change.
+        return ["/kit/node", "/tmp/packages/node_modules/openclaw/openclaw.mjs"]
     if CLIENT in TAR:
         stage("curl", "-fsSL", "--proto", "=https", "--max-time", "90",
               "--max-filesize", "400000000", SOURCE, "-o", "release.tgz")
@@ -137,9 +142,10 @@ def isolated(command, seconds):
     for k, v in env.items():
         args.extend(["--setenv", k, v])
     # Fail closed if the sandbox is unavailable. Do not attach a runner home, repo, agent socket or token.
+    staging = 'mkdir /tmp/packages; cp -R /kit/node_modules /tmp/packages/; ' if CLIENT == "openclaw" else ''
     args.extend(["--", "/bin/sh", "-ec", 'test "$(id -u)" = 65534 || exit 71; '
                  'test "$(wc -l < /proc/net/dev)" = 3 && grep -q "lo:" /proc/net/dev || exit 72; '
-                 'mkdir -m700 "$HOME" /tmp/demo; cd /tmp/demo; exec "$@"',
+                 'mkdir -m700 "$HOME" /tmp/demo; cd /tmp/demo; ' + staging + 'exec "$@"',
                  "probe", *command])
     screen = Viewport(118, 32)
     stream = pyte.ByteStream(screen)
@@ -148,8 +154,26 @@ def isolated(command, seconds):
     proc = subprocess.Popen(args, stdin=slave, stdout=slave, stderr=slave, start_new_session=True)
     os.close(slave)
     budget = 1_000_000
-    end = time.monotonic() + seconds + 4
+    begin = time.monotonic()
+    end = begin + seconds + 4
+    sent = False
     while budget > 0 and time.monotonic() < end:
+        if (not sent and "--version" not in command and time.monotonic() > begin + 6
+                and CLIENT in ("opencode", "opencode-v1", "pi")):
+            visible = " ".join(screen.display).lower()
+            if ((CLIENT == "pi" and ("pi " in visible or "model" in visible))
+                    or (CLIENT != "pi" and "ask anything" in visible and "build" in visible)):
+                # No Enter key, login, model selection or tool invocation.
+                info["startup_labels"] = evidence(screen)
+                if CLIENT == "pi":
+                    os.write(master, b"\x0c")
+                    info["scope"] = "Offline Pi model menu only, Ctrl+L"
+                else:
+                    os.write(master, b"\x18")
+                    time.sleep(.12)
+                    os.write(master, b"m")
+                    info["scope"] = "Offline OpenCode model menu only, Ctrl+X then M"
+                sent = True
         if not select.select([master], [], [], .1)[0]:
             if proc.poll() is not None:
                 break
@@ -181,10 +205,17 @@ labels = re.compile(r"\b(?:welcome|start|login|log in|sign in|authentication|aut
                     r"help|back|next|cancel|quit|code|terminal|cli|email|editor|select|dark|light|prompt|"
                     r"chat|type|send|message|describe|login|signed|connect|choose|enable|disabled|device|"
                     r"plan|review|context|tokens|features|workspace|demo|new|project|files|yes|no|accept|"
-                    r"finish|analytics|telemetry|restart|retry|blocked|unsupported|available|unavailable)\b", re.I)
+                    r"finish|analytics|telemetry|restart|retry|blocked|unsupported|available|unavailable|"
+                    r"recent|favorites?|favourites?|search|filter|all|move|close|clear|manage|remove|"
+                    r"show|hide|custom|enabled|add|configured|providers|zen|go|pi|reasoning|thinking|"
+                    r"sonnet|opus|haiku|anthropic|google|minimax|mimo|deepseek|gpt|groq|glm|"
+                    r"openrouter|zai|ollama|nvidia|mistral|xai|grok|chatgpt|cost|free|key|keys|"
+                    r"select model|choose model|select a model|choose a model|choose a provider or model|"
+                    r"save|navigate|switch|loading|none|backspace|default|current|scoped|enabled|"
+                    r"lifecycle|incomplete|scripts|reinstall|read-only|filesystem)\b", re.I)
 
 
-def evidence(screen):
+def evidence(screen, menu=False):
     image = Image.new("RGB", (1200, 680), "#13171f")
     draw = ImageDraw.Draw(image)
     font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 16)
@@ -202,24 +233,25 @@ def evidence(screen):
             draw.text((10 + 10 * match.start(), 30 + 20 * y), match[0], color, font)
             hits.add(match[0].lower())
             positions.append([y+1, match.start()+1, match[0]])
-    image.save(PROOF / "startup.png")
-    (PROOF / "positions.json").write_text(json.dumps(positions) + "\n")
+    image.save(PROOF / ("models.png" if menu else "startup.png"))
+    (PROOF / ("model-positions.json" if menu else "positions.json")).write_text(json.dumps(positions) + "\n")
     return sorted(hits)
 
 
 try:
     cmd = prepare()
     stage("chmod", "-R", "a+rX", str(KIT))
-    info["version_exit"], screen = isolated([*cmd, "--version"], 12)
+    info["version_exit"], screen = isolated([*cmd, "--version"], 25 if CLIENT == "openclaw" else 12)
     version = screen.display
     m = re.search(r"\b[vV]?(\d{1,4}\.\d{1,3}\.\d{1,12}(?:-g?[a-f0-9]{6,9})?)\b", " ".join(version))
     info["version"] = m[1] if m and info["version_exit"] == 0 else None
     info["version_labels"] = sorted(set(labels.findall(" ".join(version))))
     options = {"goose": ["session"], "openclaw": ["tui"], "claude": ["--tools", ""],
                "terminal": ["--sandbox", "read-only"],
+               "pi": ["--offline", "--no-tools", "--no-extensions", "--no-session"],
                "aider": ["--no-git", "--no-check-update", "--no-analytics"]}
-    info["exit"], rows = isolated(cmd + options.get(CLIENT, []), 14)
-    info["labels"] = evidence(rows)
+    info["exit"], rows = isolated(cmd + options.get(CLIENT, []), 30 if CLIENT == "openclaw" else 14)
+    info["labels"] = evidence(rows, "startup_labels" in info)
 except (RuntimeError, OSError, StopIteration, subprocess.TimeoutExpired) as exc:
     info["failure"] = str(exc) if type(exc) is RuntimeError else type(exc).__name__
 finally:
