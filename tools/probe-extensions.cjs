@@ -65,6 +65,7 @@ function fail(stage,err){
   result.result=stage;
   result.reason=/not found|404/i.test(text)?'not-found':/certificate|signature/i.test(text)?'verification':
     /network|ENOTFOUND|ECONN|socket/i.test(text)?'network':/timed? ?out|timeout/i.test(text)?'timeout':'failed';
+  console.warn(key,String(err.message).split('\n')[0].replace(/https?:\S+|[\w-]{40,}/g,'[redacted]').slice(0,150));
   write(out,result);
   console.warn('::warning::'+key+' '+stage+' '+result.reason);
 }
@@ -90,7 +91,22 @@ function prepare(){
     result.editor=command(['--version']).trim().split('\n')[0];
     assert.equal(result.editor,'1.151.1');
     command(['--install-extension',vsix]);
-    if(id){
+    // Copilot Chat ships inside the official desktop package since 1.116.
+    let bundled;
+    if(key==='copilot'){
+      const builtins='/usr/share/code/resources/app/extensions';
+      for(const folder of fs.readdirSync(builtins)){
+        const file=path.join(builtins,folder,'package.json');
+        if(!fs.existsSync(file))continue;
+        const pkg=read(file);
+        if((pkg.publisher+'.'+pkg.name).toLowerCase()===id.toLowerCase()){
+          bundled=pkg;
+          result.source='bundled with Microsoft VS Code '+result.editor;
+          break;
+        }
+      }
+    }
+    if(id&&!bundled){
       if(key==='roo'){
         // Retired product. Use only the publisher's archived release.
         const asset=path.join(dir,'roo-cline-3.54.0.vsix');
@@ -102,21 +118,21 @@ function prepare(){
     assert.ok(installed.some(x=>x.startsWith('tintshell-local.theme-')));
     result.themeId=chosen;
     const entry=id?installed.find(x=>x.toLowerCase().startsWith(id.toLowerCase()+'@')):null;
-    if(id&&!entry)throw Error('Extension not found');
-    result.version=entry?entry.split('@')[1]:result.editor;
+    if(id&&!entry&&!bundled)throw Error('Extension not found');
+    result.version=bundled?.version||(entry?entry.split('@')[1]:result.editor);
     let views={},containers=[],commands=[];
     if(id){
       const found=fs.readdirSync(ext,{withFileTypes:true}).find(item=>item.isDirectory()&&
         item.name.toLowerCase().startsWith(id.toLowerCase()+'-'+result.version));
-      if(!found)throw Error('No package');
-      const pkg=read(path.join(ext,found.name,'package.json'));
+      if(!found&&!bundled)throw Error('No package');
+      const pkg=bundled||read(path.join(ext,found.name,'package.json'));
       assert.equal((pkg.publisher+'.'+pkg.name).toLowerCase(),id.toLowerCase());
       assert.equal(pkg.version,result.version);
       result.engine=pkg.engines?.vscode;
       const c=pkg.contributes||{};
       containers=Object.values(c.viewsContainers||{}).flat().map(v=>v.id);
       views=c.views||{};
-      commands=(c.commands||[]).map(v=>v.command);
+      commands=[c.commands||[]].flat().map(v=>v.command);
     }
     const safe=s=>typeof s==='string'&&/^[\w.-]{1,110}$/.test(s);
     result.containers=containers.filter(safe);
@@ -127,8 +143,10 @@ function prepare(){
     // vendor-specific command that could submit a message or start login.
     if(chat)open.push('workbench.action.chat.open');
     else{
-      for(const container of result.containers)open.push('workbench.view.extension.'+container);
-      for(const view of result.views)open.push(view+'.focus');
+      for(const container of result.containers)if(!/outline|reference|transformation|sessions|console/i.test(container))
+        open.push('workbench.view.extension.'+container);
+      for(const view of result.views)if(!/outline|reference|transformation|sessions|console|security|notifications|auth/i.test(view))
+        open.push(view+'.focus');
     }
     result.actions=open.slice(0,5);
     write(path.join(user,'User/keybindings.json'),result.actions.map((command,i)=>({key:'ctrl+shift+f'+(8+i),command})));
@@ -141,6 +159,7 @@ function prepare(){
 async function render(){
   assert.equal(process.env.HOME,home);
   assert.deepEqual(Object.keys(os.networkInterfaces()),['lo']);
+  Object.assign(env,{DISPLAY:process.env.DISPLAY,XAUTHORITY:process.env.XAUTHORITY});
   const chromium=require(path.join(tmp,'automation/node_modules/playwright-core')).chromium;
   const start=(file,args)=>spawn(file,args,{cwd:dir,env:{...env,DISPLAY:process.env.DISPLAY,XAUTHORITY:process.env.XAUTHORITY},
     stdio:'ignore'});
