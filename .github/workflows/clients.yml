@@ -1,0 +1,60 @@
+name: Verify appearance in isolated clients
+on:
+  workflow_dispatch:
+  push:
+    branches: [client-validation]
+
+permissions:
+  contents: read
+jobs:
+  render:
+    if: github.repository == 'jiaqinq/tintshell'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        client: [vscode, pi]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Prepare temporary display and test fixtures
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb xdotool imagemagick librsvg2-bin fonts-noto-cjk libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-icccm4 libxcb-xkb1 libxkbcommon-x11-0
+          mkdir -p "$RUNNER_TEMP/proof"
+          rsvg-convert -w 1440 art/dusk.svg -o "$RUNNER_TEMP/wall.png"
+          convert -size 80x80 xc:none -fill '#FFC6A5' -draw 'polygon 40,0 49,30 80,40 49,50 40,80 31,50 0,40 31,30' "$RUNNER_TEMP/star.png"
+          convert -delay 35 "$RUNNER_TEMP/star.png" \( "$RUNNER_TEMP/star.png" -rotate 45 -gravity center -extent 80x80 \) -loop 0 "$RUNNER_TEMP/star.gif"
+          node tools/client-fixture.cjs "${{ matrix.client }}"
+      - name: Get official VS Code for this job
+        if: matrix.client == 'vscode'
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 'https://update.code.visualstudio.com/latest/linux-x64/stable' -o vscode.tar.gz
+          tar -xzf vscode.tar.gz
+          unzip -t theme.vsix
+          unzip -p theme.vsix extension/package.json > theme-info.json
+          node -e "const fs = require('fs'), p = './profile/User/settings.json', prefs = require(p); prefs['workbench.colorTheme'] = require('./theme-info.json').contributes.themes[0].id; fs.writeFileSync(p, JSON.stringify(prefs))"
+      - name: Get Pi and the portable WezTerm release for this job
+        if: matrix.client == 'pi'
+        working-directory: ${{ runner.temp }}
+        run: |
+          npm install --prefix "$RUNNER_TEMP/sample" --ignore-scripts --no-audit --no-fund --no-save @earendil-works/pi-coding-agent@1.12.0
+          curl -fsSL --retry 3 'https://github.com/wezterm/wezterm/releases/download/20240203-110809-5046fc22/WezTerm-20240203-110809-5046fc22-Ubuntu20.04.AppImage' -o wezterm.AppImage
+          chmod +x wezterm.AppImage
+          ./wezterm.AppImage --appimage-extract >/dev/null
+          unzip -t portable.zip && unzip -q portable.zip -d skin
+      - name: Render a clean profile with synthetic content only
+        run: xvfb-run -a -s "-screen 0 1280x820x24" bash tools/render-client.sh "${{ matrix.client }}"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: sample-${{ matrix.client }}
+          path: ${{ runner.temp }}/proof/
+          retention-days: 7
+          if-no-files-found: warn
