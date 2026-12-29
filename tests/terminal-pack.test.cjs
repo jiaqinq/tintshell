@@ -117,3 +117,34 @@ test('bad paths, duplicate files, empty byte data and invalid dimensions fail be
   assert.throws(() => files(theme, [], { viewportAspect: 0 }), RangeError);
   assert.throws(() => files(theme, [], { referenceWidth: Infinity }), RangeError);
 });
+
+test('GIF wallpaper and full-window video frames retain order, opacity and placement', () => {
+  const pack = files(theme, [
+    {name:'wall.gif', data:gif, wall:true},
+    {name:'layer-1.gif', data:gif, wall:true, opacity:43},
+    {...decal, size:150, aspect:1.5}
+  ], {viewportAspect:1.5});
+  assert.deepEqual(Object.keys(pack).slice(2), ['assets/wall.gif','assets/layer-1.gif','assets/layer-3.gif']);
+  const lua = pack['wezterm.lua'];
+  assert.equal((lua.match(/width = 'Cover', height = 'Cover'/g)||[]).length, 2);
+  assert.match(lua,/opacity = 0\.43,/);
+  assert.match(lua,/width = '150%', height = '150%'/);
+  assert.match(lua,/horizontal_offset = '-36%', vertical_offset = '33%'/);
+  assert.deepEqual(Buffer.from(pack['assets/wall.gif']),gif);
+  assert.throws(()=>files(theme,[{...decal,size:201}]),RangeError);
+  assert.match(pack['README.txt'],/视频、动态 WebP/);
+});
+
+test('per-frame timing is preserved in GIF assets and invalid delays are rejected', () => {
+  const {encode} = require('../motion-gif.js');
+  const frames = [new Uint8ClampedArray([0,0,0,255]),new Uint8ClampedArray([255,255,255,255])];
+  const data = Buffer.from(encode(1,1,frames,[12,27]));
+  const header = Buffer.from([0x21,0xf9,4,9]);
+  const first=data.indexOf(header),second=data.indexOf(header,first+1);
+  assert.ok(first>0 && second>first);
+  assert.equal(data.readUInt16LE(first+4),12);
+  assert.equal(data.readUInt16LE(second+4),27);
+  for(const delays of [[12],[12,27,31],[12,NaN],[0,3],[-2,13],[3,65536]]){
+    assert.throws(()=>encode(1,1,frames,delays),RangeError);
+  }
+});

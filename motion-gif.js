@@ -156,12 +156,15 @@
   }
 
   function encode(width, height, frames, delayCs = 10) {
-    for (const value of [width, height, delayCs]) {
+    if (!Array.isArray(frames) || frames.length === 0) throw new TypeError('GIF 至少需要一帧');
+    // Variable delays retain source timing when a decoded image is transformed.
+    const delays = Array.isArray(delayCs) ? delayCs : frames.map(() => delayCs);
+    if (delays.length !== frames.length) throw new RangeError('GIF 帧数与间隔数量不一致');
+    for (const value of [width, height, ...delays]) {
       if (!Number.isInteger(value) || value < 1 || value > 65535) {
         throw new RangeError('GIF 宽、高和帧间隔必须是 1 到 65535 之间的整数');
       }
     }
-    if (!Array.isArray(frames) || frames.length === 0) throw new TypeError('GIF 至少需要一帧');
     for (const data of frames) {
       if (!ArrayBuffer.isView(data) || Object.prototype.toString.call(data) !== '[object Uint8ClampedArray]' ||
           data.length !== width * height * 4) throw new TypeError('GIF 每帧应为与画布尺寸一致的 RGBA 数据');
@@ -180,7 +183,7 @@
     out.push(3, 1, 0, 0, 0); // infinite loop
 
     const pixels = new Uint8Array(width * height);
-    for (const data of frames) {
+    for (const [frameIndex, data] of frames.entries()) {
       let i = 0;
       for (let y = 0; y < height; y++) {
         const row = (y & 3) * 4;
@@ -192,7 +195,7 @@
       // Restore the transparent background after each frame so moving
       // stickers leave no trails. Store full-size frames for stable anchoring.
       out.push(0x21, 0xF9, 4, 0x09);
-      word(delayCs);
+      word(delays[frameIndex]);
       out.push(0, 0, 0x2C);
       word(0); word(0); word(width); word(height);
       out.push(0);

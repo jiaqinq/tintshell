@@ -25,11 +25,11 @@ jobs:
       - name: Prepare temporary display and test fixtures
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb xdotool imagemagick librsvg2-bin fonts-noto-cjk libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-icccm4 libxcb-xkb1 libxkbcommon-x11-0 openbox libegl1 libegl-mesa0 libgl1-mesa-dri libgles2
-          mkdir -p "$RUNNER_TEMP/proof"
-          rsvg-convert -w 1440 art/dusk.svg -o "$RUNNER_TEMP/wall.png"
+          sudo apt-get install -y -qq xvfb xdotool imagemagick iproute2 util-linux fonts-noto-cjk libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-icccm4 libxcb-xkb1 libxkbcommon-x11-0 openbox libegl1 libegl-mesa0 libgl1-mesa-dri libgles2
+          mkdir -p "$RUNNER_TEMP/proof" "$RUNNER_TEMP/clean-home"
           sudo apt-get install -y -qq ripgrep fd-find
           ln -s /usr/bin/fdfind "$RUNNER_TEMP/fd"
+          node --test tests/live-vsix.test.cjs tests/terminal-pack.test.cjs tests/motion-gif.test.cjs
           node tools/client-fixture.cjs "${{ matrix.client }}"
       - name: Get official VS Code for this job
         if: matrix.client == 'vscode'
@@ -38,6 +38,9 @@ jobs:
           curl -fsSL --retry 3 'https://update.code.visualstudio.com/1.151.1/linux-deb-x64/stable' -o vscode.deb
           sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq ./vscode.deb
           unzip -t theme.vsix
+          unzip -t live.vsix
+          unzip -p live.vsix extension/package.json > live-info.json
+          node -e "const assert = require('node:assert/strict'), p = require('./live-info.json'); assert.deepEqual(p.activationEvents,['onCommand:tintshell.openLiveChat']); assert.equal(p.contributes.commands[0].command,require('./live-profile/User/keybindings.json')[0].command)"
           unzip -p theme.vsix extension/package.json > theme-info.json
           node -e "const fs = require('fs'), p = './profile/User/settings.json', prefs = require(p); prefs['workbench.colorTheme'] = require('./theme-info.json').contributes.themes[0].id; fs.writeFileSync(p, JSON.stringify(prefs))"
       - name: Get Pi and the portable WezTerm release for this job
@@ -49,8 +52,17 @@ jobs:
           chmod +x wezterm.AppImage
           ./wezterm.AppImage --appimage-extract >/dev/null
           unzip -t portable.zip && unzip -q portable.zip -d skin
-      - name: Render a clean profile with synthetic content only
-        run: xvfb-run -a -s "-screen 0 1280x820x24" bash tools/render-client.sh "${{ matrix.client }}"
+      - name: Verify motion in clean profiles without external connectivity
+        run: |
+          # Only the setup phase can download packages. Give the rendering
+          # process a loopback-only namespace and no inherited credentials.
+          sudo unshare --net -- bash -euc '
+            ip link set lo up
+            exec runuser -u "$1" -- env -i PATH="$2" HOME="$3/clean-home" LANG=C.UTF-8 \
+              RUNNER_TEMP="$3" RUNNER_OS="$4" RUNNER_ENVIRONMENT="$5" GITHUB_ACTIONS="$6" \
+              xvfb-run -a -s "-screen 0 1280x820x24" bash "$7/tools/render-client.sh" "$8"
+          ' isolated "$(id -un)" "$PATH" "$RUNNER_TEMP" "$RUNNER_OS" "$RUNNER_ENVIRONMENT" \
+            "$GITHUB_ACTIONS" "$GITHUB_WORKSPACE" "${{ matrix.client }}"
       - uses: actions/upload-artifact@v6
         if: always()
         with:

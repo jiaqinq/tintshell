@@ -37,8 +37,8 @@
     ];
   }
 
-  function percent(value, label) {
-    if (!Number.isFinite(value) || value < 0 || value > 100) throw new RangeError(label + tr(' 必须在 0 到 100 之间',' must be between 0 and 100.'));
+  function percent(value, label, max = 100) {
+    if (!Number.isFinite(value) || value < 0 || value > max) throw new RangeError(label + tr(' 必须在 0 到 '+max+' 之间',' must be between 0 and '+max+'.'));
     return value;
   }
   function positive(value, label) {
@@ -55,7 +55,7 @@
       dx = percent(layer.x ?? 50, tr('水平位置','Horizontal position')) - 50;
       dy = percent(layer.y ?? 50, tr('垂直位置','Vertical position')) - 50;
       const aspect = positive(layer.aspect ?? 1, tr('贴纸宽高比','Sticker aspect ratio'));
-      const size = percent(layer.size ?? 20, tr('贴纸宽度','Sticker width'));
+      const size = percent(layer.size ?? 20, tr('贴纸宽度','Sticker width'), 200);
       if (referenceWidth !== undefined) {
         const pixels = positive(referenceWidth * size / 100, tr('贴纸像素宽度','Sticker width in pixels'));
         width = Math.max(1, Math.round(pixels));
@@ -103,8 +103,10 @@
         'Sticker sizes stay fixed in pixels. Their centers keep the same percentage positions as the window changes size.') :
         tr('贴纸的宽高跟随窗口缩放。窗口宽高比越接近设计器预览区域，贴纸比例越接近原图。',
           'Stickers scale with the window. Match the window aspect ratio to the preview to preserve their proportions.'),
-      tr('GIF 在窗口获得焦点时播放。网页可把文字和静态图的贴纸动作转成 GIF。插画背景保留静态画面。',
-        'GIFs play while the window has focus. TintShell can turn animated text and image stickers into GIFs. The wallpaper stays still.'),
+      tr('GIF 在窗口获得焦点时播放。开启动效时，未变换的 GIF 保留原文件。请留意原文件中的元数据。关闭动效时仅导出静态 PNG。',
+        'GIFs play while the window has focus. With motion on, untransformed GIFs keep the original file, including any metadata. With motion off, all exported layers use still PNGs.'),
+      tr('视频、动态 WebP 和需要变换的动图会在浏览器中转为无声循环 GIF，最多取开头 4 秒、32 帧。长边上限为铺满图层 480 像素、定位图层 320 像素。帧率、颜色和透明度可能变化。',
+        'Videos, animated WebP and transformed animations become silent looping GIFs in the browser. Sampling covers up to the first 4 seconds and 32 frames. The longer edge is limited to 480 px for full backgrounds or 320 px for positioned layers. Frame rate, colors and transparency may change.'),
       tr('所有图层都位于终端文字下方。程序自己绘制的不透明底色可能遮住图层。',
         'All layers sit behind the terminal text. Apps with opaque backgrounds may cover them.'),
       tr('若文字难读，可在彩壳降低图层不透明度后重新导出。分享前请检查 assets 中的素材。',
@@ -124,7 +126,7 @@
     for (const layer of layers) {
       const { name, data } = layer;
       if (typeof name !== 'string' || !/^(?:wall|layer-\d+)\.(?:png|gif)$/.test(name)) {
-        throw new TypeError(tr('图层文件名应为 wall.png 或 layer-序号.png / .gif','Use wall.png or a numbered layer file such as layer-1.png or layer-2.gif.'));
+        throw new TypeError(tr('壁纸和图层仅支持 wall 或 layer-序号 命名的 PNG、GIF 文件','Use wall.png, wall.gif or a numbered layer file such as layer-1.png or layer-2.gif.'));
       }
       const opacity = percent(layer.opacity ?? (layer.wall ? 26 : 100), tr('图层不透明度','Layer opacity'));
       // A hidden image should not be present in the shared archive.
