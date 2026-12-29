@@ -1,0 +1,166 @@
+/* The desktop simulation lives between the shared title bar and controls. */
+#preview.codex-preview {
+  container: cx / inline-size;
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: stretch;
+  justify-content: start;
+  overflow: hidden;
+  padding: 0;
+  gap: 0;
+  color: var(--text);
+  font-family: "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+  line-height: 1.48;
+}
+.codex-preview svg { width: 1.15em; height: 1.15em; flex: none; }
+.cx-nav, .cx-main, .cx-body { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.cx-nav {
+  container: cx-nav / size;
+  flex: 0 0 clamp(134px, 23%, 192px);
+  padding: .75em .65em;
+  background: color-mix(in srgb, var(--face) 70%, transparent);
+  border-right: 1px solid var(--hair);
+  font-size: clamp(11.5px, 1.8cqw, 14px);
+  overflow: hidden;
+}
+.cx-item, .cx-group, .cx-thread, .cx-top, .cx-tools, .cx-summary, .cx-file, .cx-feedback,
+.cx-model, .cx-attach, .cx-send, .cx-mic { display: flex; align-items: center; }
+.cx-item, .cx-group, .cx-thread {
+  flex: none;
+  height: clamp(25px, 7.8cqh, 35px);
+  gap: .65em;
+  padding: 0 .68em;
+  white-space: nowrap;
+}
+.cx-group { justify-content: space-between; color: var(--muted); margin-top: .9em; font-size: .92em; }
+.cx-group svg { width: 1.3em; height: 1.3em; }
+.cx-item svg { width: 1.23em; height: 1.23em; }
+.cx-project { font-weight: 560; }
+.cx-thread { color: var(--muted); padding-left: 1.52em; gap: .3em; border-radius: .58em; }
+.cx-thread span { overflow: hidden; text-overflow: ellipsis; }
+.cx-thread small { margin-left: auto; font-size: .84em; color: var(--muted); }
+.cx-current { color: var(--text); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.cx-other { margin-top: .36em; }
+.cx-settings { margin-top: auto; color: var(--muted); }
+.cx-main {
+  flex: 1 1 auto;
+  --cx-pad: clamp(14px, 3.55cqw, 34px);
+  font-size: clamp(12.5px, 2.05cqw, 16px);
+}
+.cx-top {
+  flex: none;
+  gap: .75em;
+  padding: .78em 1.3em;
+  color: var(--muted);
+  font-size: .94em;
+}
+.cx-top strong { color: var(--text); font-weight: 600; }
+.cx-tools { margin-left: auto; gap: 1.15em; }
+.cx-tools svg { width: 1.23em; height: 1.23em; }
+.cx-body {
+  flex: 1 1 auto;
+  padding: .52em var(--cx-pad) .8em;
+  gap: .64em;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hair) transparent;
+}
+.cx-body > * { flex: none; }
+.cx-ask {
+  align-self: flex-end;
+  max-width: 88%;
+  background: color-mix(in srgb, var(--face) 92%, var(--accent));
+  padding: .52em .98em;
+  border-radius: 1.28em;
+  overflow-wrap: anywhere;
+}
+.cx-summary { color: var(--muted); gap: .42em; font-size: .86em; margin-top: .38em; }
+.cx-summary svg:first-child { color: var(--success); }
+.cx-summary svg:last-child { width: .96em; height: .96em; }
+.cx-reply { line-height: 1.54; overflow-wrap: anywhere; }
+.cx-code {
+  overflow: hidden;
+  border: 1px solid var(--hair);
+  border-radius: .78em;
+  background: var(--face);
+}
+.cx-file {
+  padding: .45em 1em;
+  border-bottom: 1px solid var(--hair);
+  color: var(--muted);
+  font: .87em/1.4 var(--mono);
+  gap: .65em;
+}
+.cx-ts { color: var(--accent); font: 700 .9em/1 "Segoe UI", sans-serif; }
+.cx-file svg { margin-left: auto; }
+.cx-added, .cx-code pre .add { color: var(--success); }
+.cx-removed, .cx-code pre .del { color: var(--danger); }
+.cx-code pre {
+  margin: 0;
+  padding: .65em 1.05em;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  color: var(--text);
+  font: .96em/1.52 var(--mono);
+  tab-size: 2;
+}
+.cx-code pre b { color: var(--accent); }
+.cx-code pre em { color: var(--syntax); }
+.cx-code pre .add { background: color-mix(in srgb, var(--success) 13%, transparent); }
+.cx-code pre .del { background: color-mix(in srgb, var(--danger) 13%, transparent); }
+.cx-feedback { gap: .85em; font-size: .9em; color: var(--muted); }
+.cx-feedback svg:last-child { transform: rotate(180deg); }
+.cx-composer {
+  flex: none;
+  display: grid;
+  grid-template-columns: auto 1fr auto auto auto;
+  align-items: center;
+  gap: .5em .95em;
+  padding: .82em .88em .58em 1em;
+  margin: .1em calc(var(--cx-pad) * .75) .8em;
+  background: color-mix(in srgb, var(--face) 69%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text) 18%, transparent);
+  border-radius: 1.36em;
+  box-shadow: 0 2px 5px #00000008;
+  color: var(--muted);
+  font-size: .94em;
+}
+.cx-prompt { grid-column: 1/-1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cx-attach { color: var(--text); }
+.cx-attach svg { width: 1.42em; height: 1.42em; }
+.cx-model { grid-column: 3; gap: .36em; font-size: .91em; color: var(--text); }
+.cx-mic svg { width: 1.34em; height: 1.34em; }
+.cx-send { background: var(--accent); color: var(--bg); justify-content: center; width: 2em; height: 2em; border-radius: 50%; }
+.cx-send svg { width: 1.3em; height: 1.3em; stroke-width: 2.1; }
+
+@container cx-nav (max-height: 326px) {
+  .cx-other { display: none; }
+  .cx-group { margin-top: .2em; }
+}
+@container cx-nav (max-height: 270px) {
+  .cx-extra { display: none; }
+}
+@container cx (max-width: 570px) {
+  .cx-nav { display: none; }
+  .cx-main { --cx-pad: 15px; }
+}
+@container (max-height: 530px) {
+  .cx-top { padding-block: .45em; }
+  .cx-body { gap: .45em; padding-block: .22em .65em; }
+  .cx-feedback { display: none; }
+  .cx-summary { margin-top: .1em; }
+  .cx-composer { margin-bottom: .55em; padding: .5em .77em; gap: .3em .85em; }
+  .cx-code pre { padding-block: .52em; line-height: 1.42; }
+}
+@container cx (max-width: 400px) {
+  .cx-top, .cx-feedback, .cx-mic { display: none; }
+  .cx-main { font-size: 12px; --cx-pad: 11px; }
+  .cx-body { gap: 6px; padding-block: 10px 8px; }
+  .cx-ask { padding: .42em .78em; }
+  .cx-summary { margin-top: 2px; font-size: 11px; }
+  .cx-code pre { font-size: clamp(10px, 3.55cqw, 12px); line-height: 1.4; padding-block: .5em; }
+  .cx-file { font-size: 11px; padding-block: .36em; }
+  .cx-composer { grid-template-columns: auto 1fr auto auto; padding: .55em .7em; margin-block: 0 .65em; gap: .58em; }
+  .cx-prompt { grid-column: 2; grid-row: 1; }
+  .cx-attach { grid-column: 1; grid-row: 1; }
+}

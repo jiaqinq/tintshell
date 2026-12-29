@@ -1,5 +1,13 @@
 (() => {
 'use strict';
+// Capture the clean page before any form values or local collections are drawn.
+const freshPage=(()=>{
+  if(document.querySelector('script[src]'))return '';
+  const root=document.documentElement.cloneNode(true);
+  const body=root.querySelector('body');
+  body.removeAttribute('data-project');body.removeAttribute('data-tint');
+  return '<!doctype html>\n'+root.outerHTML;
+})();
 const $=q=>document.querySelector(q);
 const $$=q=>[...document.querySelectorAll(q)];
 const {presets,keys,roles,art,inspect,normalize,serialize,convert,cleanName}=TintPalette;
@@ -36,6 +44,7 @@ try {
 } catch {}
 let library='presets',target='codex',scene='chat',shown=true;
 let state={theme:presets[0],base:presets[0]},back=[],ahead=[],draft=null;
+let studio;
 const clients=TintFormats.labels;
 const profiles=TintFormats.profiles;
 let preferredTerminal='windows-terminal';
@@ -106,12 +115,14 @@ $('#shuffle').onclick=()=>{
   $('.tile[aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'});
 };
 function loadTheme(theme,wall=null,origin='') {
-  commit({theme,base:theme,wall,origin});
+  commit({...state,theme,base:theme,wall,origin});
 }
-function commit(next) {
+const viewState=()=>({target,scene,shown,motion:studio.isPlaying()});
+function commit(next,previousView=null) {
   const old=draft||state;draft=null;
-  if (next.base!==old.base || next.wall!==old.wall || serialize(next.theme)!==serialize(old.theme)){
-    back.push(old);
+  const changedParts=next.parts!==old.parts&&JSON.stringify(next.parts||{})!==JSON.stringify(old.parts||{});
+  if (previousView||changedParts||['base','wall','stickers','effort','policy','origin'].some(k=>next[k]!==old[k])||serialize(next.theme)!==serialize(old.theme)){
+    back.push({state:old,view:previousView});
     if(back.length>60) back.shift();
     ahead=[];
   }
@@ -122,9 +133,22 @@ function change(patch,live=false) {
   if(live) {draft??=state;state=next;render();}
   else commit(next);
 }
+function edit(patch,live=false) {
+  const next={...state,...patch};
+  if(live){draft??=state;state=next;studio.sync();}
+  else commit(next);
+}
 function undo(from,to) {
   if(!from.length)return;
-  draft=null;to.push(state);state=from.pop();render();
+  const entry=from.pop();
+  draft=null;to.push({state,view:entry.view?viewState():null});state=entry.state;
+  if(entry.view){
+    ({target,scene,shown}=entry.view);
+    $('#wall').setAttribute('aria-pressed',shown);
+    studio.play(entry.view.motion);
+  }
+  render();
+  if(entry.view)preview();else studio.sync(true);
 }
 $('#undo').onclick=()=>undo(back,ahead);
 $('#redo').onclick=()=>undo(ahead,back);
@@ -138,7 +162,7 @@ function fullscreen(full) {
 }
 $('#expand').onclick=()=>fullscreen(!document.body.classList.contains('full'));
 document.addEventListener('keydown',event=>{
-  if($('dialog[open]')||event.target.matches('input,textarea'))return;
+  if($('dialog[open]')||event.target.matches('input,textarea,select'))return;
   if(event.key==='Escape') fullscreen(false);
   if(event.ctrlKey||event.metaKey){
     const key=event.key.toLowerCase();
@@ -153,29 +177,19 @@ document.addEventListener('keydown',event=>{
 function preview() {
   select('#targets','target',target);select('#scenes','scene',scene);
   const profile=profiles[target];
-  const cli=target!=='codex'&&profile.kind!=='editor';
   const pinned=$$('#targets [data-target]').some(b=>b.dataset.target===target&&b.offsetWidth);
   $('#allAgents').classList.toggle('chosen',!pinned);
   $('#allAgents span').textContent=pinned?'更多 Agent':profile.name;
-  const identity={
-    terminal:['›','●','✓ Ready','? for shortcuts'],
-    claude:['❯','✳','✓ Done','accept edits'],
-    pi:['>','π','✓ Idle','thinking · off'],
-    gemini:['>','✦','✓ Ready','auto · model'],
-    opencode:['›','◆','✓ Build','Tab · agent'],
-    kimi:['›','✳','✓ Ready','Kimi Code'],
-    qwen:['>','✦','✓ Ready','Qwen Code'],
-    aider:['>','•','✓ Done','edit · code'],
-    hermes:['›','✦','✓ Ready','Hermes']
-  }[target]||['›','◆','✓ Ready','TintShell'];
   $('#canvas').classList.toggle('log',scene==='log');
   $('#client').textContent=profile.name+(profile.kind==='editor'?' · 编辑器':profile.kind==='terminal'?' · 终端':'');
   const area=$('#preview');
   area.dataset.client=target;
-  area.classList.toggle('cli',cli);
-  area.classList.toggle('ide',profile.kind==='editor');
+  const kind=profile.kind==='editor'?'editor':target==='codex'?'codex':'tui';
+  area.className=scene==='log'?'':kind+'-preview';
+  $('#canvas').dataset.layout=kind;
   if(scene==='log') {
     area.innerHTML='<div class="accent">$ tintshell preview</div><pre>Loading theme\nReading palette\n<span class="bad">Error: missing accent color</span>\nUsing default palette</pre><div class="footline"><span>TintShell</span><span>模拟日志</span></div>';
+    studio.sceneChanged();
     return;
   }
   const sample={
@@ -186,11 +200,9 @@ function preview() {
     diff:['修复空用户名的显示','空用户名现在会显示为「访客」。','hello.ts   +1 −1',
       '<b>function</b> <em>greet</em>(name: <b>string</b>) {\n<span class="del">- <b>return</b> "Hi, " + name;</span><span class="add">+ <b>return</b> "Hi, " + (name || "访客");</span>}']
   }[scene];
-  area.innerHTML='<div class="ask">'+(cli?identity[0]+' &nbsp;':'')+sample[0]+'</div>'+
-    '<div class="reply">'+(cli?'<b class="accent">'+identity[1]+'</b>':icon('sparkle'))+sample[1]+'</div>'+
-    '<div class="code"><div class="codehead"><span>'+sample[2]+'</span>'+(cli?'':icon('copy'))+'</div><pre>'+sample[3]+'</pre></div>'+
-    (cli?'<div class="composer">'+identity[0]+' &nbsp; 继续输入指令…<div class="footline"><span class="ok">'+identity[2]+'</span><span>'+identity[3]+'</span></div></div>':
-      '<div class="composer">继续提问…<div class="footline"><span class="model">'+icon('plus')+' &nbsp; 自动选择 '+icon('down')+'</span><span class="send">'+icon('up')+'</span></div></div>');
+  const renderer=kind==='codex'?TintCodex:kind==='editor'?TintEditor:TintTerminal;
+  area.innerHTML=renderer.render({target,scene,title:profile.name,sample});
+  studio.sceneChanged();
 }
 $$('[data-target]').forEach(button=>button.onclick=()=>{target=button.dataset.target;preview();});
 function showProfiles(){
@@ -271,6 +283,7 @@ function render() {
   $('#check').classList.toggle('warn',Boolean(result.failed));
   $('#tip').textContent=result.failed?'点击检查，可自动调整配色并撤销。':'正文 / 背景 '+(Math.floor(SkinColor.contrast(t.text,t.bg)*100)/100).toFixed(2)+'∶1（纯色）';
   highlight();
+  studio?.sync();
 }
 $('#check').onclick=()=>{
   const result=inspect(state.theme);
@@ -286,7 +299,7 @@ $$('.close').forEach(button=>button.onclick=()=>button.closest('dialog').close()
 for (const id of ['rename','store']) active(id).onclick=()=>{
   const saving=id==='store';
   $('#renameTitle').textContent=saving?'保存到我的主题':'重命名主题';
-  $('#nameTip').textContent=saving?'仅保存在当前浏览器，不保存上传的图片。跨设备使用可导出彩壳配色。':'名称会用于主题库和导出文件中的显示名称。';
+  $('#nameTip').textContent=saving?'只将配色保存到当前浏览器。要保留组件、贴纸和上传的图片，请用「作品存取」。':'名称会用于主题库和导出文件中的显示名称。';
   $('#confirmName').textContent=saving?'保存':'确定';
   const input=$('#nameInput');input.value=state.theme.name;
   $('#naming').showModal();input.focus();input.select();
@@ -403,7 +416,11 @@ $('#imageFile').onchange=e=>{
 const canvas=$('#canvas');
 canvas.ondragover=e=>{e.preventDefault();canvas.classList.add('drag');};
 canvas.ondragleave=e=>{if(!canvas.contains(e.relatedTarget))canvas.classList.remove('drag');};
-canvas.ondrop=e=>{e.preventDefault();canvas.classList.remove('drag');localImage(e.dataTransfer.files[0]);};
+canvas.ondrop=e=>{
+  e.preventDefault();canvas.classList.remove('drag');
+  if(studio.stickerMode())studio.importPictures(e.dataTransfer.files);
+  else localImage(e.dataTransfer.files[0]);
+};
 $('#import').onclick=()=>$('#jsonFile').click();
 $('#jsonFile').onchange=async e=>{
   const file=e.target.files[0];e.target.value='';
@@ -475,7 +492,52 @@ if(startup){
   const t=convert(JSON.stringify(startup));
   state={theme:t,base:t};
 }
-drawGallery();preview();render();
+studio=TintStudio.mount({toast,get:()=>state,edit,client:()=>target,scene:()=>scene});
+const projectDialog=$('#projectDialog');
+$('#projectOpen').onclick=()=>projectDialog.showModal();
+$('#fullWork').onclick=()=>{$('#delivery').close();projectDialog.showModal();};
+function sceneFile(){
+  const {theme,wall=null,origin='',stickers=[],parts={},effort=2,policy=0}=state;
+  return JSON.stringify({format:'tintshell-scene-v1',theme:normalize(theme),wall,origin,stickers,parts,
+    effort,policy,target,scene,shown,motion:studio.isPlaying()});
+}
+function restoreScene(doc){
+  if(doc?.format!=='tintshell-scene-v1'||typeof doc.target!=='string'||!Object.hasOwn(profiles,doc.target)||!['chat','code','diff','log'].includes(doc.scene)||
+     ![0,1,2,3].includes(doc.effort)||![0,1,2].includes(doc.policy)||(doc.wall!==null&&!TintStickers.isImage(doc.wall)))
+    throw new Error('无效作品');
+  const theme=normalize(doc.theme),stickers=TintStickers.normalize(doc.stickers),parts=TintStudio.cleanParts(doc.parts);
+  const origin=gallery.some(x=>x.slug===doc.origin)?doc.origin:'';
+  const previousView=viewState();
+  target=doc.target;scene=doc.scene;shown=doc.shown!==false;
+  $('#wall').setAttribute('aria-pressed',shown);
+  commit({theme,base:theme,stickers,parts,origin,wall:doc.wall,policy:doc.policy,effort:doc.effort},previousView);
+  studio.play(doc.motion===true&&!matchMedia('(prefers-reduced-motion: reduce)').matches);
+  preview();
+}
+$('#projectSave').onclick=()=>{
+  saveDownload({filename:'TintShell.scene.json',mime:'application/json',content:sceneFile()});
+};
+$('#projectShow').disabled=!freshPage;
+if(!freshPage)$('#projectShow').textContent='请在在线版或单文件版导出 HTML';
+$('#projectShow').onclick=()=>{
+  const payload=encodeURIComponent(sceneFile());
+  const html=freshPage.replace('<body',()=>'<body data-project="'+payload+'"');
+  saveDownload({filename:'TintShell-live.html',mime:'text/html;charset=utf-8',content:html});
+};
+$('#projectLoad').onclick=()=>$('#projectFile').click();
+$('#projectFile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    if(f.size>40*1024*1024)throw Error();
+    restoreScene(JSON.parse(await f.text()));projectDialog.close();toast('已载入完整作品');
+  }catch{toast('请使用 40 MB 内的有效 .scene.json 作品');}
+};
+drawGallery();render();preview();
+if(document.body.dataset.project){
+  try{restoreScene(JSON.parse(decodeURIComponent(document.body.dataset.project)));back=[];render();}
+  catch{toast('作品无法恢复，已打开默认主题');}
+  document.body.removeAttribute('data-project');
+}
 function visitLink(){
   if(location.hash.startsWith('#agent/')){
     const key=location.hash.slice(7);

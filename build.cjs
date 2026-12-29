@@ -7,7 +7,10 @@ const path = require('node:path');
 function bundle(readText) {
   const remaining = new Set(['styles.css', 'color.js', 'exports.js', 'palette.js', 'app.js']);
   const optional = new Set(['host-exports.js','card.js','formats.js','editor-exports.js','cn-agents.js','opencode.js','terminal-hosts.js','more-agents.js']);
+  for(const name of ['terminal-preview.js','editor-preview.js','ambience.js','stickers.js','studio.js','studio.css','terminal-preview.css','editor-preview.css']) optional.add(name);
   const art = new Map();
+  optional.add('codex-preview.js');
+  optional.add('codex-preview.css');
 
   function inlineArt(source) {
     // Only replace quoted, literal paths in the palette. Keep the original SVG

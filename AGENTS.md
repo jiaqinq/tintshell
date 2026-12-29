@@ -51,6 +51,8 @@ node site.cjs
 
 ## 适配范围发现
 
+先用 `agents` 发现可选的助手与导出格式。CLI 和社区使用 `tintshell-v1` 配色。网页中的完整作品另用 `tintshell-scene-v1`，其中可能含用户的壁纸和贴纸，不要作为配色投稿或传入 CLI。组件样式、动效和模拟权限仅在彩壳中展示，不能当作真实助手的权限或推理配置。需要完整作品时请在设计器「作品存取」中保存 JSON 或独立 HTML。
+
 调用 `node cli.cjs agents` 或读取站点的 [catalog.json](https://jiaqinq.github.io/tintshell/catalog.json) 获取 profiles 和 targets。按 profiles 中的 kind 告知用户实际范围。
 
 | kind | 交付 |

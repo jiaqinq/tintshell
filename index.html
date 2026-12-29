@@ -9,6 +9,10 @@
 <title>TintShell 彩壳 · 主题设计器</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="terminal-preview.css">
+<link rel="stylesheet" href="editor-preview.css">
+<link rel="stylesheet" href="codex-preview.css">
+<link rel="stylesheet" href="studio.css">
 </head>
 <body>
 <header>
@@ -52,9 +56,21 @@
 </div>
 <div id="canvas">
 <img alt="" class="wall" draggable="false">
+<canvas id="ambience" aria-hidden="true"></canvas>
+<div id="decals"></div>
 <div class="mock" aria-label="客户端示例">
 <div class="bar"><div class="dots"><b></b><b></b><b></b></div><strong id="client"></strong><i data-icon="panels"></i></div>
 <div id="preview"></div>
+<div id="simControls">
+<label for="effort"><i data-icon="sparkle"></i><span>推理强度</span></label>
+<input id="effort" type="range" min="0" max="3" step="1" aria-label="预览推理强度">
+<output for="effort" id="effortText"></output>
+<button id="access" aria-expanded="false" aria-controls="accessMenu" title="预览权限样式"><i data-icon="shield"></i><span>仅查看</span><i data-icon="down"></i></button>
+<div id="accessMenu" hidden>
+<strong>权限设置 · 模拟</strong><p>只预览外观，不会授予权限。</p>
+<button data-policy="0">仅查看</button><button data-policy="1">编辑工作区</button><button data-policy="2">完全访问</button>
+</div>
+</div>
 </div>
 <div class="drop">松开图片，在本地提取配色</div>
 </div>
@@ -65,10 +81,15 @@
 <button data-scene="diff" aria-pressed="false"><i data-icon="diff"></i>差异</button>
 <button data-scene="log" aria-pressed="false"><i data-icon="log"></i>日志</button>
 </div>
+<div id="effects">
+<button id="motion" aria-pressed="false" title="动态背景与流式输出" aria-label="动态演示"><i data-icon="sparkle"></i>动态</button>
 <button id="wall" aria-pressed="true" title="显示或隐藏壁纸" aria-label="显示壁纸"><i data-icon="landscape"></i><span>壁纸</span><b></b></button>
+</div>
 </div>
 </section>
 <aside class="editor">
+<div id="panes" class="seg" role="group" aria-label="设计工具"><button data-pane="palette" aria-pressed="true">配色</button><button data-pane="parts">组件</button><button data-pane="stickers">贴纸</button></div>
+<div id="palettePane" class="inspectorPane">
 <div class="line"><h2>配色编辑</h2><button id="reset" title="恢复原始配色"><i data-icon="reset"></i>重置</button></div>
 <h3>界面</h3><div id="base"></div>
 <h3>语义色</h3><div id="semantic"></div>
@@ -76,8 +97,28 @@
 <input id="opacity" title="仅影响预览，不写入客户端主题" type="range" min="40" max="100" step="1" value="98"></div>
 <button id="check"><i data-icon="shield"></i><span>对比度检查</span><strong id="score"></strong><i data-icon="next"></i></button>
 <p class="tip" id="tip"></p>
+</div>
+<div id="partsPane" class="inspectorPane" hidden>
+<div class="line"><h2>组件美化</h2><button id="partReset">还原组件</button></div>
+<button class="btn" id="pick" aria-pressed="false"><i data-icon="pen"></i>点选美化</button>
+<p class="tip" id="pickTip">点选预览中的控件，自定义它的颜色、描边和圆角。</p>
+<div id="partFields"></div>
+</div>
+<div id="stickersPane" class="inspectorPane" hidden></div>
+<button class="btn" id="projectOpen"><i data-icon="bookmark"></i>作品存取</button>
 </aside>
 </main>
+<dialog id="projectDialog">
+<div class="line"><h2>完整作品</h2><button class="square close" aria-label="关闭"><i data-icon="close"></i></button></div>
+<p>作品包含配色、组件设置、选中的助手、动态效果、贴纸和当前背景。上传的图像或动图也会包含在文件中，请在分享前检查隐私。</p>
+<div class="projectActions">
+<button class="btn primary" id="projectSave">保存可编辑作品 · JSON</button>
+<button class="btn" id="projectShow">导出独立演示 · HTML</button>
+<button class="btn" id="projectLoad">导入作品 · JSON</button>
+<input type="file" id="projectFile" accept=".json" hidden>
+</div>
+<p>导出给客户端的主题只使用可移植配色。作品文件只在彩壳中打开，不会写入助手或上传到社区。</p>
+</dialog>
 <dialog id="naming">
 <div class="line"><h2 id="renameTitle">主题名称</h2><button class="square close" aria-label="关闭"><i data-icon="close"></i></button></div>
 <form id="namingForm">
@@ -101,6 +142,7 @@
 <textarea id="content" readonly aria-label="导出内容" spellcheck="false"></textarea>
 <img id="cardPreview" alt="彩壳配色分享卡" hidden>
 <p id="note"></p>
+<button id="fullWork">保存带动效、组件和贴纸的完整作品 →</button>
 <div class="buttons"><button class="btn close">关闭</button><button class="btn primary" id="download"><i data-icon="download"></i>下载文件</button></div>
 </dialog>
 <dialog id="chooser">
@@ -135,6 +177,12 @@
 <script src="terminal-hosts.js"></script>
 <script src="card.js"></script>
 <script src="formats.js"></script>
+<script src="terminal-preview.js"></script>
+<script src="editor-preview.js"></script>
+<script src="codex-preview.js"></script>
+<script src="ambience.js"></script>
+<script src="stickers.js"></script>
+<script src="studio.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

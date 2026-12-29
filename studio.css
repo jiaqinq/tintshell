@@ -1,0 +1,111 @@
+/* The simulation controls operate on the preview alone. */
+#ambience{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+.wall{z-index:-2}
+#decals{display:contents}
+.mock{position:relative;z-index:1}
+#canvas:not(.log) .mock{width:min(86%,1050px);height:min(76%,760px);min-height:min(414px,86%);transform:translateY(2cqh)}
+#canvas[data-layout=editor]:not(.log) .mock{width:min(90%,1220px);height:min(80%,780px)}
+.log #simControls{display:none}
+#simControls{display:flex;align-items:center;gap:.7em;font-size:clamp(11px,1.7cqw,14px);flex:none;color:var(--muted);background:color-mix(in srgb,var(--face) 45%,transparent);border-top:1px solid var(--hair);padding:.55em 1.2em}
+#simControls label{display:flex;align-items:center;gap:.4em;white-space:nowrap}
+#simControls svg{width:1.15em;height:1.15em}
+#effort{appearance:none;width:clamp(62px,15cqw,150px);margin:0;border-radius:20px;height:5px;cursor:pointer;background:linear-gradient(to right,var(--progress,var(--accent)) var(--percent),var(--track,var(--hair)) var(--percent))}
+#effort::-webkit-slider-thumb{appearance:none;background:var(--thumb,var(--text));width:var(--knob-size,12px);height:var(--knob-size,12px);box-shadow:0 0 0 2px var(--progress,var(--accent));border-radius:100%}
+#effort::-moz-range-thumb{background:var(--thumb,var(--text));width:var(--knob-size,12px);height:var(--knob-size,12px);border:2px solid var(--progress,var(--accent));border-radius:100%}
+#effortText{font:inherit;color:var(--accent);min-width:2em}
+#access{gap:6px;color:var(--text);font-size:inherit;background:var(--face);padding:.28em .7em;margin-left:auto;border:1px solid var(--hair)}
+#access:hover,#access[aria-expanded=true]{color:var(--accent);background:var(--surface)}
+#access svg:first-child{color:var(--accent)}
+#accessMenu{position:absolute;bottom:3.7em;right:1em;border:1px solid var(--hair);width:min(232px,78%);border-radius:12px;background:var(--surface);color:var(--text);padding:13px;box-shadow:0 12px 30px #0d0c2045;z-index:3}
+#accessMenu p{color:var(--muted);margin:3px 0 8px}
+#accessMenu button{display:flex;justify-content:space-between;width:100%;padding:6px 9px;color:var(--text);border-radius:6px}
+#accessMenu button[aria-pressed=true],#accessMenu button:hover{background:var(--bg);color:var(--accent)}
+#accessMenu button[aria-pressed=true]:after{content:"✓"}
+#effects{display:flex;gap:5px}
+#motion[aria-pressed=true],#pick[aria-pressed=true]{color:var(--p);background:var(--soft)}
+#motion[aria-pressed=true] svg{fill:currentColor}
+#canvas:not(.playing) *{animation-play-state:paused!important}
+[data-reveal]{transition:opacity .35s}
+[data-reveal].waiting{opacity:.08}
+.typing>span{position:relative}
+.typing>span:before{position:absolute;left:0;content:"";visibility:visible;width:2px;height:1.1em;background:var(--accent)}
+#panes{flex:none;gap:2px;margin-bottom:10px}
+#panes button{min-width:0;padding:0 8px}
+#panes [aria-pressed=true]{color:var(--p)}
+#palettePane{display:flex;flex-direction:column}
+#palettePane h3{margin-top:clamp(7px,1.3vh,19px)}
+#palettePane .row{height:clamp(37px,5.2vh,58px)}
+#palettePane .opacity{margin:clamp(10px,2vh,22px) 0;padding-top:clamp(9px,1.8vh,20px)}
+#palettePane #check{min-height:40px}
+#palettePane .tip{margin:8px 0}
+#projectOpen{width:100%;margin-top:auto;flex:none;height:36px;color:var(--p);font-size:13px}
+#fullWork{font-size:13px;color:var(--p);padding:3px 0}
+#partReset,#count{font-size:12px;color:var(--dim)}
+#partReset{padding:5px}
+.inspectorPane{padding-bottom:9px}
+#pick,#partFields .btn,#addPics{width:100%;margin-top:9px;color:var(--p);background:#faf9ff;border-color:#d6d1ed;font-size:13px}
+#partFields select,#stickerControls select,#noteText{color:var(--ink);font:inherit;background:white;border-radius:7px;border:1px solid #e0dfeb;padding:7px 8px;min-width:0;max-width:100%}
+#partChoice{width:100%;margin:3px 0 10px}
+#partFields label select{margin-left:auto;flex:0 0 57%}
+#canvas:has(.mock.picking) .decal{pointer-events:none}
+#partFields label,#stickerControls label{display:flex;align-items:center;gap:9px;font-size:13px;min-height:39px}
+#partFields output,#stickerControls output{font-size:12px;min-width:28px;text-align:right;margin-left:auto;font-variant-numeric:tabular-nums}
+#partFields input[type=range],#stickerControls input[type=range]{min-width:0;flex:1;max-width:57%;accent-color:var(--p);margin-left:auto}
+#partFields input[type=color],#decalColor{padding:0;cursor:pointer;background:none;border:0;width:28px;height:28px}
+#partFields input::-webkit-color-swatch-wrapper,#decalColor::-webkit-color-swatch-wrapper{padding:0}
+#partFields input::-webkit-color-swatch,#decalColor::-webkit-color-swatch{border:1px solid #18172c18;border-radius:7px}
+#partFields,#stickerControls{margin-bottom:15px}
+.mock.picking,.mock.picking *{cursor:crosshair!important}
+.mock.picking *:hover:not(:has(:hover)){outline:2px solid #b39aff!important;outline-offset:-2px}
+.projectActions{display:grid;gap:10px;margin:16px 0}
+.addText{display:flex;gap:6px;margin-top:12px;font-size:13px}
+#noteText{width:100%}
+#emoji{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}
+#emoji button{font-size:22px;background:#f6f6fa;padding:5px}
+#stickerControls select{flex:1;min-width:0}
+#textTint input{margin-left:auto}
+.layerButtons{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.layerButtons button{padding:7px;background:#f7f7fb;font-size:13px}
+#deleteSticker{color:#b02f46}
+#decals .decal{position:absolute;margin:0;padding:0;min-width:1px;min-height:1px;max-width:94%;cursor:grab;user-select:none;touch-action:none;line-height:1.15;border:none;outline:none;background:none;box-shadow:none;display:block;border-radius:4px}
+#decals .decal:active{cursor:grabbing}
+#decals .decal:hover,#decals .decal:focus-visible,body[data-pane=stickers] #decals .active{outline:1.5px dashed #fff;outline-offset:4px;box-shadow:0 0 0 6px #8059ee88}
+#decals img{display:block;width:var(--size);max-height:88cqh;max-width:100%;object-fit:contain;pointer-events:none}
+#decals span{display:block;white-space:pre-wrap;pointer-events:none;overflow-wrap:anywhere;font-size:var(--size);font-weight:700;text-shadow:0 2px 10px #17132c33}
+#decals [data-fx=float]{animation:floatSticker 3s ease-in-out infinite alternate}
+#decals [data-fx=swing]{animation:swingSticker 1.8s ease-in-out infinite alternate}
+#decals [data-fx=pulse]{animation:pulseSticker 2s ease-in-out infinite alternate}
+#decals [data-fx=rotate]{animation:rotateSticker 16s linear infinite}
+@keyframes floatSticker{from{transform:translateY(-6%)}to{transform:translateY(6%)}}
+@keyframes swingSticker{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+@keyframes pulseSticker{from{transform:scale(.9)}to{transform:scale(1.06)}}
+@keyframes rotateSticker{to{transform:rotate(360deg)}}
+.drop{z-index:5;pointer-events:none}
+@container (max-width:570px){
+  #canvas:not(.log) .mock,#canvas[data-layout=editor]:not(.log) .mock{width:94%;min-height:0;height:81%;max-height:94%;transform:translateY(1cqh)}
+  #simControls{padding:.52em .7em;gap:7px;font-size:11px}
+  #effortText{min-width:1em}
+}
+@container (max-width:355px){
+  #simControls label svg,#access svg:first-child{display:none}
+  #access{padding:.3em;gap:3px}
+}
+@media(max-height:780px) and (min-width:951px){
+  #palettePane .row{height:36px}#palettePane h3{margin:6px 0 3px}#palettePane .opacity{margin:10px 0;row-gap:6px;padding-top:10px}
+  #panes{margin-bottom:4px}#palettePane{padding-bottom:0}
+}
+@media(max-width:990px){
+  #scenes button,#effects button{padding-inline:6px;gap:4px}
+  #wall span,#wall svg{display:none}
+}
+@media(max-width:760px){
+  body[data-pane=stickers] .editor,body[data-pane=parts] .editor{order:-1}
+  #emoji{grid-template-columns:repeat(8,1fr)}#emoji button{font-size:18px}
+  #partFields label,#stickerControls label{min-height:43px}
+  #effects{gap:1px}
+}
+@media(max-width:430px){
+  #scenes svg{display:none}
+  #scenes button{padding-inline:7px}
+  #motion{font-size:12px}
+}

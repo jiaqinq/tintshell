@@ -18,7 +18,7 @@ const targets=Object.keys(formats.labels);
 const presetIds=palette.presets.map(t=>t.id);
 const options=['name','opacity',...palette.keys];
 const describe={
-  name:'TintShell',version:'0.2.0',format:'tintshell-v1',offline:true,
+  name:'TintShell',version:'0.3.0',format:'tintshell-v1',offline:true,
   commands:{
     list:'List all built-in palettes as JSON',
     agents:'List Agent IDs, direct formats, host-only fallbacks and available terminal formats',

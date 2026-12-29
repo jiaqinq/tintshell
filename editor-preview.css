@@ -1,0 +1,241 @@
+/* Size the simulated workbench against the preview itself, including when
+   the designer is expanded or the library takes up part of the viewport. */
+#preview.editor-preview {
+  container: te / size;
+  padding: 0;
+  flex: 1 1 270px;
+  gap: 0;
+  overflow: hidden;
+}
+.te-workspace {
+  --te-pane: color-mix(in srgb, var(--face) 62%, transparent);
+  --te-sheet: color-mix(in srgb, var(--bg) 55%, transparent);
+  --te-focus: color-mix(in srgb, var(--accent) 15%, transparent);
+  --te-rail: clamp(32px, 5cqw, 44px);
+  --te-tree: clamp(110px, 16cqw, 158px);
+  --te-chat: clamp(185px, 31.5cqw, 330px);
+  --te-side: 0px;
+  --te-bar: clamp(30px, 7.5cqh, 40px);
+  --te-pad: clamp(9px, 1.6cqw, 16px);
+  --te-radius: 6px;
+  flex: 1;
+  display: grid;
+  grid-template-columns: var(--te-rail) var(--te-tree) minmax(0, 1fr) var(--te-chat) var(--te-side);
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+  min-width: 0;
+  font: clamp(11px, min(1.58cqw, 2.55cqh), 14px)/1.5 "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+  color: var(--text);
+  text-align: left;
+}
+.te-workspace * { min-width: 0 }
+.te-workspace svg { width: 1.17em; height: 1.17em; flex: none }
+.te-gap { flex: 1 }
+.te-rail, .te-tree, .te-editor, .te-agent, .te-side { grid-row: 1; overflow: hidden }
+.te-rail, .te-side, .te-agent, .te-tree, .te-tabs, .te-status { background: var(--te-pane) }
+.te-rail, .te-side, .te-editor, .te-agent { display: flex; flex-direction: column }
+.te-rail, .te-side {
+  align-items: center;
+  gap: 1.3em;
+  padding: .7em 0 1em;
+  color: var(--muted);
+  border-right: 1px solid var(--hair);
+}
+.te-rail { grid-column: 1 }
+.te-side { grid-column: 5; border-left: 1px solid var(--hair); border-right: none }
+.te-rail svg, .te-side svg { width: 1.52em; height: 1.52em }
+.te-rail span:first-child { display: grid; width: 100%; place-items: center; color: var(--text); box-shadow: inset 2px 0 var(--accent) }
+.te-tree { grid-column: 2; border-right: 1px solid var(--hair); font-size: .95em }
+.te-tree > div, .te-heading, .te-tabs, .te-tab, .te-path, .te-status, .te-console-tabs,
+.te-author, .te-step, .te-edit, .te-review, .te-attach, .te-tools, .te-tools > span {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  gap: .45em;
+}
+.te-tree > div { padding-inline: .7em; height: 2em; gap: .3em }
+.te-tree > .te-heading, .te-heading { height: var(--te-bar); padding-inline: .9em; color: var(--text); flex: none }
+.te-tree > .te-root { font-weight: 650; padding-left: .32em }
+.te-tree > .te-nested { padding-left: 2.1em; gap: .5em; position: relative }
+.te-nested::before { content: ""; position: absolute; inset: 0 auto 0 1.2em; border-left: 1px solid var(--hair) }
+.te-picked { color: var(--accent); background: var(--te-focus) }
+.te-ts { font: 800 .91em/1 var(--mono); color: var(--accent); letter-spacing: -.05em }
+.te-json, .te-path > span:last-child { color: var(--syntax) }
+.te-tree svg, .te-status, .te-tabs, .te-path, .te-console-tabs { color: var(--muted) }
+.te-editor { grid-column: 3 }
+.te-tabs { height: var(--te-bar); flex: none; gap: .7em; padding-right: .8em; border-bottom: 1px solid var(--hair) }
+.te-tab { height: 100%; padding-inline: .85em; border-right: 1px solid var(--hair) }
+.te-tab + .te-tab { margin-left: -.7em }
+.te-active { color: var(--text); background: var(--te-sheet); box-shadow: inset 0 2px var(--accent) }
+.te-active svg { color: var(--muted) }
+.te-path { font-size: .95em; padding: .45em 1em; gap: .5em }
+.te-path svg { width: 1em; height: 1em }
+.te-buffer {
+  flex: 1;
+  min-height: 0;
+  padding: .7em 0;
+  overflow: hidden;
+  font: clamp(11px, min(1.68cqw, 2.95cqh), 15px)/1.75 var(--mono);
+}
+.te-row { display: grid; grid-template-columns: 3em minmax(0, 1fr); min-height: 1.75em }
+.te-number { padding-right: 1em; text-align: right; color: var(--muted); user-select: none }
+.te-source { white-space: pre-wrap; overflow-wrap: anywhere; padding-right: .6em }
+.te-source b, .te-source em { font: inherit; color: var(--accent) }
+.te-source em { color: var(--syntax) }
+.te-source .ok { color: var(--success) }
+.te-comment { color: var(--muted); font-style: italic }
+.te-current { background: color-mix(in srgb, var(--accent) 8%, transparent) }
+.te-current .te-number { color: var(--accent); box-shadow: inset 2px 0 currentColor }
+.te-current .te-source::after { content: ""; display: inline-block; vertical-align: -.18em; height: 1.1em; border-left: 1.5px solid var(--accent) }
+.te-added, .te-removed { background: color-mix(in srgb, currentColor 12%, transparent); box-shadow: inset 2px 0 currentColor }
+.te-added, .te-added .te-number, .te-count, .te-log strong, .te-play, .te-step svg { color: var(--success) }
+.te-removed, .te-removed .te-number, .te-loss { color: var(--danger) }
+.te-output { border-top: 1px solid var(--hair); flex: none; padding: 0 1em .85em }
+.te-console-tabs { gap: 1.2em; font-size: .93em }
+.te-console-tabs > span:first-child { color: var(--text); padding-block: .6em; border-bottom: 1.5px solid var(--accent) }
+.te-log { font: 1em/1.6 var(--mono); margin-top: .75em }
+.te-log span { color: var(--muted) }
+.te-log span:first-child { color: var(--accent) }
+.te-status { grid-column: 1 / -1; grid-row: 2; border-top: 1px solid var(--hair); padding: .3em 1em; gap: .75em; font-size: .92em }
+.te-status svg:last-child { color: var(--accent) }
+
+/* Assistant pane */
+.te-agent { grid-column: 4; border-left: 1px solid var(--hair) }
+.te-agent .te-heading { gap: .75em; border-bottom: 1px solid var(--hair); font-weight: 600 }
+.te-agent .te-heading svg { color: var(--muted) }
+.te-agent .te-heading svg:first-child { color: var(--accent) }
+.te-label { overflow: hidden; text-overflow: ellipsis }
+.te-thread { flex: 1; min-height: 0; overflow: hidden; padding: var(--te-pad); font-size: 1.08em }
+.te-question { margin-left: auto; width: fit-content; padding: .6em .8em; background: var(--te-focus); border-radius: var(--te-radius) }
+.te-author { margin: 1.4em 0 .55em; font-weight: 600; font-size: .93em }
+.te-author svg { color: var(--accent); width: 1.35em; height: 1.35em }
+.te-answer { line-height: 1.7; overflow-wrap: anywhere }
+.te-result { margin-top: 1em; font-size: .92em }
+.te-edit { border: 1px solid var(--hair); border-radius: var(--te-radius); background: var(--te-sheet); padding: .55em .7em }
+.te-count, .te-loss { font: 1em var(--mono) }
+.te-step { margin: .55em 0; color: var(--muted) }
+.te-review, .te-prompt { flex: none; margin: 0 var(--te-pad) }
+.te-review { gap: .65em; padding-bottom: .7em; color: var(--muted); font-size: .95em }
+.te-review span:last-child { background: var(--te-focus); padding: .23em .75em; color: var(--accent); border-radius: .35em }
+.te-prompt {
+  margin-bottom: var(--te-pad);
+  background: var(--te-sheet);
+  border: 1px solid color-mix(in srgb, var(--accent) 48%, transparent);
+  border-radius: var(--te-radius);
+  padding: .7em;
+  color: var(--muted);
+}
+.te-attach { font-size: .93em; width: fit-content; gap: .5em; color: var(--text); margin-bottom: .6em }
+.te-hint { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.te-tools { margin-top: 1.3em; gap: .75em; font-size: .95em }
+.te-tools > span { gap: .18em }
+.te-tools > span:first-child { color: var(--text) }
+.te-send { display: grid; place-content: center; background: var(--accent); color: var(--bg); width: 1.9em; height: 1.9em; border-radius: .4em }
+.te-send svg { stroke-width: 1.8 }
+
+/* Editor-specific dock, tab, selection and composer treatments. */
+.te-cursor, .te-zed { --te-rail: 0px }
+.te-cursor .te-rail, .te-zed .te-rail { display: none }
+.te-cursor { --te-radius: 10px; --te-chat: clamp(190px, 33cqw, 330px) }
+.te-cursor .te-tree .te-heading { gap: 1em }
+.te-cursor .te-tree .te-heading svg:first-child { color: var(--text) }
+.te-cursor .te-active { box-shadow: none; border-radius: 6px 6px 0 0 }
+.te-cursor .te-tabs { padding: .35em 0 0 .5em }
+.te-cursor .te-tab { border: none }
+.te-cursor .te-agent { background: none }
+.te-cursor .te-question { background: var(--face); border-radius: var(--te-radius) var(--te-radius) 3px var(--te-radius) }
+.te-cursor .te-prompt { background: var(--te-pane); border-color: var(--hair) }
+.te-cursor .te-tools > span:first-child { border: 1px solid var(--hair); padding: .17em .5em; border-radius: 2em; gap: .32em }
+.te-cursor .te-send { border-radius: 50% }
+.te-vsc { --te-radius: 3px }
+.te-vsc .te-heading, .te-vsc .te-root, .te-vsc .te-console-tabs { text-transform: uppercase; letter-spacing: .04em; font-size: .92em }
+.te-vsc .te-status { background: var(--accent); color: var(--bg) }
+.te-vsc .te-status svg:last-child { color: inherit }
+.te-vsc .te-prompt { border-radius: 6px }
+.te-vsc .te-attach { border: 1px dashed var(--hair); padding: .12em .4em; border-radius: 4px }
+.te-vsc .te-review span:last-child { background: var(--accent); color: var(--bg) }
+.te-wind { --te-radius: 8px }
+.te-wind .te-agent { background: linear-gradient(155deg,var(--te-focus),transparent 34%),var(--te-pane) }
+.te-wind .te-heading { border-bottom: none }
+.te-wind .te-result { border-left: 1px solid var(--hair); padding-left: .8em; margin-left: .5em }
+.te-wind .te-step:first-child svg { color: var(--accent) }
+.te-wind .te-tools > span:first-child { background: var(--te-focus); color: var(--accent); padding: .22em .45em; border-radius: 5px }
+.te-jb { --te-side: clamp(25px, 4cqw, 34px); --te-rail: var(--te-side); --te-radius: 7px }
+.te-jb .te-side > svg:first-child, .te-jb .te-rail span:first-child { background: var(--accent); color: var(--bg); padding: .28em; border-radius: 5px; width: 2em; height: 2em; box-shadow: none }
+.te-jb .te-tab { border: 0 }
+.te-jb .te-active { box-shadow: inset 0 -2px var(--accent) }
+.te-jb .te-picked { border-radius: 5px; color: var(--text); margin-inline: .25em }
+.te-jb .te-editor { border-radius: 6px }
+.te-jb .te-path { order: 1; border-top: 1px solid var(--hair) }
+.te-jb .te-send { border-radius: 50% }
+.te-zed { --te-radius: 3px; --te-chat: clamp(185px, 32cqw, 330px) }
+.te-zed .te-tab, .te-zed .te-path, .te-zed .te-tree, .te-zed .te-status { font-family: var(--mono) }
+.te-zed .te-agent { background: transparent; border-left-color: var(--accent) }
+.te-zed .te-active { box-shadow: none; background: var(--te-sheet); border-inline: 1px solid var(--hair) }
+.te-zed .te-agent .te-heading { background: var(--te-pane) }
+.te-zed .te-question { margin: 0; border-left: 2px solid var(--accent); width: 100% }
+.te-zed .te-prompt { background: var(--te-pane) }
+.te-zed .te-auto::before {
+  content: "";
+  width: .78em;
+  height: .78em;
+  margin-right: .35em;
+  border: 2px solid var(--hair);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+}
+
+@container te (max-height: 465px) {
+  .te-wind .te-attach { display: none }
+  .te-author { margin-top: .9em }
+}
+@container te (max-height: 425px) {
+  .te-output { display: none }
+  .te-author { margin: .8em 0 .3em }
+  .te-result, .te-tools { margin-top: .65em }
+  .te-attach { display: none }
+}
+@container te (max-height: 365px) {
+  .te-review, .te-result .te-step, .te-path { display: none }
+  .te-thread { padding-block: .6em }
+  .te-prompt { padding: .45em .6em }
+}
+@container te (max-width: 650px) {
+  .te-workspace { --te-tree: 0px; --te-chat: 36cqw }
+  .te-tree { display: none }
+  .te-row { grid-template-columns: 2.5em minmax(0, 1fr) }
+  .te-number { padding-right: .7em }
+}
+@container te (max-width: 555px) {
+  .te-workspace { --te-rail: 0px; --te-side: 0px; --te-chat: 38cqw }
+  .te-rail, .te-side { display: none }
+}
+/* On a phone the agent docks below the buffer so both source and reply
+   remain readable without a horizontal scrollbar. */
+@container te (max-width: 495px) {
+  .te-workspace { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; --te-bar: 26px }
+  .te-editor, .te-agent { grid-column: 1 }
+  .te-agent { grid-row: 2; position: relative; border-left: 0; border-top: 1px solid var(--hair) }
+  .te-rail, .te-side, .te-output, .te-review, .te-status, .te-agent .te-heading, .te-step, .te-attach { display: none }
+  .te-thread { padding: .6em 1em; flex: none }
+  .te-question { padding: .28em .65em }
+  .te-author { margin: 0 0 .2em }
+  .te-result { margin-top: .2em }
+  .te-edit { border: none; background: transparent; padding: .12em 0; width: fit-content }
+  .te-wind .te-result { padding: 0; margin-left: 0; border: 0 }
+  .te-prompt { display: flex; align-items: center; gap: .4em; margin-bottom: .6em; padding: .28em .65em }
+  .te-hint { flex: 1 }
+  .te-tools { margin: 0; gap: .3em }
+  .te-zed .te-question { margin-bottom: .38em }
+  .te-buffer { padding: .36em 0; line-height: 1.53 }
+  .te-row { min-height: 1.53em }
+}
+@container te (max-width: 495px) and (max-height: 330px) {
+  .te-path, .te-example { display: none }
+  .te-thread { padding: .4em 1em; font-size: 1em }
+  .te-author { float: left; margin: .12em .5em 0 0 }
+  .te-result { clear: both }
+}
+@container te (max-width: 495px) and (max-height: 235px) {
+  .te-prompt, .te-author { display: none }
+}

@@ -1,0 +1,264 @@
+/* Transcript fixtures only. Nothing here targets the editor or the log scene. */
+#preview.tui-preview {
+  container: tui / inline-size;
+  padding: 0;
+  min-width: 0;
+  flex: 1 1 auto;
+  gap: 0;
+  overflow: hidden auto;
+  scrollbar-color: var(--hair) transparent;
+}
+.tt-screen {
+  --tt-line: color-mix(in srgb, var(--muted) 60%, transparent);
+  --tt-tint: color-mix(in srgb, var(--accent) 9%, transparent);
+  --tt-space: clamp(10px, 3.4cqw, 30px);
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: .88em;
+  width: 100%;
+  padding: 1.18em var(--tt-space) 1em;
+  font: clamp(12px, min(2.45cqw, 2.28cqh), 18px)/1.48 var(--mono);
+  font-variant-ligatures: none;
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+.tt-screen * { min-width: 0 }
+.tt-screen strong { font-weight: 650; color: var(--text) }
+.tt-screen .tt-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6em;
+  color: var(--muted);
+  font-size: max(.91em, 11px);
+}
+.tt-row > :last-child { text-align: right }
+.tt-screen .tt-row b, .tt-screen .tt-intro u { font-weight: 500; color: var(--accent); text-decoration: none }
+.tt-sub, .tt-turn { font-size: max(.93em, 11px) }
+.tt-sub, .tt-turn, .tt-dim { color: var(--muted) }
+.tt-good { color: var(--success) }
+.tt-user, .tt-answer, .tt-prompt { display: flex; align-items: baseline }
+.tt-user { font-weight: 550 }
+.tt-glyph {
+  display: inline-block;
+  flex: none;
+  width: 2ch;
+  color: var(--accent);
+  font-weight: 650;
+  font-family: var(--mono);
+}
+.tt-answer { min-height: 1.5em }
+.tt-result { margin-left: 2ch }
+.tt-file { color: var(--muted); position: relative; white-space: pre-wrap }
+.tt-filepath { color: var(--accent) }
+.tt-screen pre {
+  font: inherit;
+  font-size: max(.97em, 11px);
+  line-height: 1.54;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: .32em 0 0;
+  padding: 0;
+  tab-size: 2;
+}
+.tt-screen pre b { color: var(--syntax) }
+.tt-screen pre em { color: var(--accent) }
+.tt-screen pre .add, .tt-screen pre .del {
+  display: block;
+  padding: 0;
+  margin: 0;
+}
+.tt-screen pre .add { color: var(--success) }
+.tt-screen pre .del { color: var(--danger) }
+.tt-screen pre :is(.add, .del) b { color: inherit }
+.tt-foot { margin-top: auto }
+.tt-prompt { color: var(--muted); padding: .64em 0; border-block: 1px solid var(--tt-line) }
+.tt-caret {
+  display: inline-block;
+  vertical-align: -.17em;
+  height: 1.12em;
+  width: .92ch;
+  margin-right: .22ch;
+  background: var(--text);
+}
+.tt-foot > .tt-row { margin-top: .43em }
+
+/* Claude Code. A compact welcome mark, highlighted prompt and tool tree. */
+.tt-claude .tt-intro { display: flex; align-items: center; gap: .85em }
+.tt-claude .tt-flare { color: var(--accent); font: 3.15em/.94 "Segoe UI Symbol", sans-serif }
+.tt-claude .tt-user, .tt-pi .tt-user { background: var(--face); padding: .5em .7em }
+.tt-claude .tt-user .tt-glyph, .tt-claude .tt-answer .tt-glyph { color: var(--text) }
+.tt-claude .tt-result { margin-left: 0 }
+.tt-claude .tt-file .tt-glyph { color: var(--success) }
+.tt-claude .tt-filepath { color: var(--text) }
+.tt-claude .tt-branch { position: absolute; top: 1.8em; left: 2ch }
+.tt-claude pre { margin-left: 5ch }
+.tt-claude .tt-foot > .tt-row { padding-left: 2ch }
+
+/* Codex CLI. The session summary and the flat › composer stay distinct. */
+.tt-codex .tt-intro {
+  border: 1px solid var(--tt-line);
+  width: min(100%, 43ch);
+  padding: .52em 1.6ch;
+  border-radius: .62em;
+  font-size: max(.94em, 11px);
+}
+.tt-codex .tt-intro > :first-child { margin-bottom: .32em }
+.tt-codex .tt-dim { display: inline-block; width: 12ch }
+.tt-codex .tt-answer .tt-glyph { color: var(--text) }
+.tt-codex .tt-result { margin: 0 }
+.tt-codex .tt-result .tt-glyph { color: var(--success) }
+.tt-codex pre { margin-left: 1ch; padding-left: 2ch; border-left: 1px solid var(--tt-line) }
+.tt-codex .tt-prompt { background: var(--face); border: 0; padding: .75em 1.2ch }
+.tt-codex .tt-foot > .tt-row { padding-inline: 1.2ch }
+
+/* Gemini. Five-row type echoes a scalable ANSI heading without external art. */
+.tt-gemini .tt-intro { display: flex; align-items: flex-end; color: var(--muted); gap: 1.1ch }
+.tt-screen .tt-bitmap { width: 14em; height: 2em; fill: var(--accent) }
+.tt-bitmap path:nth-child(2) { fill: color-mix(in srgb, var(--accent) 73%, var(--syntax)) }
+.tt-bitmap path:nth-child(3) { fill: color-mix(in srgb, var(--accent) 40%, var(--syntax)) }
+.tt-bitmap path:nth-child(4) { fill: var(--syntax) }
+.tt-bitmap path:nth-child(5) { fill: color-mix(in srgb, var(--syntax) 60%, var(--success)) }
+.tt-bitmap path:nth-child(6) { fill: var(--success) }
+.tt-gemini .tt-answer .tt-glyph { color: var(--syntax) }
+.tt-gemini .tt-result, .tt-qwen .tt-result {
+  border: 1px solid var(--tt-line);
+  padding: .45em 1.32ch .62em;
+  border-radius: .6em;
+  margin-left: 2ch;
+}
+.tt-gemini .tt-prompt { border: 1px solid var(--accent); border-radius: .6em; padding: .62em 1.4ch }
+.tt-gemini .tt-foot > .tt-row { padding-inline: 1.4ch }
+
+/* Qwen. Split banner and separate shortcut and context indicators. */
+.tt-qwen .tt-intro { display: flex; gap: 1.6ch; align-items: center }
+.tt-qwen .tt-intro > :last-child {
+  padding: .44em 1.6ch;
+  flex: 1;
+  border: 1px solid var(--tt-line);
+  border-radius: .46em;
+}
+.tt-qwen .tt-intro strong { color: var(--accent) }
+.tt-stripes {
+  font-size: 1.86em;
+  line-height: .5;
+  letter-spacing: .25em;
+  color: var(--accent);
+  text-shadow: .35em 0 var(--syntax);
+}
+.tt-qwen .tt-user { background: var(--face); padding: .38em 1ch }
+.tt-qwen .tt-result { border-radius: .22em; border-color: var(--hair); margin-left: 0 }
+.tt-qwen .tt-file { color: var(--syntax) }
+.tt-qwen .tt-prompt { border-block-color: var(--accent); padding-inline: 1ch }
+
+/* OpenCode. The earlier session rail gives way to a tab strip in V2. */
+.tt-v1, .tt-v2 { padding: 0; gap: 0 }
+.tt-tabs { display: flex; gap: 2ch; align-items: center; color: var(--muted); background: var(--face) }
+.tt-tabs strong { padding: .64em var(--tt-space); border-top: 2px solid var(--accent); background: var(--bg) }
+.tt-summary { padding: .82em var(--tt-space); border-bottom: 1px solid var(--hair) }
+.tt-session { display: flex; flex: 1 }
+.tt-center { display: flex; flex-direction: column; flex: 1; gap: .84em; padding: 1.1em var(--tt-space) }
+.tt-rail { display: none }
+@container tui (min-width: 605px) {
+  .tt-rail {
+    width: 24%;
+    display: flex;
+    flex-direction: column;
+    gap: .34em;
+    padding: 1.45em 1.4ch;
+    background: var(--face);
+    font-size: .88em;
+    color: var(--muted);
+  }
+  .tt-rail strong:not(:first-child) { margin-top: 1.2em }
+}
+.tt-center .tt-user, .tt-compose { border-left: 3px solid var(--accent); background: var(--face); padding: .65em 1.45ch }
+.tt-center .tt-result { margin-left: 0 }
+.tt-center .tt-file { border-bottom: 1px solid var(--hair); padding-bottom: .3em }
+.tt-turn { margin-top: .6em }
+.tt-center .tt-prompt { border: 0; padding: 0 0 .8em }
+.tt-center .tt-caret { background: var(--accent) }
+.tt-center .tt-compose strong { color: var(--accent) }
+.tt-v2 .tt-user { align-self: flex-end; border-width: 0; padding-inline: 2ch }
+.tt-v2 .tt-result pre { background: var(--face); padding: .5em 1.2ch; margin-top: 0 }
+.tt-v2 .tt-turn { display: none }
+.tt-v2 .tt-compose { border: 1px solid var(--tt-line); border-radius: .5em }
+
+/* Kimi's mode is paired with the model below the prompt. */
+.tt-kimi .tt-row:first-child { border-bottom: 1px solid var(--hair); padding-bottom: .58em }
+.tt-kimi .tt-row strong, .tt-kimi .tt-user { color: var(--accent) }
+.tt-kimi .tt-result { margin-left: 0 }
+.tt-kimi .tt-file { color: var(--success) }
+.tt-kimi pre { margin-left: 2ch; padding: .5em 1.25ch; border-left: 2px solid var(--tt-line); background: var(--face) }
+.tt-kimi .tt-prompt { padding: .86em 1.25ch; border: 1px solid var(--accent) }
+.tt-kimi .tt-row b { color: var(--syntax) }
+
+/* Aider is a continuous shell transcript, without an application title card. */
+.tt-aider .tt-intro, .tt-aider .tt-result .tt-sub { color: var(--muted) }
+.tt-aider .tt-user, .tt-aider .tt-attachment { color: var(--accent) }
+.tt-aider .tt-user, .tt-aider .tt-attachment { border-top: 1px solid var(--tt-line); padding-top: .36em }
+.tt-aider .tt-attachment { color: var(--muted) }
+.tt-aider .tt-result { margin: 0 }
+.tt-aider .tt-result .tt-sub { margin-top: .64em; color: var(--success) }
+.tt-aider .tt-prompt { padding: .2em 0 0; border: 0 }
+
+/* Pi's tool output, thinking-level rules and usage readout. */
+.tt-pi .tt-intro { color: var(--muted) }
+.tt-pi .tt-intro strong { color: var(--accent) }
+.tt-pi .tt-result {
+  margin-left: 0;
+  padding: .6em 1.3ch;
+  background: color-mix(in srgb, var(--success) 10%, transparent);
+}
+.tt-pi .tt-result strong { color: var(--success) }
+.tt-pi .tt-prompt { border-color: var(--accent) }
+.tt-pi .tt-foot > .tt-row + .tt-row { margin-top: .02em }
+
+/* Hermes frames the assistant transcript, with a status band below the input. */
+.tt-hermes .tt-intro { border-block: 1px solid var(--tt-line); padding: .45em 1.4ch }
+.tt-hermes .tt-intro strong, .tt-hermes .tt-legend { color: var(--syntax) }
+.tt-hermes .tt-envelope {
+  position: relative;
+  border: 1px solid var(--syntax);
+  margin-top: .45em;
+  padding: 1.1em 1.8ch .72em;
+  border-radius: .56em;
+}
+.tt-legend { position: absolute; top: -.78em; left: 1.3ch; padding: 0 .6ch; background: var(--bg) }
+.tt-hermes .tt-result { margin: .7em 0 0 }
+.tt-hermes pre { padding-left: 2ch }
+.tt-hermes .tt-prompt { border-color: var(--accent) }
+.tt-hermes .tt-foot > .tt-row { margin-top: 0; background: var(--face); padding: .28em 1ch }
+.tt-hermes .tt-foot strong { color: var(--accent) }
+
+.tt-shell > .tt-row:first-child { padding-bottom: .8em; border-bottom: 1px solid var(--hair) }
+.tt-shell .tt-user { color: var(--accent) }
+.tt-shell .tt-result { padding: .65em 1.25ch; background: var(--face); border-left: 2px solid var(--tt-line) }
+
+@container tui (max-width: 490px) {
+  .tt-screen { padding-block: .89em; gap: .7em }
+  .tt-v1, .tt-v2 { padding: 0; gap: 0 }
+  .tt-center { gap: .65em; padding-block: .82em }
+  .tt-screen .tt-wide { display: none }
+  .tt-screen .tt-result { margin-left: 0 }
+  .tt-screen .tt-bitmap { width: 10.5em; height: 1.5em }
+  .tt-codex .tt-dim { width: 8ch }
+  .tt-claude .tt-flare { font-size: 2.45em }
+}
+@container tui (max-width: 365px) {
+  .tt-screen { gap: .6em; --tt-space: 10px }
+  .tt-screen pre { font-size: clamp(10.5px, 3.5cqw, 12px); line-height: 1.47 }
+  .tt-screen .tt-prompt { padding-block: .48em }
+  .tt-screen .tt-file { font-size: 11px }
+  .tt-v1, .tt-v2 { gap: 0 }
+  .tt-claude pre { margin-left: 3ch }
+  .tt-claude .tt-branch { left: .5ch }
+  .tt-hermes pre, .tt-codex pre { margin-left: 0; padding-left: .8ch }
+  .tt-hermes .tt-envelope, .tt-screen .tt-result:not(.tt-hermes .tt-result) { padding-inline: .65ch }
+  .tt-screen .tt-row { font-size: 10.5px }
+}
+@container (max-height: 570px) {
+  .tt-screen:not(.tt-v1, .tt-v2), .tt-center { gap: .64em; padding-block: .82em }
+  .tt-screen .tt-prompt { padding-block: .46em }
+}

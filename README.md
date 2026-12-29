@@ -8,6 +8,22 @@ TintShell is an offline-capable theme designer for coding agents. Remix palettes
 
 [![彩壳设计器，左侧选择主题，中间预览编程助手，右侧编辑颜色并检查对比度](docs/preview.png)](https://jiaqinq.github.io/tintshell/)
 
+## 设计完整界面
+
+试试 [Codex 桌面会话](https://jiaqinq.github.io/tintshell/#agent/codex)、[Claude Code 终端](https://jiaqinq.github.io/tintshell/#agent/claude) 或 [Cursor 编辑器](https://jiaqinq.github.io/tintshell/#agent/cursor)。预览使用虚构消息和模拟工具输出，不读取真实会话。部分助手共用编辑器或终端布局。推理强度和权限选择只用于展示控件外观，不会请求模型、授权或修改客户端。
+
+1. 打开「组件 → 点选美化」，再点击预览中的气泡、代码、图标或输入框。下拉列表前半部分用于统一修改同类控件，后半部分「逐层选择」可定位当前助手、当前场景中的嵌套元素。贴纸不会挡住点选。局部设置优先于同类控件设置。
+2. 单独调节颜色、底色浓度、字体、字距、边框、投影和背景模糊。选择「推理强度滑条」还可调轨道、进度和滑块。选择「权限菜单」可展开菜单预览。可撤销、重做或还原组件，每份作品最多保留 250 项组件设置。
+3. 「动态」控制插画动效、流式回复和贴纸动画。浏览器启用减少动态效果时默认关闭。在「贴纸」中拖入 PNG、JPEG、GIF、WebP、AVIF 或 SVG，也可添加文字和表情。支持拖动、方向键微调、缩放、旋转、透明度、图层和四种动画。GIF 和动态 WebP 保留动画，SVG 会转成静态图片。每张最多 6 MB，每次导入最多 20 MB，每份作品最多 32 个元素。
+
+| 想保留的内容 | 操作 |
+| --- | --- |
+| 配色、预设插画标识与预览不透明度 | 「保存主题」保存在此浏览器，或导出彩壳配色 `.tint.json` |
+| 组件、模拟选项、场景、动态、壁纸与贴纸 | 「作品存取」保存 `.scene.json`，在同一入口导入继续编辑 |
+| 可直接打开的动态演示 | 在线版或单文件版中选择「作品存取 → 导出独立演示」获取 HTML |
+
+**完整作品 JSON 和演示 HTML 包含个人图片，分享前请先检查。** 配色文件、客户端导出、投稿文件均排除个人图片和组件设置。社区目前收录配色。不同客户端支持的主题字段各异，无法通用还原彩壳中的动效、布局和任意组件样式。
+
 ## 试着改一套主题
 
 1. 在「精选」里选一套内置配色，或打开「主题库 → 社区」，搜索团队示例「潮汐夜航」。点击作品即可改色。也可以拖入一张 PNG、JPEG 或 WebP 图片，在浏览器内取色，单张限 20 MB。
@@ -83,4 +99,7 @@ node site.cjs
 ```sh
 npm install --prefix .qa --no-save --no-package-lock --ignore-scripts playwright-core@1.56.1
 node tests/browser.cjs
+node tests/studio-browser.cjs
 ```
+
+第二组浏览器测试覆盖组件点选、撤销与重做、滑条和权限模拟、动图与图层、完整作品回读及投稿数据范围。预览布局参考了 [Claude Code 交互说明](https://code.claude.com/docs/en/interactive-mode)、[Cursor 编辑器](https://cursor.com/changelog/2-0)、[VS Code 助手面板](https://code.visualstudio.com/docs/agents/run/chat-view)、[JetBrains AI Chat](https://www.jetbrains.com/help/ai-assistant/ai-chat.html) 和 [Zed Agent Panel](https://zed.dev/docs/ai/agent-panel) 的公开资料。预览会根据窗口尺寸调整，不保证与某个客户端版本逐像素一致。
