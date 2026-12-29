@@ -7,7 +7,7 @@ export HOME="$RUNNER_TEMP/clean-home"
 export XDG_CONFIG_HOME="$HOME/config" XDG_DATA_HOME="$HOME/data" XDG_CACHE_HOME="$HOME/cache" XDG_RUNTIME_DIR="$HOME/run"
 mkdir -p "$HOME" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_CACHE_HOME" "$XDG_RUNTIME_DIR" "$RUNNER_TEMP/demo"
 chmod 700 "$XDG_RUNTIME_DIR"
-export PATH="$RUNNER_TEMP/sample/node_modules/.bin:$PATH"
+export PATH="$RUNNER_TEMP:$RUNNER_TEMP/sample/node_modules/.bin:$PATH"
 openbox > openbox.log 2>&1 &
 sleep 1
 trap 'xdotool search --onlyvisible --name ".*" getwindowname %@ | head -30 || true; import -window root proof/diagnostic.png || true' ERR
@@ -44,10 +44,18 @@ else
   xdotool type --delay 50 '/settings'
   sleep 1
   xdotool key Return
+  sleep .7
+  xdotool type --delay 120 'theme'
   sleep 2
   import -window "$target" proof/pi.png
-  sleep .36
-  import -window "$target" pi-second.png
+  sleep .57
+  import -window "$target" proof/pi-second.png
+  for frame in pi pi-second; do
+    convert "proof/$frame.png" -gravity NorthEast -crop '17%x32%+0+40' +repage "$frame-corner.png"
+  done
+  diffPixels=$(compare -metric AE pi-corner.png pi-second-corner.png null: 2>&1 || true)
+  echo "Pixels changed in the GIF region: $diffPixels"
+  test "$diffPixels" -gt 100
   convert proof/pi.png -depth 8 -format %c histogram:info:- >colors.txt
   grep -i '#C2AAFF' colors.txt
   grep -i '#F5F2FF' colors.txt

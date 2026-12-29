@@ -122,6 +122,10 @@
     }
 
     const c = vs.colors;
+    // Variables carry an explicit foreground in our base theme, so they
+    // would otherwise keep the old ink when changing editor contrast.
+    const variables = vs.tokenColors.find(rule => rule.scope.includes('variable'));
+    variables.settings.foreground = c['editor.foreground'];
     const effective = {
       ...t, opacity: 100, bg: c['editor.background'], text: c['editor.foreground'],
       surface: c['sideBar.background'], accent: c['button.background'], syntax: tokens.keyword,
