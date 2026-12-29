@@ -173,6 +173,7 @@ def capture(screen):
         window = os.environ["WINDOWID"]
         cmd = ["import", "-silent", "-window", window]
         area = "full"
+        dimensions = (1184, 644)
         if reason == "path":
             # Only report a fixed category and 1-based row. Never report the
             # original path, location or neighbouring free form characters.
@@ -188,17 +189,28 @@ def capture(screen):
                     or not re.search(r"Connect\s+a\s+Provider", lines[9], re.I)
                     or "Custom Provider" not in lines[23]):
                 return "withheld: path inside or near chooser"
-            selected = "\n".join(lines[9:25])
-            if unsafe(selected) or re.search(r"[/\\@]|https?:", selected, re.I):
+            body = lines[9:25]
+            if unsafe("\n".join(body)):
                 return "withheld: chooser text"
+            # Clip the X11 region BEFORE the first URL-like token. Never
+            # export the offending characters or right-hand descriptions.
+            def boundary(row):
+                hit = re.search(r"\S*[/\\@]|\S*(?:https?:|chat\.qwen\.ai)", row, re.I)
+                return hit.start() if hit else len(row)
+            right = min(map(boundary, body))
+            chosen = "\n".join(line[:right] for line in body)
+            if (right < 25 or unsafe(chosen) or re.search(r"[/\\@]|https?:", chosen, re.I)
+                    or "Custom Provider" not in chosen or "Qwen Account" not in chosen):
+                return "withheld: insufficient safe columns"
             layout = quiet(["xwininfo", "-id", window]).decode(errors="ignore")
             if not (re.search(r"Width:\s+1184\b", layout) and re.search(r"Height:\s+644\b", layout)):
                 return "withheld: unexpected terminal geometry"
-            cmd.extend(["-crop", "1184x320+0+182"])
-            area = "provider-rows-10-25"
+            dimensions = (2 + 10 * right, 320)
+            cmd.extend(["-crop", f"{dimensions[0]}x320+0+182"])
+            area = f"provider-rows-10-25-columns-1-{right}"
         png = quiet(cmd + ["-strip", "png:-"])
         size = struct.unpack(">II", png[16:24])
-        if size != (1184, 644 if area == "full" else 320):
+        if size != dimensions:
             return "withheld: capture geometry"
         ocr = quiet(["tesseract", "stdin", "stdout", "--psm", "6"], png).decode(errors="ignore")
         reason = unsafe(ocr)
