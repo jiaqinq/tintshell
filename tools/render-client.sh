@@ -8,15 +8,19 @@ export XDG_CONFIG_HOME="$HOME/config" XDG_DATA_HOME="$HOME/data" XDG_CACHE_HOME=
 mkdir -p "$HOME" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_CACHE_HOME" "$XDG_RUNTIME_DIR" "$RUNNER_TEMP/demo"
 chmod 700 "$XDG_RUNTIME_DIR"
 export PATH="$RUNNER_TEMP/sample/node_modules/.bin:$PATH"
+openbox > openbox.log 2>&1 &
+sleep 1
+trap 'xdotool search --onlyvisible --name ".*" getwindowname %@ | head -30 || true; import -window root proof/diagnostic.png || true' ERR
 if [[ "$1" == vscode ]]; then
-  code=("$RUNNER_TEMP/VSCode-linux-x64/bin/code" --user-data-dir "$RUNNER_TEMP/profile" --extensions-dir "$RUNNER_TEMP/extensions")
+  code=("/usr/bin/code" --user-data-dir "$RUNNER_TEMP/profile" --extensions-dir "$RUNNER_TEMP/extensions")
   "${code[@]}" --version | tee proof/version.txt
   "${code[@]}" --install-extension "$RUNNER_TEMP/theme.vsix"
   "${code[@]}" --list-extensions | grep -i tintshell
   "${code[@]}" --disable-gpu --skip-welcome --skip-release-notes --new-window "$RUNNER_TEMP/sample.ts" >vscode-out.log 2>&1 &
   sleep 10
-  target=$(xdotool search --onlyvisible --class 'Code' | tail -1)
-  xdotool windowmove "$target" 0 0 windowsize "$target" 1280 820 windowfocus "$target"
+  head -c 2400 vscode-out.log
+  target=$(xdotool search --onlyvisible --name 'sample.ts' | head -1)
+  xdotool windowactivate "$target" key alt+F10
   sleep 2
   import -window "$target" proof/vscode.png
   convert proof/vscode.png -depth 8 -format %c histogram:info:- >colors.txt
