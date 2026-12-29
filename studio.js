@@ -294,10 +294,11 @@
      const s=get();
      const projection=project?.(bindings());
      if(s.wallPoster){
-       const img=canvas.querySelector('.wall'),src=motion&&!projection?s.wall:s.wallPoster;
+       const img=canvas.querySelector('.wall'),src=motion&&(!projection||canvas.classList.contains('wez'))?s.wall:s.wallPoster;
        if(img.getAttribute('src')!==src)img.src=src;
      }
      controls();apply(projection?.parts||s.parts||{});
+     globalThis.TintInteraction?.sync(s,projection,motion);
      stickers.sync(s.stickers||[],motion&&!projection);
      $('#motion').setAttribute('aria-pressed',motion);
      canvas.classList.toggle('playing',motion);

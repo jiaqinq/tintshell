@@ -1,6 +1,6 @@
 # 主题导出与手动使用
 
-导出器生成文本、[VSIX 主题扩展](VSIX.md)或[便携终端包](TERMINAL.md)，不读取本机客户端或配置。常规主题的组件映射见 [NATIVE.md](NATIVE.md)。下载文件或复制文字后，
+彩壳可生成配色文件、[纯配色 VSIX](VSIX.md)、[便携终端包](TERMINAL.md)和带可执行代码的动态插件。导出器不读取本机客户端或配置。常规主题的组件映射见 [NATIVE.md](NATIVE.md)。下载文件或复制文字后，
 需要你自行决定是否导入。若已有同名文件，可先给新文件换个名字，保留原来的扩展名。
 
 | 导出目标 | 结果 | 可以改变的部分 |
@@ -11,6 +11,23 @@
 
 三种格式都只包含颜色和主题设置，不嵌入壁纸。导出器按正文和背景的相对亮度判断深浅。
 正文比背景亮时用深色模式，反之用浅色模式。预览与客户端的字体、混色、终端配色可能有差异。
+
+## 动态外观包 · Motion packages
+
+| 入口 | 文件 | 适用范围 |
+| --- | --- | --- |
+| 终端助手 → 应用到软件 → 壁纸与动态贴纸 | `TintShell-WezTerm.zip` | [独立 WezTerm 窗口](TERMINAL.md)。包含 Lua 配置、说明和导出的 PNG 或 GIF。装饰层在终端文字后方。 |
+| `make dsh` | `tintshell-dsh.zip` | [DeepSeek Harness](DSH.md) 网页插件。在输入区扩展插槽展示主题滑块，改变装饰效果。 |
+| `make live-vsix` | `tintshell-live-chat.vsix` | [VS Code 独立动态聊天面板](LIVE-VSIX.md)。用户手动打开后可查看外观。发送消息会调用所选 Copilot 模型，原生聊天面板保持原样。 |
+| `make web-skin` | `TintShell-Web-Skin.zip` | [Chrome 和 Edge 扩展](WEB-SKIN.md)。用户点击扩展图标后，在 ChatGPT、Claude、Gemini 或 Microsoft Copilot 支持的桌面网页中应用。 |
+
+**选择媒体导出方式前，请检查隐私。** WezTerm 预览直接播放素材，点击下载时才在浏览器中转码。开启动效后，原样 GIF 壁纸和贴纸保留原文件，含可能存在的元数据。视频、动态 WebP 和有变换的 GIF 生成无声循环 GIF，最多取前 4 秒、32 帧，铺满与自由图层的长边分别限制为 480 和 320 像素。动图转码需要浏览器支持 `ImageDecoder`。无法读取时会报错，关闭动效后导出静态 PNG。
+
+另外三种包由 `node cli.cjs make <目标>` 从标准输入读取一份 `tintshell-scene-v1` 作品或 `tintshell-v1` 配色。只传配色时使用默认布局，无法恢复原作品的媒体。标准输出为 JSON，需按 Base64 解码 `content`。详见 [Agent 示例](AGENTS.md)。这三种包包含可执行代码，还可能含原始图片、文字、视频与音轨。静音播放和关闭动效都不会清除这些数据。生成包不会安装插件、发消息或上传作品。
+
+**English.** Choose **Use theme → Wallpaper & stickers** for the browser-built [WezTerm ZIP](TERMINAL.md#english). Plain GIFs retain their original metadata. Videos, animated WebP and transformed GIFs become silent GIF loops of up to 4 seconds or 32 frames, with a maximum long edge of 480 px for backgrounds or 320 px for positioned layers. Motion off exports still PNGs.
+
+For DeepSeek Harness, VS Code Live Chat or supported chat websites, pipe one project or palette into `node cli.cjs make dsh`, `make live-vsix` or `make web-skin`. Decode the Base64 `content` in the JSON response. Review executable code and original media, including any audio tracks, before sharing. The CLI installs nothing. See [Agent usage](AGENTS.md), [Live Chat](LIVE-VSIX.md#english) and [web skins](WEB-SKIN.md#english).
 
 ## Codex 桌面版
 
@@ -78,11 +95,11 @@
 - `palette` 生成符合 [theme.schema.json](theme.schema.json) 的可交换 JSON，供人和 Agent 共同使用。含显示名、插画标识、预览不透明度及配色。图片取色产生的标识为 custom，重新导入时使用渐变代替原始图片。
 - `card` 生成 1080 × 1350 的独立 SVG 配色卡片。使用色板重新绘制插画，无上传的原图。适合展示，继续修改使用 palette。
 
-以上格式都可以从网页下载，或将彩壳配色 JSON 传给 `node cli.cjs export <目标>`。CLI 仅写入标准输出，文件名由调用方决定。Pi 主题保存时用其 name 字段加 .json。不要用任何主题文件替换整个应用配置。
+常规主题和配色文件可以从网页下载，或将彩壳配色 JSON 传给 `node cli.cjs export <目标>`。命令输出原始内容，文件名由调用方决定。Pi 主题保存时用其 name 字段加 .json。动态插件使用上表中的 `make` 命令，WezTerm 图层在浏览器中生成。不要用任何主题文件替换整个应用配置。
 
 ## 按助手选择适配范围
 
-「更多 Agent」和 `node cli.cjs agents` 使用相同映射。直接指定助手 ID 时，CLI 按映射选择文件格式。预览是示意图，没有读取或实测本机客户端。新格式遵循下面列出的公开说明，客户端更新可能改变可用字段。
+`node cli.cjs agents` 列出常规助手与导出格式的映射。直接指定助手 ID 时，CLI 按映射选择文件格式。附加界面和动态插件另见上表。预览是示意图，没有读取或实测本机客户端。[界面核对表](UI-AUDIT.md) 标明各项模拟与已验证范围。客户端更新可能改变可用字段。
 
 ### 专用主题或配色
 

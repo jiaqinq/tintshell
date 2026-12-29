@@ -29,7 +29,7 @@
     '每种文字分别与纯色背景和面板比较，取较低值。正文目标为 4.5∶1，次要文字参考 3∶1。壁纸和透明效果会影响实际阅读。':'We show the lower contrast ratio against the solid background and panel. Aim for 4.5∶1 for body text and 3∶1 for secondary text. Wallpaper and transparency affect readability.',
     '自动调整':'Auto-adjust','应用外观':'Use theme','下载跨软件配色包（不含图片）':'Download cross-app palette bundle (no images)',
     '查看导出预览':'Export preview','下载':'Download','真实环境实测':'Verified screenshots','隔离环境中的真实窗口截图':'A real window from an isolated test environment',
-    '固定样例使用「暮色山岚」，不会随当前调色而改变。主画布为模拟排版，导出预览按目标格式显示能映射的样式。':'These screenshots use the Dusk preset and stay fixed as you edit. The canvas simulates the layout. Export preview shows styles supported by the target format.',
+    '实测使用固定的示例主题。主画布为模拟排版，导出预览按目标格式显示能映射的样式。':'Screenshots use fixed example themes. The canvas simulates the layout. Export preview shows styles supported by the target format.',
     '导出格式':'Format','当前助手':'Current agent','彩壳配色':'TintShell palette','分享卡片':'Share card','复制内容':'Copy',
     '导出内容':'File contents','彩壳配色分享卡':'TintShell palette card','查看安装步骤与可用主题包 →':'View installation steps and packages →',
     '保存带动效、组件和贴纸的完整作品 →':'Save a project with motion, styles, and stickers →','下载文件':'Download file',
@@ -47,7 +47,7 @@
     '暮色山岚':'Dusk','水墨江南':'Ink wash','深海蓝鲸':'Blue whale','抹茶山谷':'Matcha','敦煌流金':'Dunes','霓虹山城':'Neon city',
     '潮汐夜航':'Tidal Night','晨光浅滩':'Tidal Sunrise','图片取色':'From image',
     '紫藤星幕':'Wisteria Dusk','苔间晨雾':'Mosslight','霓虹兰影':'Neon Orchid','黄沙来信':'Desert Letter',
-    '极光驿站':'Aurora Station','插入图片、动图或视频':'Insert media','更换壁纸':'Set wallpaper',
+    '星轨漫游':'Orbit Walk','极光驿站':'Aurora Station','插入图片、动图或视频':'Insert media','更换壁纸':'Set wallpaper',
     '仅配色':'Palette only','完整主题':'Full theme','投稿内容':'Submission type',
     '保存配色':'Save palette','完整主题投稿':'Submit a full theme',
     '我已检查全部图层和原始媒体，确认可公开分享，并拥有分享权。':'I checked all layers and original media and have permission to share them publicly.',
@@ -147,7 +147,7 @@
       refresh();
     };
   }
-  const samples=['tidal-night','tidal-sunrise','wisteria-dusk','neon-orchid','mosslight','desert-letter','aurora-station'];
+  const samples=['tidal-night','tidal-sunrise','wisteria-dusk','neon-orchid','mosslight','desert-letter','aurora-station','orbit-walk'];
   const isSample=({author,slug})=>author==='TintShell'&&samples.includes(slug);
   globalThis.TintLang=Object.freeze({get en(){return language==='en';},get code(){return language;},set,tr,ui,label,init,tips,isSample});
 })();

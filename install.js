@@ -68,11 +68,15 @@
   }
   function mount({deliver,current,defaultOutput,help,setMode,saveDownload,toast}){
     const modal=$('#install'),chooser=$('#applyChoices'),save=$('#packageSave');
-    const samples={vscode:'docs/vscode.png',pi:'docs/pi.png'};
+    const samples={vscode:'docs/vscode.png',pi:'docs/pi.png',live:'docs/vscode-live.png',dsh:'docs/dsh-before.png',dsh2:'docs/dsh-after.png'};
     function proof(key){
       for(const btn of document.querySelectorAll('[data-proof]'))btn.setAttribute('aria-pressed',btn.dataset.proof===key);
       $('#proofImage').src=samples[key];
-      $('#proofText').textContent=key==='vscode'?
+      $('#proofText').textContent=key.startsWith('dsh')?
+        'DeepSeek Harness Web 0.4.0-rc.2 · '+(key==='dsh'?tr('拖动前，海洋壁纸。','Before dragging · Ocean wallpaper.'):tr('拖动后，沙丘壁纸。','After dragging · Dunes wallpaper.'))+tr(' 在隔离的临时工作区验证，未发送消息。',' Verified in a temporary workspace without sending prompts.'):
+        key==='live'?
+        tr('VS Code 1.151.1 · 彩壳独立聊天面板。已验证极光壁纸帧变化，未向模型发送请求。','VS Code 1.151.1 · Standalone TintShell Live Chat. Verified the animated aurora wallpaper without sending any prompts.'):
+        key==='vscode'?
         tr('VS Code 1.151.1 · 已安装彩壳 VSIX。左侧 TypeScript 文件与右侧聊天面板均为实际界面。',
           'VS Code 1.151.1 · This screenshot shows the TypeScript editor and chat panel with the TintShell VSIX installed.'):
         tr('Pi 1.12.0 · WezTerm 20240203 · Pi 已选中彩壳主题。背景和右上方的 GIF 由终端绘制。离线验证未连接模型。',
@@ -80,7 +84,7 @@
       if(!$('#proof').open)$('#proof').showModal();
     }
     for(const btn of document.querySelectorAll('[data-proof]'))btn.onclick=()=>proof(btn.dataset.proof);
-    $('#proofOpen').onclick=()=>proof(TintFormats.profiles[current().target].kind==='editor'?'vscode':'pi');
+    $('#proofOpen').onclick=()=>proof($('#preview').dataset.surfaceId==='dsh'?'dsh':TintFormats.profiles[current().target].kind==='editor'?'vscode':'pi');
     $('#useTheme').onclick=()=>open(defaultOutput());
     $('#bundleSave').onclick=()=>saveDownload(deliver('bundle'));
     function open(request){
@@ -103,8 +107,8 @@
         for(const b of chooser.children)b.setAttribute('aria-pressed',id===b.dataset.pack);
         $('#packageTitle').textContent=host?tr('WezTerm 独立外观包','Standalone WezTerm theme'):editor?tr('可安装的 VS Code 颜色主题','Installable VS Code color theme'):result.file.filename;
         $('#packageAbout').textContent=host?
-          tr('独立窗口使用这套配色。壁纸静态铺底，贴纸显示在终端文字后方。动态开关开启时，GIF 保留原动图，文字和静态图片的动效会转成循环 GIF。',
-            'A separate window shows the palette, a static wallpaper and stickers behind terminal text. With motion on, GIFs keep their frames. Animated text and image stickers become looping GIFs.'):
+          tr('独立窗口在终端文字后显示壁纸和贴纸。打开动态可播放 GIF，视频和需要变换的动图会转成循环 GIF。',
+            'The separate window layers media behind terminal text. With motion on, GIFs animate and video or transformed media become looping GIFs.'):
           editor?tr('仅含配色声明，没有扩展运行代码。可在 VS Code 及允许本地 VSIX 的兼容编辑器中安装。独立助手面板的部分颜色由应用决定。',
             'This package contains only color definitions and no extension code. It works in VS Code and compatible editors that allow local VSIX files. Some assistant panels control their own colors.'):help[id];
         const {state,shown,motion}=current();
@@ -125,8 +129,8 @@
         const wall=shown&&(state.wall||TintPalette.art[state.theme.id]);
         const count=state.stickers?.length||0;
         details.textContent=host?
-          tr((wall?'含当前壁纸':'未附壁纸')+'，贴纸 '+count+' 枚，动态'+(motion?'已开启':'已关闭')+'。动态 WebP 取静态帧。原始 GIF 不叠加旋转和位移动画。窗口比例与客户端自绘底色会影响显示。',
-            (wall?'Wallpaper included':'No wallpaper')+' · '+count+(count===1?' sticker':' stickers')+' · Motion '+(motion?'on':'off')+'. Animated WebP uses a still frame. GIFs keep their original motion without extra rotation or movement. Window proportions and app backgrounds may affect the result.'):
+          tr((wall?'含当前壁纸':'未附壁纸')+'，贴纸 '+count+' 枚，动态'+(motion?'已开启':'已关闭')+'。视频转码最多取前 4 秒、32 帧。窗口比例与客户端自绘底色会影响显示。',
+            (wall?'Wallpaper included':'No wallpaper')+' · '+count+(count===1?' sticker':' stickers')+' · Motion '+(motion?'on':'off')+'. Video conversion uses up to 4 seconds and 32 frames. Window proportions and app backgrounds may affect the result.'):
           tr('已映射　','Mapped · ')+list(result.mapped)+'\n'+tr('未映射　','Skipped · ')+list(result.skipped)+'\n'+
           tr('同一颜色可能影响多个位置。按当前助手和场景识别点选元素。主题中不含图片、权限和模型设置。',
             'One color may affect several elements. TintShell matches selected elements in the current assistant and scene. The theme excludes images, permissions and model settings.');
@@ -143,7 +147,7 @@
           save.disabled=true;save.textContent=tr('生成图层中…','Creating layers…');
           try{
             const rect=$('#canvas').getBoundingClientRect();
-            const pack=await TintLayers.create({theme:result.view.theme,wall,stickers:state.stickers||[],motion,viewportAspect:rect.width/rect.height});
+            const pack=await TintLayers.create({theme:result.view.theme,wall,wallPoster:state.wallPoster,stickers:state.stickers||[],motion,viewportAspect:rect.width/rect.height});
             if(modal.open&&$('#applyChoices [aria-pressed=true]')?.dataset.pack==='wezterm')saveDownload(pack);
           }catch(err){toast(tr('未能生成外观包。','Could not create the theme package. ')+(globalThis.TintLang?.ui?.(err.message)||err.message));}
           finally{save.disabled=false;show(id);}

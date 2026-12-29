@@ -27,7 +27,7 @@ async function verify(browser,folder){
  assert.notDeepEqual(frame,await area.screenshot());
  await click('#motion');
  assert.equal(await g('#motion').getAttribute('aria-pressed'),'false');
- await g('#effort').fill('3');
+ await click('#modelMenu');await g('#effort').fill('3');
  assert.equal(await g('#effortText').innerText(),'极高');
  await click('#access');await click('[data-policy="1"]');
  assert.equal(await g('#access span').innerText(),'编辑工作区');

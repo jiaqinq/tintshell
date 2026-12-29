@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="terminal-preview.css">
 <link rel="stylesheet" href="editor-preview.css">
 <link rel="stylesheet" href="codex-preview.css">
+<link rel="stylesheet" href="interaction.css">
 <link rel="stylesheet" href="studio.css">
 <link rel="stylesheet" href="delivery.css">
 <link rel="stylesheet" href="lang.css">
@@ -66,6 +67,7 @@
 <div class="fitBar">
 <div class="seg"><button id="designView" aria-pressed="true">设计稿</button><button id="nativeView" aria-pressed="false">导出预览</button></div>
 <span id="fitLabel"></span>
+<button id="evidence"></button>
 <button id="proofOpen">实测截图</button>
 <button id="useTheme" class="btn"><i data-icon="download"></i>应用到软件</button>
 </div>
@@ -78,9 +80,11 @@
 <div class="bar"><div class="dots"><b></b><b></b><b></b></div><strong id="client"></strong><i data-icon="panels"></i></div>
 <div id="preview"></div>
 <div id="simControls">
+<button id="modelMenu" aria-expanded="false"></button>
+<div id="effortTray">
 <label for="effort"><i data-icon="sparkle"></i><span>推理强度</span></label>
 <input id="effort" type="range" min="0" max="3" step="1" aria-label="预览推理强度">
-<output for="effort" id="effortText"></output>
+<output for="effort" id="effortText"></output></div>
 <button id="access" aria-expanded="false" aria-controls="accessMenu" title="预览权限样式"><i data-icon="shield"></i><span>仅查看</span><i data-icon="down"></i></button>
 <div id="accessMenu" hidden>
 <strong>权限设置 · 模拟</strong><p>只预览外观，不会授予权限。</p>
@@ -121,6 +125,7 @@
 <div id="partFields"></div>
 </div>
 <div id="stickersPane" class="inspectorPane" hidden></div>
+<button id="reactionOpen" class="btn"></button>
 <button class="btn" id="projectOpen"><i data-icon="bookmark"></i>作品存取</button>
 </aside>
 </main>
@@ -152,6 +157,7 @@
 </dialog>
 <dialog id="install">
 <div class="line"><h2 id="installTitle">应用外观</h2><button class="square close" aria-label="关闭"><i data-icon="close"></i></button></div>
+<button class="btn" id="dynamicOpen"></button>
 <div id="applyChoices" class="seg"></div>
 <h3 id="packageTitle"></h3>
 <p id="packageAbout"></p>
@@ -163,9 +169,9 @@
 </dialog>
 <dialog id="proof">
 <div class="line"><h2>真实环境实测</h2><button class="square close" aria-label="关闭"><i data-icon="close"></i></button></div>
-<div class="seg"><button data-proof="vscode">VS Code</button><button data-proof="pi">Pi + WezTerm</button></div>
+<div class="seg"><button data-proof="dsh">DSH ①</button><button data-proof="dsh2">DSH ②</button><button data-proof="vscode">VS Code</button><button data-proof="live">Live Chat</button><button data-proof="pi">Pi + WezTerm</button></div>
 <p id="proofText"></p><img id="proofImage" alt="隔离环境中的真实窗口截图">
-<p>固定样例使用「暮色山岚」，不会随当前调色而改变。主画布为模拟排版，导出预览按目标格式显示能映射的样式。</p>
+<p>实测使用固定的示例主题。主画布为模拟排版，导出预览按目标格式显示能映射的样式。</p>
 </dialog>
 <dialog id="delivery">
 <div class="line"><h2>导出主题</h2><button class="square close" aria-label="关闭"><i data-icon="close"></i></button></div>
@@ -183,6 +189,7 @@
 <dialog id="chooser">
 <div class="line"><h2>选择 Agent</h2><button class="square close" aria-label="关闭"><i data-icon="close"></i></button></div>
 <p>预览使用模拟内容。编辑器或终端配色仅影响宿主支持的区域，助手自绘界面可能保持原样。</p>
+<div class="specialClients"><button data-surface="dsh" class="btn">DeepSeek Harness</button><button data-surface="chatgpt" class="btn">ChatGPT</button></div>
 <input type="search" id="agentSearch" aria-label="搜索 Agent" placeholder="搜索名称，例如 Cursor、Kimi、OpenCode">
 <div id="choices"></div>
 </dialog>
@@ -200,6 +207,7 @@
 <p id="paletteNote">文件包含署名、改编来源、主题名、八个色值和预览设置。请检查主题名和署名，不要填写隐私信息。此处只下载文件，不会上传或公开。</p>
 <section id="fullNote" hidden>
 <p id="mediaWarning"></p>
+<label id="shareReaction" hidden><input type="checkbox" id="includeReaction"><span></span></label>
 <label><input type="checkbox" id="rights">我已检查全部图层和原始媒体，确认可公开分享，并拥有分享权。</label>
 </section>
 <div class="buttons"><a href="https://github.com/jiaqinq/tintshell/tree/main/community" target="_blank" rel="noopener noreferrer">去 GitHub 投稿 ↗</a><button id="contribute" class="btn primary">下载投稿 JSON</button></div>
@@ -233,6 +241,12 @@
 <script src="ambience.js"></script>
 <script src="stickers.js"></script>
 <script src="studio.js"></script>
+<script src="reaction.js"></script>
+<script src="audit.js"></script>
+<script src="dsh-pack.js"></script>
+<script src="live-vsix.js"></script>
+<script src="web-skin.js"></script>
+<script src="interaction.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

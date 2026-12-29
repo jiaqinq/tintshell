@@ -1,6 +1,8 @@
 'use strict';
 const assert = require('node:assert/strict');
 const test = require('node:test');
+const vm = require('node:vm');
+const {render} = require('../build.cjs');
 const {members, action} = require('./web-skin-browser.cjs');
 for (const file of ['palette','studio','stickers','zip','web-skin']) require('../'+file+'.js');
 
@@ -26,6 +28,36 @@ test('MV3 manifest scopes decorative shell to four origins and has no automatic 
   assert.match(manifest.content_security_policy.extension_pages,/connect-src 'self'/);
   assert.doesNotMatch(files['layer.html'].toString(),/data:|<script>|https?:|media\/|onload=/);
   assert.ok(files[manifest.background.service_worker]);
+});
+
+test('the single-file designer keeps layer tags inert until the extension is unpacked', () => {
+  const html = render();
+  assert.doesNotMatch(html, /<(?:script|link)\b[^>]*\b(?:src|href)=["']layer\.(?:js|css)["']/i);
+  const sources = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)]
+    .map(match=>match[1]).filter(source=>source.includes('globalThis.TintWebSkin ='));
+  assert.equal(sources.length,1);
+  assert.doesNotMatch(sources[0],/<(?:link|script)\b/i);
+  const isolated = {TintPalette,TintStudio,TintStickers,TintZip,Uint8Array,TextDecoder,atob};
+  vm.runInNewContext(sources[0],isolated);
+  const packed = members(isolated.TintWebSkin.build(project()).content);
+  const original = build();
+  for(const file of ['worker.js','theme.css','layer.html','layer.js','layer.css','layers.json']){
+    assert.deepEqual(packed[file],original[file],file);
+  }
+  const shell = packed['layer.html'].toString();
+  assert.match(shell,/<link rel="stylesheet" href="layer\.css">/);
+  assert.match(shell,/<script src="layer\.js" defer><\/script>/);
+  assert.equal(shell.match(/<script\b/gi).length,1);
+  assert.doesNotMatch(shell,/\\x3c|&lt;|<em>/);
+  const csp = JSON.parse(packed['manifest.json']).content_security_policy.extension_pages;
+  const directives = new Map(csp.split(';').map(s=>s.trim().split(/\s+/,2)));
+  for (const key of ['script-src','style-src','img-src','media-src','connect-src']) {
+    assert.equal(directives.get(key),"'self'",key);
+  }
+  for (const key of ['default-src','object-src','base-uri','form-action']) {
+    assert.equal(directives.get(key),"'none'",key);
+  }
+  assert.doesNotMatch(csp,/unsafe-|https?:|data:|blob:|\*/);
 });
 
 test('the ZIP has local assets, inert text and only the visual parts of a scene', () => {

@@ -36,6 +36,7 @@ module.exports = {members, action};
 
 const site = 'https://test-page.invalid/';
 const extension = 'https://test-package.invalid/';
+const designer = 'https://test-designer.invalid/';
 const pages = [
   ['chatgpt.com','<div data-message-author-role="user">Hello</div><div data-message-author-role="assistant">Reply</div><div id="prompt-textarea" contenteditable="true"></div>'],
   ['claude.ai','<div data-testid="user-message">Hello</div><div class="font-claude-response">Reply</div><div class="ProseMirror" contenteditable="true"></div>'],
@@ -88,16 +89,18 @@ function clip(images) {
 }
 
 async function run(browser) {
-  for (const file of ['palette','studio','stickers','zip','web-skin']) require('../'+file+'.js');
+  const html = require('../build.cjs').render();
   const context = await browser.newContext({offline:true,serviceWorkers:'block',reducedMotion:'no-preference'});
   const errors = [];
-  let fixture = '', files;
+  let fixture = '', files, blockFrame = false, packageRequests = 0;
   await context.route('**/*', async route => {
     const url = route.request().url();
+    if (url === designer) return route.fulfill({contentType:'text/html',body:html});
     if (url === site) return route.fulfill({contentType:'text/html',body:fixture,
-      headers:{'Content-Security-Policy':"default-src 'none'; frame-src "+extension}});
+      headers:{'Content-Security-Policy':"default-src 'none'; frame-src "+(blockFrame?"'none'":extension)}});
     const name = url.startsWith(extension) && url.slice(extension.length);
     if (name && files && Object.hasOwn(files,name)) {
+      packageRequests++;
       const mime = {html:'text/html',js:'text/javascript',css:'text/css',json:'application/json',
         gif:'image/gif',webm:'video/webm',jpeg:'image/jpeg'}[name.split('.').pop()];
       const csp = JSON.parse(files['manifest.json']).content_security_policy.extension_pages;
@@ -115,14 +118,19 @@ async function run(browser) {
   const page = await context.newPage();
   page.setDefaultTimeout(5000);
   page.on('pageerror',e=>errors.push(e.message));
-  page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+  let blockedNotice = false;
+  page.on('console',m=>{
+    if(m.type()!=='error')return;
+    if(blockFrame && m.text().includes("frame-src 'none'"))blockedNotice=true;
+    else errors.push(m.text());
+  });
   page.on('requestfailed',r=>errors.push(r.url()+' '+r.failure()?.errorText));
   fixture='<!doctype html><body></body>';
   await page.goto(site);
   const {images,poster} = await (await isolated(page)).evaluate('('+frames.toString()+')()');
   const video=clip(images);
   const doc = {
-    format:'tintshell-scene-v1',theme:TintPalette.presets[0],motion:true,shown:true,
+    format:'tintshell-scene-v1',theme:require('../palette.js').presets[0],motion:true,shown:true,
     wall:'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==',wallPoster:poster,
     stickers:[
       {kind:'video',value:video,poster,size:20,x:80,y:20,angle:0,opacity:100,flipX:true},
@@ -130,8 +138,16 @@ async function run(browser) {
     ],
     parts:{ask:{color:'#fedcba'},answer:{color:'#cffeda'},input:{color:'#9cacfc'},code:{color:'#12abef'}}
   };
-  files = members(TintWebSkin.build(doc).content);
-  for (const [host, chat] of pages) {
+  // Package from the bundled designer after a real HTML parser has processed
+  // the script and stylesheet boundaries. Opening tags must never leak out.
+  await page.goto(designer);
+  assert.equal(await page.locator('script[src],link[rel="stylesheet"]').count(),0);
+  const packed = await page.evaluate(input=>Array.from(TintWebSkin.build(input).content),doc);
+  files = members(packed);
+  assert.match(files['layer.html'].toString(),/<script src="layer\.js" defer><\/script>/);
+  console.log('OK: single-file designer exported the extension without leaking resource tags');
+  for (const [host, chat, blocked=false] of [...pages,[...pages[0],true]]) {
+    blockFrame = blocked;
     const origin = 'https://'+host;
     fixture = '<!doctype html><meta charset="utf-8"><main>'+chat+
       '<pre><code>hello()</code></pre><button data-testid="send-button">Send</button></main>';
@@ -162,11 +178,26 @@ async function run(browser) {
     });
     const colors = () => page.locator('main>*,main code').evaluateAll(nodes=>nodes.map(node=>getComputedStyle(node).color));
     const before = await colors();
+    const priorRequests = packageRequests;
     assert.equal(await click(origin+'/'), 'ON', host);
     assert.deepEqual((await colors()).slice(0,4),['rgb(254, 220, 186)','rgb(207, 254, 218)','rgb(156, 172, 252)','rgb(18, 171, 239)']);
     const layer = page.locator('.tintshell-decoration');
     assert.equal(await layer.evaluate(node=>getComputedStyle(node).pointerEvents),'none');
     assert.equal(await layer.evaluate(node=>node.inert && node.shadowRoot===null),true);
+    if (blocked) {
+      // The host disallows all frames. Keep the CSS usable, never retry or
+      // bypass the denial and remove the CSS when the action is clicked again.
+      await page.locator('[contenteditable]').fill('still usable');
+      await page.locator('button').click();
+      assert.ok(blockedNotice);
+      assert.equal(packageRequests,priorRequests);
+      assert.equal(await click(origin+'/'),'');
+      assert.deepEqual(await colors(),before);
+      assert.equal(await layer.count(),0);
+      await session.detach();
+      console.log('OK: strict frame-src policy blocked media. Styling and removal still work.');
+      continue;
+    }
     const frame = page.frame({url:extension+'layer.html'}) ||
       await page.waitForEvent('framenavigated', f=>f.url()===extension+'layer.html');
     await frame.waitForFunction(()=>document.querySelector('video')?.currentTime>0).catch(async err=>{

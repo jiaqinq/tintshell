@@ -236,6 +236,58 @@
 .tt-shell .tt-user { color: var(--accent) }
 .tt-shell .tt-result { padding: .65em 1.25ch; background: var(--face); border-left: 2px solid var(--tt-line) }
 
+/* Host-terminal clients keep their own navigation, tool and composer layout. */
+.tt-copilot { flex-direction: row; padding: 0; gap: 0 }
+.tt-copilot-main { flex: 1; display: flex; flex-direction: column; gap: .8em; padding: .9em var(--tt-space) }
+.tt-copilot-main > .tt-row { border-bottom: 1px solid var(--hair); padding-bottom: .6em }
+.tt-copilot .tt-user, .tt-copilot .tt-prompt { padding: .55em 1.3ch; background: var(--face) }
+.tt-copilot .tt-prompt { border-color: var(--accent) }
+.tt-copilot .tt-answer .tt-glyph, .tt-copilot .tt-file .tt-glyph { color: var(--success) }
+.tt-sessions { display: none }
+@container tui (min-width: 610px) {
+  .tt-sessions {
+    display: flex; flex-direction: column; gap: .85em; order: -1;
+    width: 24%; padding: 1em 1ch; background: var(--face); border-right: 1px solid var(--hair);
+    color: var(--muted); font-size: .9em;
+  }
+  .tt-sessions b { color: var(--accent); padding: .35em .55ch; background: var(--tt-tint); font-weight: 500 }
+}
+.tt-cursor-head { border-left: 2px solid var(--text); padding-left: 1.2ch }
+.tt-cursor .tt-user { background: var(--face); padding: .35em 1ch }
+.tt-cursor .tt-result { margin: 0; border-left: 1px solid var(--tt-line); padding-inline: 1.6ch }
+.tt-cursor .tt-prompt { padding: .7em 1.2ch; border: 1px solid var(--tt-line); border-radius: .45em }
+.tt-cursor .tt-prompt .tt-glyph { color: var(--accent) }
+.tt-gateway { border-bottom: 1px solid var(--hair); padding-block: .3em .65em }
+.tt-gateway strong, .tt-openclaw .tt-row:first-child { color: var(--syntax) }
+.tt-openclaw .tt-user { align-self: flex-end; background: var(--face); padding: .5em 1.4ch }
+.tt-openclaw .tt-result { margin: 0; padding: .55em 1ch; background: var(--tt-tint) }
+.tt-openclaw .tt-foot .tt-row { margin-top: .2em }
+.tt-openclaw .tt-prompt { margin-top: .45em; border-block-color: var(--accent) }
+.tt-factory { font-size: 1.12em; letter-spacing: .03em }
+.tt-factory .tt-glyph { font-size: 1.2em; color: var(--syntax); text-shadow: 0 -.25em var(--accent) }
+.tt-droid .tt-user { color: var(--syntax) }
+.tt-droid .tt-file .tt-glyph { color: var(--success) }
+.tt-droid .tt-result pre { padding-left: 2ch; border-left: 1px solid var(--hair) }
+.tt-droid .tt-prompt { padding-inline: 1ch; background: var(--tt-tint); border-bottom: 0 }
+.tt-droid .tt-foot .tt-row { padding-inline: 1ch; border-top: 1px solid var(--tt-line); padding-top: .4em }
+.tt-goose .tt-intro .tt-sub { color: var(--muted); margin-top: .35em }
+.tt-goose .tt-user .tt-glyph, .tt-goose .tt-prompt .tt-glyph { color: var(--success) }
+.tt-goose .tt-result { margin-left: 0; padding-block: .5em; border-block: 1px solid var(--hair) }
+.tt-goose .tt-file strong { color: var(--syntax) }
+.tt-goose .tt-foot { margin: 0 }
+.tt-goose .tt-prompt { border: none; padding-top: .28em }
+.tt-amp > .tt-row:first-child strong { color: var(--accent); font-size: 1.32em; letter-spacing: -.06em }
+.tt-amp .tt-user { border-left: 3px solid var(--accent); padding: .55em 1ch; background: var(--face) }
+.tt-amp .tt-file { color: var(--syntax) }
+.tt-amp .tt-prompt { padding-inline: 1.6ch; border: 1px solid var(--accent); border-radius: .36em }
+.tt-crush { padding: 0; gap: 0 }
+.tt-crush-head { margin-inline: var(--tt-space); padding-block: .6em; border-bottom: 1px dashed var(--tt-line) }
+.tt-crush-head strong { color: var(--accent); letter-spacing: .24em }
+.tt-crush .tt-rail { border-left: 1px solid var(--hair) }
+.tt-crush .tt-center .tt-user { border-left-color: var(--syntax) }
+.tt-crush .tt-center .tt-prompt { border: 1px solid var(--accent); border-radius: .6em; padding: .6em 1.25ch }
+.tt-crush .tt-center .tt-file { color: var(--success); border: none }
+
 @container tui (max-width: 490px) {
   .tt-screen { padding-block: .89em; gap: .7em }
   .tt-v1, .tt-v2 { padding: 0; gap: 0 }
@@ -262,3 +314,4 @@
   .tt-screen:not(.tt-v1, .tt-v2), .tt-center { gap: .64em; padding-block: .82em }
   .tt-screen .tt-prompt { padding-block: .46em }
 }
+.tt-screen:is(.tt-crush,.tt-copilot) { padding: 0; gap: 0 }

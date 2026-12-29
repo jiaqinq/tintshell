@@ -55,7 +55,7 @@
           user('❯') + reply('●') +
           result(mark('●') + '<strong>' + (edit ? 'Update' : 'Write') + '</strong>(' + path + ')' +
             '<span class="tt-branch">⎿</span>') +
-          footer(prompt('❯'), row(shortcuts, wide('shift+tab to cycle modes'))));
+          footer(prompt('❯',tr('输入 /help 查看帮助','Try /help for help')), row(shortcuts, wide('shift+tab to cycle modes'))));
 
       case 'terminal':
         return page('codex',
@@ -64,7 +64,7 @@
           '<div class="tt-wide">' + dim('directory') + 'demo</div></div>' +
           user('›') + reply('•') +
           result(mark('•') + (edit ? 'Edited ' : 'Added ') + path) +
-          footer(prompt('›', tr('继续描述任务', 'Describe the next step')), row(context, shortcuts)));
+          footer(prompt('›', tr('继续描述任务', 'Describe the next step')), row(context, wide('/status   ') + shortcuts)));
 
       case 'gemini':
         return page('gemini',
@@ -73,7 +73,7 @@
           result('<span class="tt-good">✓</span> <strong>' + (edit ? 'Edit' : 'WriteFile') +
             '</strong>  ' + path) +
           footer(prompt('&gt;', tr('输入消息，或用 @ 引用文件', 'Type a message or use @ for files')),
-            row('<b>demo</b> (main)', wide('auto  ·  ') + 'Gemini')));
+            row('<b>demo</b> (main)', wide('/tools  ·  ') + 'Gemini')));
 
       case 'qwen':
         return page('qwen',
@@ -107,7 +107,7 @@
           row('<strong>Kimi Code</strong>', dim('demo  /  main')) +
           user('●') + reply('') + result(mark('↳') + action + '  ' + path) +
           footer(prompt('›', tr('继续输入，@ 引用文件', 'Ask a follow-up or use @ for files')),
-            row('<strong>Kimi</strong>' + wide('  ·  /model'), '<b>Always Ask</b>')));
+            row('<strong>Kimi</strong>' + wide('  ·  /model'), wide('shift+tab  plan  ·  ')+'<b>Always Ask</b>')));
 
       case 'aider':
         return page('aider',
@@ -115,7 +115,7 @@
           '<div class="tt-sub">' + wide('Git repo: .git<br>') + 'Repo-map: 1024 tokens</div></div>' +
           user('&gt;') + reply('') +
           result(path, '<div class="tt-sub">Applied edit to ' + file + '</div>') +
-          footer('<div class="tt-attachment">' + file + '</div>' + prompt('&gt;')));
+          footer('<div class="tt-attachment">' + file + '</div>' + prompt('&gt;', tr('/add 添加文件 · /diff 查看修改','/add files · /diff changes'))));
 
       case 'pi':
         return page('pi',
@@ -130,22 +130,71 @@
           '<div class="tt-intro">' + row('<strong>Hermes Agent</strong>', 'demo  ·  main') + '</div>' +
           user('❯') + '<div class="tt-envelope"><div class="tt-legend">Hermes</div>' +
           reply('') + result(mark('┊') + (edit ? 'patch' : 'write_file') + '  ' + path) + '</div>' +
-          footer(prompt('❯'), row('<strong>demo</strong>' + wide('  ·  main'), '6% context')));
+          footer(prompt('❯',tr('/help 查看命令','/help for commands')), row('<strong>demo</strong>' + wide('  ·  main'), '6% context')));
 
-      default: {
-        const [symbol, hint] = ({
-          'copilot-cli': ['❯', '/settings'],
-          'cursor-cli': ['→', '/model'],
-          openclaw: ['›', 'agent main · session main'],
-          droid: ['>', '/help'],
-          goose: ['❯', 'goose'],
-          amp: ['>', 'amp'],
-          crush: ['›', 'crush']
-        })[target] || ['›', '/help'];
-        return page('shell', row('<strong>' + name + '</strong>', 'demo  ·  main') +
-          user(escape(symbol)) + reply('•') + result(path) +
-          footer(prompt(escape(symbol), tr('继续输入…', 'Continue…')), row(hint, wide('main'))));
+      case 'copilot-cli': {
+        const sidebar = '<div class="tt-sessions"><strong>Sessions</strong><div>demo</div>' +
+          '<b>● ' + file + '</b><div>+ New session</div></div>';
+        const transcript = '<div class="tt-copilot-main">' +
+          row('<strong>GitHub Copilot</strong>', 'demo  /  main') +
+          user('❯') + reply('●') + result(mark('✓') + action + '  ' + path) +
+          footer(prompt('❯', tr('输入 / 查看命令','Type / for commands')),
+            row('<b>Auto</b>  ·  /model', wide('ctrl+x h  sessions'))) + '</div>';
+        return page('copilot', transcript + sidebar);
       }
+
+      case 'cursor-cli':
+        return page('cursor',
+          '<div class="tt-cursor-head">' + row('<strong>Cursor Agent</strong>', 'demo  ·  main') +
+          '<div class="tt-sub">' + dim('Agent   /plan   /ask') + '</div></div>' +
+          user('→') + reply('') + result('<span class="tt-good">●</span>  ' + action + '  ' + path) +
+          footer(prompt('→', tr('输入后续任务…','Ask a follow-up…')),
+            row('<b>Agent</b>' + wide('  ·  /model'), '/help')));
+
+      case 'openclaw':
+        return page('openclaw',
+          '<div class="tt-gateway">' + row('<strong>openclaw tui</strong>'+wide('  ws://demo.invalid'), 'agent main · session main') + '</div>' +
+          user('') + reply('') + result(mark('✓') + (edit?'edit':'write') + '  ' + path) +
+          footer(row('<span class="tt-good">connected</span>  |  idle') +
+            row('agent main | session main' + wide(' | Sonnet | think low'), '8k/128k') +
+            prompt('', tr('输入消息，/session 切换会话','Message · /session to switch'))));
+
+      case 'droid':
+        return page('droid',
+          '<div class="tt-factory">' + mark('▰') + '<strong>Droid</strong>' + dim('   /   demo') + '</div>' +
+          user('&gt;') + reply('●') + result(mark('✓') + '<strong>' + (edit?'Edit':'Create') + '</strong>  ' + path) +
+          footer(prompt('&gt;', tr('描述要完成的任务','What would you like to build?')),
+            row('<b>Normal</b>' + wide('  ·  Auto Off'), 'shift+tab  Spec')));
+
+      case 'goose':
+        return page('goose',
+          '<div class="tt-intro">' + mark('$') + 'goose session -n demo' +
+          '<div class="tt-sub">starting session  <strong>demo</strong>' + wide('  ·  working directory: ./demo') + '</div></div>' +
+          user('❯') + reply('') + result('<strong>text_editor</strong>  |  developer' +
+            '<div class="tt-sub">' + dim('path: ') + path + '</div>') +
+          footer(prompt('❯', tr('/help 查看可用命令','/help for commands'))));
+
+      case 'amp':
+        return page('amp',
+          row('<strong>amp</strong>  /  ' + dim('demo'), 'Thread  ·  ' + file) +
+          user('›') + reply('') + result(mark('↳') + (edit?'edit_file':'create_file') + '  ' + path) +
+          footer(prompt('', tr('输入消息或拖入图片','Message or drop an image')),
+            row('<b>ctrl+o</b>  commands', wide('alt+t  expand tools'))));
+
+      case 'crush':
+        return page('crush',
+          '<div class="tt-crush-head">' + row('<strong>CRUSH</strong>', 'demo  /  main') + '</div>' +
+          '<div class="tt-session"><div class="tt-center">' +
+          user('') + reply('◆') + result('<strong>' + action + '</strong>  ' + path) +
+          footer(prompt('›', tr('继续会话…','Continue session…')),
+            row('<b>ctrl+p</b>  commands', 'ctrl+l  models')) +
+          '</div><div class="tt-rail"><strong>Model</strong>Sonnet<strong>Context</strong>6% used' +
+          '<strong>Files</strong><span class="tt-good">' + file + '</span></div></div>');
+
+      default:
+        return page('shell', row('<strong>' + name + '</strong>', 'demo  ·  main') +
+          user('›') + reply('•') + result(path) +
+          footer(prompt('›', tr('继续输入…', 'Continue…')), row('/help', wide('main'))));
     }
   }
   globalThis.TintTerminal = Object.freeze({ render });

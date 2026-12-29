@@ -22,7 +22,7 @@ function run(args, input = '', expected = 0) {
   const label = args.join(' ');
   try {
     const result = spawnSync(process.execPath, [cli, ...args], {
-      cwd, encoding: 'utf8', input, env, windowsHide: true, timeout: 10000
+      cwd, encoding: 'utf8', input, env, windowsHide: true, maxBuffer: 8*1024*1024, timeout: 10000
     });
     assert.ifError(result.error);
     assert.deepEqual(readdirSync(cwd), [], label + ' wrote files');

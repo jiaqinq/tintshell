@@ -1,6 +1,8 @@
 # TintShell Agent 接口
 
-在此目录使用 Node.js 22 即可。运行程序无需安装依赖、启动服务或连接任何已安装的 Agent。开发、验证和演示只使用本项目样例及用户明确提供的配色，禁止探测、启动、安装、修改本机已有 Agent 及其配置、插件、认证或会话。不要自动应用主题、注册工具、发布或代用户投稿。
+在此目录使用 Node.js 22 即可。运行程序无需安装依赖、启动服务或连接任何已安装的 Agent。开发、验证和演示只使用本项目样例及用户明确提供的配色或作品，禁止探测、启动、安装、修改本机已有 Agent 及其配置、插件、认证或会话。不要自动应用主题、注册工具、发布或代用户投稿。
+
+Use Node.js 22 from this directory. Work only with project samples or explicitly supplied palettes and scenes. Leave installed agents, plugins, credentials, settings and conversations untouched. Generate files only. Do not install extensions, apply themes or publish submissions automatically.
 
 ## 直接使用
 
@@ -11,6 +13,10 @@ Use `gallery` to discover entries with a `sceneFile`. The `scene <slug>` command
 在命令前添加 `--lang zh` 或 `--lang en`，可选择帮助、内置主题显示名及预览语言。命令、格式 ID 和 JSON 字段名保持不变。
 
 Use `node cli.cjs --lang en --help` or `node cli.cjs --lang zh --help` for localized help. Apply the flag before each command in a pipeline. IDs and JSON keys are language independent.
+
+`node cli.cjs agents` 的 `layouts` 含 40 条中英可切换的预览说明和参考链接。`mediaPackages` 列出能用 `make` 生成的动态包。参考链接是资料地址，无需联网读取。
+
+The `layouts` object lists 40 localized preview notes and reference URLs. Use the keys in `mediaPackages` with `make`. No reference URL needs to be fetched.
 
 ```sh
 node cli.cjs --help
@@ -39,7 +45,7 @@ if (report.ok) {
 
 ## 命令约定
 
-- 无需对话或确认。程序从命令参数或标准输入接收配色，不搜索本机路径。输入为单份 UTF-8 JSON，允许 BOM，最多 32 KiB。推荐通过进程参数数组和 stdin 传递用户数据，避免拼接命令。
+- 程序无交互提示，不搜索本机路径。标准输入为单份 UTF-8 JSON，允许 BOM。常规配色命令上限 32 KiB，`make` 输入上限 40 MiB。推荐通过进程参数数组和 stdin 传递用户数据，避免拼接命令。
 - `list` 返回预设与导出标识。`create <id>` 基于预设创建。`edit` 从标准输入读取配色。两者都可选传 `--name`、`--opacity` 和 `--bg` 等八个颜色。颜色须为六位十六进制并带井号。名称最多 28 个 Unicode 码点。预览不透明度为 40 到 100 的整数。
 - `check` 输出 JSON。退出码 0 表示通过，1 表示某些色值对比度偏低。检查比较纯色背景和面板，取较低比值。文字目标 4.5，次要文字参考 3。不要据此保证所有实际界面都符合无障碍规范。`fix` 返回调整过的配色，保留原始输入便于用户比较。
 - `export <target>` 输出原始内容。`codex`、`terminal`、`claude`、`gemini`、`pi` 对应五种客户端。`vscode`、`windows-terminal`、`css` 对应宿主配色。`palette` 是可编辑 JSON，`card` 是用于分享的 SVG。`preview` 单独生成预载此主题的离线 HTML。各格式限制见 FORMATS.md。
@@ -59,11 +65,11 @@ node site.cjs
 
 ## 适配范围发现
 
-先用 `agents` 发现可选的助手与导出格式。社区及常规命令使用 `tintshell-v1` 配色。唯有 `make` 还可以读取用户主动交付的 `tintshell-scene-v1` 完整作品，限 40 MiB。它忽略壁纸、贴纸、权限和模型参数，只转换支持的外观字段。不要将完整作品作为配色投稿。
+先用 `agents` 发现常规助手与配色格式。`export` 读取 `tintshell-v1` 配色。`make` 还可以读取用户主动交付的 `tintshell-scene-v1` 完整作品。常规主题、`vsix` 和 `bundle` 只转换支持的外观字段，忽略壁纸、贴纸、权限和模型参数。下方三种动态包会携带媒体。不要把完整作品当作配色投稿。
 
 使用 `node cli.cjs make claude`、`node cli.cjs make vsix` 或 `node cli.cjs make bundle`，从标准输入提供 JSON。输出对象包含 `filename`、`encoding`（utf8 或 base64）和 `content`。可用 Node 的 `Buffer.from(result.content, result.encoding)` 解码。单格式结果的 `mapped` 和 `skipped` 分别列出采用与未采用的组件属性。跨软件 ZIP 在 index.json 中记录每个格式的结果。早期作品缺少 bindings 时仅采用命名组件，在网页打开后重新保存可补全当前场景的点选映射。
 
-以独占创建方式把交付文件保存在工作区。不要运行应用、修改配置或替用户安装。另有可选的 WezTerm 图层包由用户在网页中主动生成，可能包含个人图片。真实窗口的复核只使用 GitHub 托管的临时环境和公开的合成样例。
+以独占创建方式把交付文件保存在工作区。不要运行应用、修改配置或替用户安装。真实窗口的复核只使用 GitHub 托管的临时环境和公开的合成样例。
 
 调用 `node cli.cjs agents` 或读取站点的 [catalog.json](https://jiaqinq.github.io/tintshell/catalog.json) 获取 profiles 和 targets。按 profiles 中的 kind 告知用户实际范围。
 
@@ -80,3 +86,40 @@ node cli.cjs create ink | node cli.cjs export copilot-cli --host iterm2
 ```
 
 格式和版本说明见 [FORMATS.md](FORMATS.md)。有多个版本时请按用户已知的使用环境选择，无法确定时交付带标注的候选导出，不探测本机。
+
+## 动态包 · Motion packages
+
+以下三种命令只从 **stdin** 读取一份配色或作品，不接受输入文件路径、URL 或投稿外壳。要保留媒体，使用 `scene <slug>` 输出或用户提供的 `.scene.json` 字节。只有配色时可使用 `create` 或 `pick` 的输出。CLI 会使用默认布局，并按需读取仓库内置插画。
+
+Each command below reads one UTF-8 JSON document from **stdin**, up to 40 MiB. Use `tintshell-scene-v1` for embedded media or `tintshell-v1` for a palette and default layout. Supply the document itself. File paths, URLs and submission envelopes are invalid input.
+
+| 命令 · Command | 文件 · File | 用途 · Scope |
+| --- | --- | --- |
+| `node cli.cjs make dsh` | `tintshell-dsh.zip` | [DeepSeek Harness](DSH.md) 输入区外观滑块 · Input dock appearance slider |
+| `node cli.cjs make live-vsix` | `tintshell-live-chat.vsix` | [VS Code 独立动态聊天面板](LIVE-VSIX.md) · Separate VS Code chat panel |
+| `node cli.cjs make web-skin` | `TintShell-Web-Skin.zip` | [Chrome、Edge 网页皮肤](WEB-SKIN.md) · Click-to-apply browser extension |
+
+输出为含 `format`、`filename`、`mime`、`encoding` 和 `content` 的 JSON。用 `base64` 解码后再写二进制文件。以下示例在内存中传递作品，只将选中的包写入尚不存在的文件。可将 `target` 改为表中另外两个目标。
+
+The result is JSON with a Base64 payload. Keep the input and output out of logs. The example pipes a reviewed project through memory and writes just the selected package with exclusive creation. Change `target` to choose another package.
+
+```js
+const {execFileSync} = require('node:child_process')
+const {writeFileSync} = require('node:fs')
+const run = (args, input) => execFileSync(process.execPath, ['cli.cjs', ...args], {
+  input, maxBuffer: 96 * 1024 * 1024, windowsHide: true
+})
+const target = 'dsh'
+const scene = run(['scene', 'aurora-station'])
+const result = JSON.parse(run(['make', target], scene))
+if (result.format !== target || result.encoding !== 'base64') throw Error('Unexpected package')
+writeFileSync(result.filename, Buffer.from(result.content, 'base64'), {flag:'wx'})
+```
+
+**隐私与执行边界。** 这三种包包含可执行扩展代码，还可能保留完整的图片、贴纸文字、原视频和音轨。关闭动态或静音播放仍可能保留原件。生成过程不会联系模型。Live Chat 安装后由用户主动发送消息时才会请求使用所选 Copilot 模型。不要替用户发送消息、安装、加载、公开或上传这些包。需要纯配色时选 `make vsix` 或 `make bundle`。
+
+**Privacy and execution.** These packages include executable code and may retain original images, sticker text, video and audio tracks, even with motion or sound disabled. Generation makes no model calls. Installed Live Chat can contact the selected Copilot model when a user sends a message. Leave installation and sending to the user. Use `make vsix` or `make bundle` for color-only output.
+
+[WezTerm 图层包](TERMINAL.md) 由用户点击网页下载时离线生成。原样 GIF 保留元数据。视频、动态 WebP 和需变换的 GIF 最多转换前 4 秒、32 帧为无声 GIF。关动态仅导出 PNG。CLI 不提供这项转码。
+
+The [WezTerm ZIP](TERMINAL.md#english) uses browser-only conversion at download time. Unchanged GIFs retain metadata. Videos, animated WebP and transformed GIFs become silent loops of up to 4 seconds or 32 frames. Turning motion off produces PNGs only.

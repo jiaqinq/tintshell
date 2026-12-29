@@ -19,7 +19,7 @@ const targets=Object.keys(formats.labels);
 const presetIds=palette.presets.map(t=>t.id);
 const options=['name','opacity',...palette.keys];
 const describe={
-  name:'TintShell',version:'0.7.0',format:'tintshell-v1',offline:true,
+  name:'TintShell',version:'0.8.0',format:'tintshell-v1',offline:true,
   usage:'node cli.cjs [--lang en|zh] <command>',
   commands:{
     list:'List all built-in palettes as JSON',
@@ -234,7 +234,16 @@ async function main([cmd,...args]) {
   }
   if(cmd!=='edit' && args.length)throw new Error('Unexpected argument');
   if(cmd==='list')return {presets:palette.presets.map(localized),targets};
-  if(cmd==='agents')return {profiles:formats.profiles,targets:Object.fromEntries(targets.map(id=>[id,TintLang.label(id,formats.labels[id])]))};
+  if(cmd==='agents'){
+    const audit=require('./audit.js');
+    return {profiles:formats.profiles,targets:Object.fromEntries(targets.map(id=>[id,TintLang.label(id,formats.labels[id])])),
+      layouts:Object.fromEntries(Object.entries(audit).map(([id,entry])=>[id,{description:entry[TintLang.en?1:0],reference:entry[2]}])),
+      mediaPackages:{
+        dsh:{hosts:['DeepSeek Harness Web'],sliderSteps:[2,31]},
+        'live-vsix':{hosts:['VS Code'],panel:'TintShell Live Chat'},
+        'web-skin':{hosts:['chatgpt.com','claude.ai','gemini.google.com','copilot.microsoft.com']}
+      }};
+  }
   if(cmd==='gallery')return {themes:galleryItems()};
   if(cmd==='schema')return schema;
   const t=await readInput();

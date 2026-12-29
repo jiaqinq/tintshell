@@ -89,7 +89,7 @@ test('publishing skips identical bytes, detects accidental changes and never ove
 
 test('all first-party examples meet contrast targets and stay localized', () => {
   const examples=entries.filter(item=>TintLang.isSample(item));
-  assert.equal(examples.length,7);
+  assert.equal(examples.length,8);
   const lang=TintLang.code;
   try{
     TintLang.set('en');

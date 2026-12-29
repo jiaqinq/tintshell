@@ -76,7 +76,7 @@
       title(photo,tr('在线预览 · ','Live preview · ')+name(item));
       photo.append(el('span','flag',tr('完整主题','Full theme')),el('span','play','▶  '+tr('在线预览','Live preview')));
       const summary=item.sceneSummary;
-      photo.append(el('span','pieces',tr(summary.stickers+' 个元素 · '+summary.parts+' 项组件样式',summary.stickers+' layers · '+summary.parts+' styled parts')));
+      photo.append(el('span','pieces',summary.steps?tr('滑动换装 · '+summary.steps+' 档','Reactive slider · '+summary.steps+' steps'):tr(summary.stickers+' 个元素 · '+summary.parts+' 项组件样式',summary.stickers+' layers · '+summary.parts+' styled parts')));
       return photo;
     }
     photo.innerHTML='<div class="mock" aria-hidden="true"><div class="mockHead"><i></i><i></i><i></i><span>theme.ts</span></div>'+
@@ -110,6 +110,7 @@
     if(detail){
       if(item.sceneFile){
         const summary=item.sceneSummary;
+        if(summary.steps)info.append(el('p','summary',tr('拖动换装滑块，体验 '+summary.steps+' 种外观。','Drag the visual slider to explore '+summary.steps+' looks.')));
         info.append(el('p','summary',tr('完整主题 · '+summary.stickers+' 个元素 · '+summary.parts+' 项组件样式 · 下载 .scene.json 可继续编辑','Full theme · '+summary.stickers+' layers · '+summary.parts+' styled parts · Editable .scene.json')));
       }
       const tiles=el('div','swatches');
@@ -161,7 +162,7 @@
     const list=items.filter(i=>(tone==='all'||(tone==='dark')===i.dark)&&
       (kind==='all'||(kind==='full'||kind==='palette'?(kind==='full')===!!i.sceneFile:(kind==='remix')===!!i.remixOf))&&
       [i.theme.name,name(i),i.author,i.slug].some(x=>x.toLocaleLowerCase().includes(q)));
-    const picks=['aurora-station','mosslight','wisteria-dusk','desert-letter','neon-orchid','tidal-sunrise','tidal-night'];
+    const picks=['orbit-walk','aurora-station','mosslight','wisteria-dusk','desert-letter','neon-orchid','tidal-sunrise','tidal-night'];
     if($('#order').value==='name')list.sort((a,b)=>name(a).localeCompare(name(b),TintLang.code));
     else if($('#order').value==='popular')list.sort((a,b)=>(statsFor(b)?.count??-1)-(statsFor(a)?.count??-1));
     else list.sort((a,b)=>Number(!!b.sceneFile)-Number(!!a.sceneFile)||picks.indexOf(a.slug)-picks.indexOf(b.slug));

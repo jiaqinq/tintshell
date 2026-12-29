@@ -24,7 +24,7 @@ async function run(b){
   };
   await p.goto(pathToFileURL(path.resolve(__dirname,'../dist/TintShell.html')).href);
   await click('#proofOpen');
-  for(const name of ['pi','vscode']){
+  for(const name of ['pi','vscode','live','dsh','dsh2']){
     await click('[data-proof='+name+']');
     assert.ok(await g('#proofImage').evaluate(async el=>{await el.decode();return el.naturalWidth>=1000;}));
   }
@@ -73,8 +73,8 @@ async function run(b){
   assert.match(pack['wezterm.lua'].toString(),/layer-1\.gif/);
   await click('#checkView');
   assert.equal(await g('#canvas.wez .wall').isVisible(),true);
-  await g('#encoded img').waitFor();
-  assert.ok(await g('#encoded img').evaluate(async el=>{await el.decode();return el.naturalWidth>0;}));
+  await g('#encoded span').waitFor();
+  assert.ok(await g('#encoded span').evaluate(el=>el.textContent.length>0 && getComputedStyle(el).animationName==='floatSticker'));
   await click('#nativeView');assert.equal(await g('#canvas .decal').isVisible(),false);
   await click('#designView');await click('#motion');await click('#wall');
   await p.setViewportSize({width:360,height:780});

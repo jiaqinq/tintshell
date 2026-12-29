@@ -1,0 +1,104 @@
+/* Composer layouts are deliberately scoped to the clients that own these controls. */
+#reactionOpen,#dynamicOpen{flex:none;color:var(--p);background:#f2efff;border:1px solid #e5dfff;margin:8px 0;font-size:13px;min-height:34px}
+#dynamicOpen{width:100%;margin-top:16px}
+#evidence{color:var(--p);padding:0 5px}
+#proof .seg,.specialClients,.faceTools{display:flex;gap:6px;flex-wrap:wrap}
+.specialClients{margin:10px 0}
+.specialClients button{color:var(--p);border:1px solid #ddd5ff}
+#dynamicPacks select,.stepForm select,.stepForm input{border:1px solid var(--line,#ddd);border-radius:9px;padding:6px;width:100%;height:37px;font-size:14px;background:#fafaff;color:#222}
+#dynamicPacks select{margin-top:16px}
+#dynamicPacks .primary{width:100%;margin-top:14px;white-space:normal}
+#auditNote a{display:inline-block;color:var(--p);margin:10px 14px 0 0}
+#sliderStudio{width:min(94vw,604px);padding:22px;overflow:auto}
+#sliderStudio .close,#auditNote .close,#dynamicPacks .close{font-size:21px}
+.stepForm{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
+.stepForm label{font-size:13px;color:var(--dim);min-width:0}
+.stepForm input,.stepForm select{display:block;margin-top:4px}
+.faceTools{margin-top:10px}
+.faceTools button{font-size:13px;background:#f6f6fb;border:1px solid #eeedf4;min-height:34px;padding:0 9px}
+#sliderStudio .buttons{margin-top:16px;flex-wrap:wrap}
+#sliderStudio .buttons button{white-space:normal;height:auto;padding:9px 12px}
+.skinStage{background:#192340 center/cover;display:grid;align-items:end;height:142px;border-radius:16px;margin-top:12px;padding:12px}
+.skinDock{display:flex;align-items:center;gap:12px;min-width:0;color:var(--tone);border:1px solid color-mix(in srgb,var(--tone) 60%,transparent);border-radius:16px;padding:8px 13px;background:#101828d9;box-shadow:0 3px 12px #141e3e26;backdrop-filter:blur(9px)}
+.skinDock>span{display:grid;place-items:center;width:34px;height:34px;font-size:25px;flex:none}
+.skinDock img{width:34px;height:34px;object-fit:contain}
+.skinDock strong{font-size:14px;max-width:27%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.skinDock input[type=range]{appearance:none;flex:1;min-width:33px;width:auto;cursor:pointer;margin:0}
+.skinDock input::-webkit-slider-thumb{appearance:none;width:var(--size,17px);height:var(--size,17px);border-radius:50%;border:2px solid #fff;background:var(--thumb,var(--tone));box-shadow:0 1px 6px #0d122560}
+.skinDock small{font:12px system-ui;color:#fff;flex:none}
+.cx-main .skinDock{margin:0 calc(var(--cx-pad)*.75) 6px;flex:none}
+#preview[data-surface-id=dsh] .cx-model{white-space:nowrap}
+#preview #simControls{position:relative;grid-column:2/4;padding:0;flex:1;min-width:0;background:transparent;border:none;gap:8px;font-size:.95em}
+#preview #modelMenu,#preview #access{white-space:nowrap;display:flex;background:transparent;color:var(--text);border:none;gap:5px;font-size:inherit;padding:3px 6px;border-radius:7px}
+#preview #modelMenu:hover,#preview #access:hover{background:var(--face)}
+#preview #accessMenu{bottom:calc(100% + 9px);right:0;font-size:12px;width:min(224px,64cqw)}
+#preview #effortTray{display:flex;align-items:center;gap:10px}
+#preview[data-surface-id=codex] #effortTray{position:absolute;bottom:calc(100% + 9px);left:-1em;padding:14px;border:1px solid var(--hair);border-radius:14px;z-index:3;box-shadow:0 7px 19px #09081b44;background:var(--surface);color:var(--text);max-width:72cqw}
+#preview:is([data-surface-id=codex],[data-surface-id=chatgpt]) .cx-model,
+#preview[data-surface-id=chatgpt] :is(#modelMenu,#access){display:none}
+#preview[data-surface-id=chatgpt] .cx-composer{border-radius:22px}
+#preview[data-surface-id=chatgpt] .cx-top strong{font-size:1.15em}
+#preview[data-surface-id=chatgpt] #effortTray{width:100%}
+#preview #effort{min-width:45px;max-width:150px;flex:auto}
+#preview #effortText{white-space:nowrap;min-width:fit-content}
+#canvas.native .cx-model{display:flex!important}
+@container cx (max-width:480px){
+  #preview #simControls{font-size:11px;gap:2px}
+  #preview .cx-composer{grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:6px}
+  #preview .cx-prompt{grid-column:1/-1;grid-row:1}
+  #preview .cx-send{grid-column:5;grid-row:2}
+  #preview .cx-mic{display:none}
+  #preview #access svg,#preview #effortTray svg{display:none}
+  #preview #modelMenu,#preview #access{padding:3px 0}
+  #preview #effortTray{gap:6px}
+  .cx-main .skinDock{gap:6px;padding:6px 8px}
+  .cx-main .skinDock strong{font-size:12px}
+}
+@container cx (max-width:340px){
+  #preview #simControls{font-size:10px}
+  #preview .cx-attach{display:none}
+  #preview #simControls{grid-column:1/5}
+  #preview #effortTray label{font-size:0}
+}
+@media(max-width:660px){
+  .fitBar{flex-wrap:wrap;gap:3px}
+  #fitLabel{display:none}
+  #sliderStudio{padding:16px}
+  .faceTools button{font-size:12px;padding:0 6px}
+  .skinDock{gap:7px}
+}
+#canvas:not(.log) .mock:has([data-surface-id=dsh]){width:94%;height:89%;transform:none}
+#preview[data-surface-id=dsh] .cx-nav{flex-basis:21%;font-size:clamp(10px,1.45cqw,13px);background:color-mix(in srgb,var(--face) 53%,transparent)}
+#preview[data-surface-id=dsh] .cx-nav .cx-item:first-child{font-weight:700;font-size:1.04em}
+#preview[data-surface-id=dsh] .cx-nav .cx-item:nth-child(2){border:1px solid var(--hair);border-radius:9px;justify-content:center;margin:.6em 0 1em}
+#preview[data-surface-id=dsh] .cx-nav .cx-item:nth-child(6){margin-top:1em;color:var(--muted)}
+#preview[data-surface-id=dsh] .cx-composer{grid-template-columns:auto 1fr auto auto;gap:9px;background:color-mix(in srgb,var(--face) 50%,transparent)}
+#preview[data-surface-id=dsh] .cx-send{grid-column:4}
+#preview[data-surface-id=dsh] .cx-model{display:flex}
+#preview[data-surface-id=dsh] .dshStart{justify-content:center;--cx-pad:3.5cqw;background:linear-gradient(color-mix(in srgb,var(--bg) 81%,transparent) 0 100%),var(--dsh-art) center/cover}
+.dshStart .cx-prompt{margin-bottom:1em;grid-column:1/-1}
+.dshContext{margin:1.6em 3.6cqw 1em;font-size:.85em}
+.dshHello{font-weight:550;text-align:center;font-size:1.46em}
+.dshHello small{margin-left:.6em;font:500 11px system-ui;color:var(--accent);border:1px solid var(--hair);padding:3px 7px;border-radius:15px;vertical-align:middle}
+.skinDock{background-size:cover;background-position:center}
+.dockMotion{height:24px;width:24px;border-radius:9px;border:1px solid var(--tone);color:var(--tone);justify-content:center}
+@container cx (max-width:450px){
+  .dshHello{font-size:1.17em}
+  .dshHello small{font-size:10px}
+  .dshContext{font-size:10px}
+  .skinDock small{font-size:10px}
+  .cx-main .skinDock{padding:5px!important}
+  #preview[data-surface-id=dsh] .cx-attach{display:flex}
+  #preview[data-surface-id=dsh] .cx-composer{gap:5px}
+}
+
+/* Light DSH Web is the host used by the published capture. */
+#canvas.dshLight .mock{--text:#24272c!important;--muted:#606773!important;--face:#fff9!important;--bg:#fff!important;--surface:#f8fafc!important;--accent:#457aca!important;--hair:#23335425;background:#fff}
+#canvas.dshLight .mock:has(.dshStart){height:100%;width:100%;transform:none;border-radius:0}
+#canvas.dshLight .mock:has(.dshStart)>.bar{display:none}
+#canvas.dshLight .mock:has(.dshStart) .cx-nav{background:#ffffff0d}
+#canvas.dshLight .mock:has(.dshStart) .dshStart{background:none}
+#canvas.dshLight .mock:has(.dshStart):after{content:"";position:absolute;inset:0;background:var(--dsh-art) center/cover;opacity:.19;pointer-events:none}
+#canvas.dshLight .mock .skinDock{color:var(--tone)}
+#canvas.dshLight .cx-send{color:#fff}
+#proof .seg{display:flex;flex-wrap:wrap}

@@ -54,7 +54,7 @@ try {
   const saved=exhibition?[]:JSON.parse(localStorage.getItem(storageKey)||'[]');
   mine=saved.map(item=>({...normalize(item),origin:typeof item.origin==='string'?item.origin:''}));
 } catch {}
-let library='presets',target='codex',scene='chat',shown=true;
+let library='presets',target='codex',surface='',scene='chat',shown=true;
 let state={theme:presets[0],base:presets[0]},back=[],ahead=[],draft=null;
 let studio;
 let nativeMode=false;
@@ -165,11 +165,11 @@ $('#shuffle').onclick=()=>{
 function loadTheme(theme,wall=null,origin='',wallPoster=null) {
   commit({...state,theme,base:theme,wall,wallPoster,origin,customName:undefined});
 }
-const viewState=()=>({target,scene,shown,motion:studio.isPlaying()});
+const viewState=()=>({target,surface,scene,shown,motion:studio.isPlaying()});
 function commit(next,previousView=null) {
   const old=draft||state;draft=null;
   const changedParts=next.parts!==old.parts&&JSON.stringify(next.parts||{})!==JSON.stringify(old.parts||{});
-  if (previousView||changedParts||['base','wall','wallPoster','stickers','effort','policy','origin','customName'].some(k=>next[k]!==old[k])||serialize(next.theme)!==serialize(old.theme)){
+  if (previousView||changedParts||['base','wall','wallPoster','stickers','effort','policy','reaction','origin','customName'].some(k=>next[k]!==old[k])||serialize(next.theme)!==serialize(old.theme)){
     back.push({state:old,view:previousView});
     if(back.length>60) back.shift();
     ahead=[];
@@ -191,7 +191,7 @@ function undo(from,to) {
   const entry=from.pop();
   draft=null;to.push({state,view:entry.view?viewState():null});state=entry.state;
   if(entry.view){
-    ({target,scene,shown}=entry.view);
+    ({target,surface,scene,shown}=entry.view);
     $('#wall').setAttribute('aria-pressed',shown);
     studio.play(entry.view.motion);
   }
@@ -223,14 +223,15 @@ document.addEventListener('keydown',event=>{
   }
 });
 function preview() {
-  select('#targets','target',target);select('#scenes','scene',scene);
+  select('#targets','target',surface||target);select('#scenes','scene',scene);
   const profile=profiles[target];
-  const pinned=$$('#targets [data-target]').some(b=>b.dataset.target===target&&b.offsetWidth);
+  const pinned=!surface&&$$('#targets [data-target]').some(b=>b.dataset.target===target&&b.offsetWidth);
   $('#allAgents').classList.toggle('chosen',!pinned);
-  $('#allAgents span').textContent=pinned?ui('更多 Agent'):profile.name;
+  $('#allAgents span').textContent=surface?TintInteraction.names[surface]:pinned?ui('更多 Agent'):profile.name;
   $('#canvas').classList.toggle('log',scene==='log');
   $('#client').textContent=profile.name+(profile.kind==='editor'?tr(' · 编辑器',' · Editor'):profile.kind==='terminal'?tr(' · 终端',' · Terminal'):'');
   const area=$('#preview');
+  TintInteraction.before(surface||target);
   area.dataset.client=target;
   const kind=profile.kind==='editor'?'editor':target==='codex'?'codex':'tui';
   area.className=scene==='log'?'':kind+'-preview';
@@ -238,7 +239,8 @@ function preview() {
   if(scene==='log') {
     area.innerHTML='<div class="accent">$ tintshell preview</div><pre>Loading theme\nReading palette\n<span class="bad">Error: missing accent color</span>\nUsing default palette</pre><div class="footline"><span>TintShell</span><span>模拟日志</span></div>';
     if(TintLang.en)area.querySelector('.footline span:last-child').textContent='Sample log';
-    studio.sceneChanged();
+    TintInteraction.after(surface||target,scene);
+  studio.sceneChanged();
     return;
   }
   const sample={
@@ -259,11 +261,18 @@ function preview() {
   }
   const renderer=kind==='codex'?TintCodex:kind==='editor'?TintEditor:TintTerminal;
   area.innerHTML=renderer.render({target,scene,title:profile.name,sample});
+  TintInteraction.after(surface||target,scene);
   studio.sceneChanged();
 }
-$$('[data-target]').forEach(button=>button.onclick=()=>{target=button.dataset.target;preview();});
+$$('[data-target]').forEach(button=>button.onclick=()=>{choose(button.dataset.target);});
+function choose(id,extra=''){
+  target=id;surface=extra;
+  if(surface){nativeMode=false;if(scene==='log')scene='chat';}
+  preview();
+}
 function showProfiles(){
   const search=$('#agentSearch').value.trim().toLowerCase();
+  for(const b of $$('[data-surface]'))b.hidden=![b.dataset.surface,b.textContent].some(v=>v.toLowerCase().includes(search));
   const result=$('#choices');result.replaceChildren();
   for(const [kind,title] of Object.entries({direct:'专用主题与配色',editor:'通过编辑器配色',terminal:'仅终端配色'})){
     const rows=Object.entries(profiles).filter(([id,p])=>p.kind===kind&&
@@ -273,13 +282,13 @@ function showProfiles(){
     const grid=document.createElement('div');
     for(const [id,p] of rows){
       const b=document.createElement('button');
-      b.textContent=p.name;b.dataset.agent=id;b.setAttribute('aria-pressed',id===target);
-      b.onclick=()=>{target=id;preview();$('#chooser').close();};
+      b.textContent=p.name;b.dataset.agent=id;b.setAttribute('aria-pressed',id===target&&!surface);
+      b.onclick=()=>{choose(id);$('#chooser').close();};
       grid.append(b);
     }
     result.append(heading,grid);
   }
-  if(!result.childElementCount)result.textContent=tr('没有匹配项。也可以在导出时选择通用配色、编辑器或终端。','No matches. You can still export a palette or an editor or terminal theme.');
+  if(!result.childElementCount&&!$('[data-surface]:not([hidden])'))result.textContent=tr('没有匹配项。也可以在导出时选择通用配色、编辑器或终端。','No matches. You can still export a palette or an editor or terminal theme.');
 }
 $('#allAgents').onclick=()=>{
   $('#agentSearch').value='';showProfiles();$('#chooser').showModal();$('#agentSearch').focus();
@@ -404,7 +413,7 @@ let output;
 const help={};
 function relabel(){
   Object.assign(help,tr(originalHelp,TintLang.tips));
-  $('#projectPrivacy').textContent=tr('视频在画布中静音，但作品与独立演示会保留原音轨、元数据和隐藏图层。保存不会安装到客户端或自动公开。','Videos play muted, but projects and demos retain the original audio, metadata and hidden layers. Saving does not install or publish anything.');
+  $('#projectPrivacy').textContent=tr('视频在画布中静音，但作品与独立演示会保留原音轨、元数据、隐藏图层和所有换装档位。保存不会安装到客户端或自动公开。','Videos play muted, but projects and demos retain the original audio, metadata, hidden layers and every slider step. Saving does not install or publish anything.');
   $('#mediaWarning').textContent=tr('完整主题包含壁纸、贴纸、隐藏图层和原始视频（含音轨及元数据）。请先移除隐私内容。仅下载稿件，不自动上传。上限 40 MiB。','Full themes include wallpaper, stickers, hidden layers and original videos with audio and metadata. Remove private material first. This only downloads a submission file. Limit 40 MiB.');
   for(const link of $$('.exhibit'))link.href='https://jiaqinq.github.io/tintshell/gallery.html?lang='+TintLang.code;
   $('#hall p a').href='https://github.com/jiaqinq/tintshell/blob/main/'+tr('COMMUNITY.md','README.en.md#share-a-palette-with-the-community');
@@ -577,10 +586,16 @@ function filterThemes(){
 function submissionType(){
   const full=$('#submissionKind').value==='full';
   $('#paletteNote').hidden=full;$('#fullNote').hidden=!full;
+  const steps=state.reaction?.steps||[];
+  $('#shareReaction').hidden=!full||!steps.length;
+  $('#includeReaction').checked=surface==='dsh';
+  const media=steps.reduce((n,s)=>n+Number(!!s.portrait)+Number(s.wall?.startsWith('data:')||false),0);
+  $('#shareReaction span').textContent=tr('包含换装的 '+steps.length+' 个档位、全部标签和 '+media+' 份角色图或背景','Include '+steps.length+' slider steps, all labels and '+media+' custom portraits or backgrounds');
   $('#rights').checked=false;
   $('#contribute').disabled=full;
   $('#share .buttons a').href='https://github.com/jiaqinq/tintshell/tree/main/'+(full?'scenes':'community');
 }
+$('#includeReaction').onchange=()=>{$('#rights').checked=false;$('#contribute').disabled=true;};
 $('#submissionKind').onchange=submissionType;
 $('#rights').onchange=()=>{$('#contribute').disabled=!$('#rights').checked;};
 $('#community').onclick=()=>{
@@ -601,6 +616,7 @@ $('#contribute').onclick=()=>{
   if($('#submissionKind').value==='full'){
     if(!$('#rights').checked)return;
     const project=sceneData();project.origin=remixOf||'';
+    if(!$('#includeReaction').checked)delete project.reaction;
     const content=JSON.stringify({author,remixOf,format:'tintshell-community-scene-v1',project});
     if(!fitsProject(content))return;
     saveDownload({filename:'full-'+project.theme.accent.slice(1).toLowerCase()+'.json',content,mime:'application/json'});
@@ -617,6 +633,7 @@ if(startup){
 studio=TintStudio.mount({toast,get:()=>state,edit,client:()=>target,scene:()=>scene,project:projection});
 const installer=TintInstall.mount({deliver,saveDownload,toast,defaultOutput,setMode,help,
   current:()=>({target,state:{...state,theme:currentTheme()},shown,motion:studio.isPlaying()})});
+TintInteraction.mount({get:()=>state,edit,choose,download:saveDownload,sceneData,toast});
 const projectDialog=$('#projectDialog');
 $('#projectOpen').onclick=()=>projectDialog.showModal();
 $('#quickProject').onclick=()=>projectDialog.showModal();
@@ -628,7 +645,8 @@ $('#fullWork').onclick=()=>{$('#delivery').close();projectDialog.showModal();};
 function sceneData(){
   const {wall=null,wallPoster=null,origin='',stickers=[],parts={},effort=2,policy=0}=state;
   return {format:'tintshell-scene-v1',theme:normalize(currentTheme()),wall,wallPoster,origin,stickers,parts,
-    bindings:studio.bindings(),effort,policy,target,scene,shown,motion:studio.isPlaying()};
+    bindings:studio.bindings(),effort,policy,target,scene,shown,motion:studio.isPlaying(),
+    ...(state.reaction?{reaction:state.reaction}:{}),...(surface?{surface}:{})};
 }
 function fitsProject(content){
   if(new Blob([content]).size<=40*1024*1024)return true;
@@ -644,9 +662,11 @@ function restoreScene(doc){
   const origin=gallery.some(x=>x.slug===doc.origin)?doc.origin:'';
   const previousView=viewState();
   nativeMode=false;
-  target=doc.target;scene=doc.scene;shown=doc.shown!==false;
+  const reaction=doc.reaction===undefined?undefined:TintReaction.clean(doc.reaction);
+  if(doc.surface!==undefined&&(!Object.hasOwn(TintInteraction.names,doc.surface)||doc.target!=='codex'))throw Error('Invalid layout');
+  surface=doc.surface||'';target=doc.target;scene=doc.scene;shown=doc.shown!==false;
   $('#wall').setAttribute('aria-pressed',shown);
-  commit({theme,base:theme,stickers,parts,origin,wall:doc.wall,wallPoster:doc.wallPoster||null,policy:doc.policy,effort:doc.effort},previousView);
+  commit({theme,base:theme,reaction,stickers,parts,origin,wall:doc.wall,wallPoster:doc.wallPoster||null,policy:doc.policy,effort:doc.effort},previousView);
   studio.play(doc.motion===true&&!matchMedia('(prefers-reduced-motion: reduce)').matches);
   preview();
 }
@@ -716,7 +736,8 @@ function visitLink(){
   if(!location.hash.startsWith('#theme/')){workRequest?.abort();document.body.classList.remove('loadingWork');}
   if(location.hash.startsWith('#agent/')){
     const key=location.hash.slice(7);
-    if(Object.hasOwn(profiles,key)){target=key;preview();}
+    if(Object.hasOwn(profiles,key))choose(key);
+    else if(Object.hasOwn(TintInteraction.names,key))choose('codex',key);
     return;
   }
   if(location.hash==='#community'||location.hash==='#submit'){

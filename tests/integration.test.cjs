@@ -19,7 +19,7 @@ require('../terminal-hosts.js');
 require('../more-agents.js');
 require('../card.js');
 require('../formats.js');
-const cli=(args,input='')=>execFileSync(process.execPath,[path.resolve(__dirname,'../cli.cjs'),...args],{encoding:'utf8',input,windowsHide:true});
+const cli=(args,input='')=>execFileSync(process.execPath,[path.resolve(__dirname,'../cli.cjs'),...args],{encoding:'utf8',input,windowsHide:true,maxBuffer:8*1024*1024});
 test('six palettes produce all target formats, with no private wall data',()=>{
   assert.equal(Object.keys(TintFormats.labels).length,23);
   assert.deepEqual(Object.values(TintFormats.groups).flat().sort(),Object.keys(TintFormats.labels).sort());

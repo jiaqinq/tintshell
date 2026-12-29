@@ -14,6 +14,18 @@ The badge counts downloads of HTML, JSON, ZIP, and VSIX files from published Git
 
 Choose [English](https://jiaqinq.github.io/tintshell/?lang=en) or [简体中文](https://jiaqinq.github.io/tintshell/?lang=zh). Both online and offline versions start in Chinese for Chinese browsers and English otherwise. Switch languages in the top bar without losing edits. Your choice stays in this browser. The detailed reference guides are in Simplified Chinese.
 
+## Drag to change an entire scene
+
+Open [Orbit Walk](https://jiaqinq.github.io/tintshell/?lang=en#theme/orbit-walk). Drag the slider above the composer to switch between six backgrounds, accents and characters. Choose **Reactive slider** to edit 2–31 steps, import portraits and backgrounds, and pick one of six tracks. Save an editable project or [share it in the gallery](https://jiaqinq.github.io/tintshell/gallery.html?lang=en#theme/orbit-walk).
+
+**Sources** shows the individual layout notes and reference for the active preview. The [bilingual comparison](UI-AUDIT.md) covers 38 profiles plus DeepSeek Harness and ChatGPT. Codex opens a reasoning control from the model menu. ChatGPT shows one inside the message box. Terminal previews use their own prompts and status lines.
+
+- [DeepSeek Harness Web](DSH.md) adds a visual slider above the input. Dragging changes the look without changing model settings or permissions.
+- [VS Code Live Chat](LIVE-VSIX.md) opens a separate decorated panel. Sending a message uses the selected language model and may incur charges.
+- [Web skin](WEB-SKIN.md) is an optional Chrome or Edge extension. Click to toggle on ChatGPT, Claude, Gemini or Copilot. Tested on local fixtures. Site changes and content policies may limit effects.
+
+**Use theme → Motion** builds a package locally. Review the executable code, original audio, metadata and hidden media before installing or sharing. Nothing installs automatically.
+
 ## Explore the community gallery
 
 The [community gallery](https://jiaqinq.github.io/tintshell/gallery.html?lang=en) features reviewed palettes and full themes. Search by title or creator and filter by light or dark themes, originals, or remixes. Check the creator and source, copy a link, or open a theme in the designer to make a remix.
@@ -33,12 +45,12 @@ Choose an agent and palette. Select **Export preview (导出预览)** to see whi
 | --- | --- |
 | Codex, Claude Code, Pi, Gemini CLI, and other clients | Download the file for your client and follow the instructions in the dialog. See [component mappings](NATIVE.md) and [file formats](FORMATS.md). |
 | VS Code and compatible editors | Download the [VSIX theme](VSIX.md). In the Extensions view, choose **Install from VSIX…**, then select the color theme. The package contains color declarations and no executable extension code. |
-| Terminal assistants with wallpaper or animation | Choose [Wallpaper & stickers (壁纸与动态贴纸)](TERMINAL.md) under a terminal profile. Extract the ZIP and follow the included instructions to open a separate WezTerm window. With motion enabled, TintShell preserves animated GIFs and converts motion effects on text and static stickers to GIFs. Animated WebP exports as a still frame. The terminal draws these layers behind the text. |
+| Terminal assistants with wallpaper or animation | Choose [Wallpaper & stickers (壁纸与动态贴纸)](TERMINAL.md) under a terminal profile. Extract the ZIP and follow the included instructions to open a separate WezTerm window. With motion enabled, TintShell preserves animated GIFs and converts motion effects on text and static stickers to GIFs. Animated WebP and video can be converted to GIF loops. Video uses up to four seconds and 32 frames. The terminal draws these layers behind the text. |
 | Multiple apps | **Download cross-app palette bundle (下载跨软件配色包)** gives you 20 client and host color files, a VSIX, instructions, and an index. Use the files for your target apps. |
 
 ### Verified in real windows
 
-[The verification run](https://github.com/jiaqinq/tintshell/actions/runs/52534869308) used temporary GitHub-hosted Ubuntu machines and the **Dusk (暮色山岚)** preset. In [VS Code 1.151.1](docs/vscode.png), the test installed and selected the VSIX, then checked the editor background, keyword colors, and string colors in the rendered window. In [Pi 1.12.0 running in WezTerm 20240203](docs/pi.png), the settings panel shows the selected theme. Compare the [second frame](docs/pi-second.png) to see the star rotate.
+[Hosted tests](https://github.com/jiaqinq/tintshell/actions/runs/52572544819) checked [VS Code 1.151.1 colors](docs/vscode.png), [Live Chat](docs/vscode-live.png) and its [second frame](docs/vscode-live-second.png), and [Pi 1.12.0 in WezTerm](docs/pi.png) with a moving wallpaper and star in the [next frame](docs/pi-second.png). The [DeepSeek Harness Web 0.4.0-rc.2 run](https://github.com/jiaqinq/tintshell/actions/runs/52574510974) compared the slider [before](docs/dsh-before.png) and [after](docs/dsh-after.png) a mouse drag.
 
 These tests ran without signing in or connecting to a model. Other clients have file structure checks. Their appearance can vary by version.
 
@@ -71,7 +83,7 @@ The contrast check compares each foreground color with both the solid background
 
 The designer works without a login or API key. It never reads real sessions or client configuration, and it leaves installation and activation to you. Images are processed locally and may remain in the current page’s undo history. Saved palettes, palette files, and sharing cards exclude the original image. Reopening a palette extracted from an image shows a gradient background.
 
-## Share a palette with the community
+## Share a theme with the community
 
 In **Themes → Gallery**, expand **Prepare a submission**. Enter a public nickname and confirm the source of your remix. You can also [open the submission form directly](https://jiaqinq.github.io/tintshell/?lang=en#submit).
 
@@ -144,6 +156,10 @@ node tests/delivery-browser.cjs
 node tests/language-browser.cjs
 node tests/gallery-browser.cjs
 node tests/media-browser.cjs
+node tests/profile-browser.cjs
+node tests/terminal-motion-browser.cjs
+node tests/live-vsix-browser.cjs
+node tests/web-skin-browser.cjs
 ```
 
 The second suite tests element selection, undo and redo, simulated sliders and permissions, animated images, layers, reopening projects, and the data included in submissions. The third checks component mappings, verified screenshots, VSIX packages, and WezTerm layers.

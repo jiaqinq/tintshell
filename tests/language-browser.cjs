@@ -44,7 +44,7 @@ async function check(browser, demo) {
   await click('#rename');
   await g('#nameInput').fill('背景');
   await click('#confirmName');
-  await g('#effort').fill('3');
+  await click('#modelMenu');await g('#effort').fill('3');
   await click('#access');
   await click('[data-policy="1"]');
   await click('[data-pane=stickers]');

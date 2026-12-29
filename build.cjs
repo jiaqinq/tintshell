@@ -13,6 +13,7 @@ function bundle(readText) {
   optional.add('codex-preview.css');
   optional.add('lang.js');
   optional.add('lang.css');
+  for(const file of ['audit.js','interaction.css','interaction.js','reaction.js','dsh-pack.js','live-vsix.js','web-skin.js'])optional.add(file);
   for(const file of ['zip.js','native-parts.js','vscode-pack.js','terminal-pack.js','motion-gif.js','layers.js','delivery.js','install.js','delivery.css'])optional.add(file);
 
   function inlineArt(source) {
@@ -57,7 +58,7 @@ function bundle(readText) {
 }
 
 function render(root = __dirname, theme, language) {
-  const html=bundle(file => fs.readFileSync(path.join(root, file), 'utf8')).replace(/'docs\/(pi|vscode)\.png'/g,(_,name)=>
+  const html=bundle(file => fs.readFileSync(path.join(root, file), 'utf8')).replace(/'docs\/(pi|vscode|vscode-live|dsh-before|dsh-after)\.png'/g,(_,name)=>
     "'data:image/png;base64,"+fs.readFileSync(path.join(root,'docs',name+'.png')).toString('base64')+"'");
   const dir=path.join(root,'community');
   const attrs=[];
@@ -73,13 +74,13 @@ function render(root = __dirname, theme, language) {
 
 function build(root = __dirname) {
   let html = render(root);
-  // The standalone file keeps one reviewed example. Pages fetches media only
+  // The standalone file keeps two reviewed examples. Pages fetches media only
   // when a visitor opens that work. Never bundle the entire video collection.
   if(fs.existsSync(path.join(root,'scenes','aurora-station.json'))){
     const entries=require('./community.cjs').readCommunity(path.join(root,'community'),path.join(root,'scenes'));
-    const demo=entries.find(entry=>entry.slug==='aurora-station'&&entry.author==='TintShell');
-    if(demo?.project){
-      const encoded=Buffer.from(JSON.stringify({[demo.slug]:demo.project})).toString('base64');
+    const demos=entries.filter(entry=>['aurora-station','orbit-walk'].includes(entry.slug)&&entry.author==='TintShell'&&entry.project);
+    if(demos.length){
+      const encoded=Buffer.from(JSON.stringify(Object.fromEntries(demos.map(e=>[e.slug,e.project])))).toString('base64');
       if(encoded.length<2*1024*1024)html=html.replace('<body ','<body data-examples="'+encoded+'" ');
     }
   }

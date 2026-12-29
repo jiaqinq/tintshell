@@ -16,6 +16,18 @@ TintShell is an offline theme designer for coding agents. Preview a palette in c
 
 在线版和离线版均支持[简体中文](https://jiaqinq.github.io/tintshell/?lang=zh)与 [English](https://jiaqinq.github.io/tintshell/?lang=en)。首次打开时，中文浏览器默认显示中文，其他语言默认显示英文。可随时在顶部切换，编辑内容会保留，语言偏好仅保存在当前浏览器。
 
+## 滑动换装
+
+打开[星轨漫游](https://jiaqinq.github.io/tintshell/?lang=zh#theme/orbit-walk)，拖动输入区上方的滑块，体验六套背景、强调色和角色。点「滑动换装」可编辑 2–31 档，自定义角色、背景和六种轨道。保存为完整作品后，可以在[社区展厅](https://jiaqinq.github.io/tintshell/gallery.html?lang=zh#theme/orbit-walk)分享和改编。
+
+点「核对依据」查看当前界面的说明和来源。[双语核对表](UI-AUDIT.md)覆盖 38 个入口以及 DeepSeek Harness、ChatGPT。Codex 在输入区底部展开模型菜单后显示推理滑块，ChatGPT 在消息框内显示。终端使用各自的命令提示和状态行。
+
+- [DeepSeek Harness Web](DSH.md) 的插件在输入区上方增加换装滑块。拖动只改变外观，保留模型、推理与权限设置。
+- [VS Code 动态聊天](LIVE-VSIX.md) 在独立面板显示动态壁纸和贴纸。主动发送消息时会使用选定模型，可能计费。
+- [网页皮肤](WEB-SKIN.md) 提供 Chrome / Edge 扩展，在 ChatGPT、Claude、Gemini 或 Copilot 官网点击图标切换。四站采用离线样例测试，网站更新和内容策略可能限制效果。
+
+「应用到软件 → 动态包」仅生成文件。安装或分享前请审阅可执行代码、原始音轨、元数据和隐藏素材。彩壳不会自动安装。
+
 ## 逛社区展厅
 
 [社区展厅](https://jiaqinq.github.io/tintshell/gallery.html?lang=zh)集中展示经审核收录的配色和完整主题。按作品名或作者搜索，筛选深色、浅色、原创或改编作品。每件作品都可以查看署名和来源、复制链接或打开设计器改编。
@@ -35,12 +47,12 @@ TintShell is an offline theme designer for coding agents. Preview a palette in c
 | --- | --- |
 | Codex、Claude Code、Pi、Gemini CLI 等 | 下载对应文件，按窗口内的指引导入。详见[支持的组件字段](NATIVE.md)及[格式说明](FORMATS.md)。 |
 | VS Code 与兼容编辑器 | 选择 [VSIX 主题包](VSIX.md)，在扩展视图中选择「从 VSIX 安装」，再选择主题。仅含颜色声明，不包含运行脚本。 |
-| 给终端助手加壁纸和动图 | 在终端类入口选择[壁纸与动态贴纸](TERMINAL.md)，解压后通过独立 WezTerm 窗口使用。开启「动态」后，GIF 保留动画，文字和静态贴纸的动作会转成 GIF。动态 WebP 只导出静态帧。所有图层显示在终端文字下方。 |
+| 给终端助手加壁纸和动图 | 在终端类入口选择[壁纸与动态贴纸](TERMINAL.md)，解压后通过独立 WezTerm 窗口使用。开启「动态」后，GIF 保留动画，文字和静态贴纸的动作会转成 GIF。动态 WebP 和视频可转成循环 GIF，视频最多取前 4 秒、32 帧。所有图层显示在终端文字下方。 |
 | 一次导出多个目标 | 「下载跨软件配色包」包含 20 个软件和宿主配色文件、一个 VSIX、说明和索引。只取需要的格式。 |
 
 ### 真实窗口验证
 
-[隔离运行记录](https://github.com/jiaqinq/tintshell/actions/runs/52534869308)使用 GitHub 托管的 Ubuntu 临时环境和「暮色山岚」。[VS Code 1.151.1](docs/vscode.png) 已安装并选中 VSIX，核对了实际窗口中的编辑器底色、关键字和字符串色。[Pi 1.12.0](docs/pi.png) 在 WezTerm 20240203 中加载了彩壳主题，设置页显示所选名称。对照[第二帧](docs/pi-second.png)可见星形贴纸转动。测试没有登录或连接模型。其他客户端的文件经过结构验证，实际显示仍需对照相应版本。
+[隔离实测](https://github.com/jiaqinq/tintshell/actions/runs/52572544819)核对了 [VS Code 1.151.1 的编辑器颜色](docs/vscode.png)、[独立聊天面板](docs/vscode-live.png)和[第二帧](docs/vscode-live-second.png)，以及 [Pi 1.12.0 在 WezTerm 中的主题选择](docs/pi.png)。对照[下一帧](docs/pi-second.png)可以看到壁纸和星形贴纸都在动。[DeepSeek Harness Web 0.4.0-rc.2 实测](https://github.com/jiaqinq/tintshell/actions/runs/52574510974)对比了[拖动前](docs/dsh-before.png)和[拖动后](docs/dsh-after.png)的真实窗口。以上验证均未登录或向模型发送请求。其他客户端的显示效果仍需按版本实测。
 
 ## 设计完整界面
 
@@ -144,6 +156,10 @@ node tests/delivery-browser.cjs
 node tests/language-browser.cjs
 node tests/gallery-browser.cjs
 node tests/media-browser.cjs
+node tests/profile-browser.cjs
+node tests/terminal-motion-browser.cjs
+node tests/live-vsix-browser.cjs
+node tests/web-skin-browser.cjs
 ```
 
 第二组浏览器测试覆盖组件点选、撤销与重做、滑条和权限模拟、动图与图层、完整作品回读及投稿数据范围。第三组检查组件映射、实测截图、VSIX 和 WezTerm 图层包。
