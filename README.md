@@ -6,7 +6,7 @@
 
 TintShell is an offline theme designer for coding agents. Preview a palette in chat, code, diffs, and logs, then export a theme for your editor or terminal.
 
-**[打开在线设计器](https://jiaqinq.github.io/tintshell/?lang=zh)** · [下载离线版](https://github.com/jiaqinq/tintshell/releases/latest) · [浏览社区](https://jiaqinq.github.io/tintshell/?lang=zh#community) · [社区投稿](COMMUNITY.md) · [Agent 接口](AGENTS.md) · [配色目录 JSON](https://jiaqinq.github.io/tintshell/catalog.json) · [导出指南](FORMATS.md)
+**[打开在线设计器](https://jiaqinq.github.io/tintshell/?lang=zh)** · **[社区展厅](https://jiaqinq.github.io/tintshell/gallery.html?lang=zh)** · [下载离线版](https://github.com/jiaqinq/tintshell/releases/latest) · [社区投稿](COMMUNITY.md) · [Agent 接口](AGENTS.md) · [配色目录 JSON](https://jiaqinq.github.io/tintshell/catalog.json) · [导出指南](FORMATS.md)
 
 [![GitHub 成品文件下载次数](https://jiaqinq.github.io/tintshell/deliveries.svg)](https://github.com/jiaqinq/tintshell/releases)
 
@@ -15,6 +15,14 @@ TintShell is an offline theme designer for coding agents. Preview a palette in c
 [![彩壳设计器，左侧选择主题，中间预览编程助手，右侧编辑颜色并检查对比度](docs/preview.png)](https://jiaqinq.github.io/tintshell/?lang=zh)
 
 在线版和离线版均支持[简体中文](https://jiaqinq.github.io/tintshell/?lang=zh)与 [English](https://jiaqinq.github.io/tintshell/?lang=en)。首次打开时，中文浏览器默认显示中文，其他语言默认显示英文。可随时在顶部切换，编辑内容会保留，语言偏好仅保存在当前浏览器。
+
+## 逛社区展厅
+
+[社区展厅](https://jiaqinq.github.io/tintshell/gallery.html?lang=zh)集中展示所有经审核收录的公开配色，团队示例有单独标记。可以按作品名或作者搜索，筛选深色、浅色、原创或改编作品。找到喜欢的主题后，可以查看署名和改编来源、复制作品链接、下载 `.tint.json`，或直接在设计器里继续改色。
+
+**每件作品的下载次数**按作品标识汇总 GitHub 历次公开发布中对应 `.tint.json` 附件的下载量。统计可能有延迟，重复下载和自动下载都可能计入，不含设计器内的导出，无法据此推算使用人数。
+
+展厅打开时会向 GitHub 公开 API 请求下载汇总，页面可见期间会定时刷新。彩壳不会在请求中附加搜索词、作品内容或访客标识。离线设计器不发起网络请求。
 
 ## 把主题用到软件里
 
@@ -61,13 +69,15 @@ TintShell is an offline theme designer for coding agents. Preview a palette in c
 
 ## 分享与社区投稿
 
-打开「主题库 → 社区 → 制作我的投稿文件」，填写公开昵称，确认改编来源，点击「下载投稿 JSON」。**下载只在本地生成文件。** 投稿文件比普通配色多了署名和来源，公开前请检查主题名称与昵称。
+在设计器中，打开「主题库 → 社区」可快速选取配色。完成编辑后，在同一窗口展开「制作我的投稿文件」，填写公开昵称，确认改编来源，点击「下载投稿 JSON」。如果还没开始编辑，也可以直接[打开投稿表单](https://jiaqinq.github.io/tintshell/?lang=zh#submit)。
+
+**下载只在本地生成文件。** 投稿文件比普通配色多了署名和来源，公开前请检查主题名称与昵称。
 
 按[投稿指南](COMMUNITY.md)在 [community/](https://github.com/jiaqinq/tintshell/tree/main/community) 新增一份 JSON，并提交 Pull Request。可对照团队示例 [潮汐夜航](community/tidal-night.json) 和它的浅色改编 [晨光浅滩](community/tidal-sunrise.json) 查看来源字段。社区展示随站点发布更新，离线副本保留下载时的作品。
 
 ## 23 种导出
 
-试一下 [OpenCode V2](https://jiaqinq.github.io/tintshell/?lang=zh#agent/opencode)、[Kimi Code CLI](https://jiaqinq.github.io/tintshell/?lang=zh#agent/kimi)、[Cursor 编辑器配色](https://jiaqinq.github.io/tintshell/?lang=zh#agent/cursor)，或者[直接逛社区](https://jiaqinq.github.io/tintshell/?lang=zh#community)。
+试一下 [OpenCode V2](https://jiaqinq.github.io/tintshell/?lang=zh#agent/opencode)、[Kimi Code CLI](https://jiaqinq.github.io/tintshell/?lang=zh#agent/kimi)、[Cursor 编辑器配色](https://jiaqinq.github.io/tintshell/?lang=zh#agent/cursor)，或者[在设计器中挑选社区配色](https://jiaqinq.github.io/tintshell/?lang=zh#community)。
 
 | 用途 | CLI 标识 | 生成内容与使用范围 |
 | --- | --- | --- |
@@ -117,7 +127,7 @@ node build.cjs
 node site.cjs
 ```
 
-`build.cjs` 生成单文件版 `dist/TintShell.html`。`site.cjs` 生成静态站目录 `public/`，其中含 `index.html`、`catalog.json` 和 `theme.schema.json`。直接打开源码中的 `index.html` 也能编辑，社区数据在构建时嵌入。
+`build.cjs` 生成单文件版 `dist/TintShell.html`。`site.cjs` 生成静态站目录 `public/`，其中含设计器 `index.html`、社区展厅 `gallery.html`、`catalog.json` 和 `theme.schema.json`。直接打开源码中的 `index.html` 也能编辑，社区数据在构建时嵌入。
 
 可选的[浏览器回归测试](tests/browser.cjs)使用本机 Chrome 和临时离线浏览器环境，覆盖 12 种窗口尺寸、五类预览、四个场景、取色、下载回读与改编来源。窗口模拟无法验证手机实机表现。先构建单文件版，再运行以下命令。
 
@@ -127,6 +137,7 @@ node tests/browser.cjs
 node tests/studio-browser.cjs
 node tests/delivery-browser.cjs
 node tests/language-browser.cjs
+node tests/gallery-browser.cjs
 ```
 
 第二组浏览器测试覆盖组件点选、撤销与重做、滑条和权限模拟、动图与图层、完整作品回读及投稿数据范围。第三组检查组件映射、实测截图、VSIX 和 WezTerm 图层包。

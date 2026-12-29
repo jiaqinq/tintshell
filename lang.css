@@ -55,3 +55,10 @@ html[lang=en] #partFields select{font-size:13px}
   html[lang=en] #simControls label svg,html[lang=en] #access svg:first-child{display:none}
   html[lang=en] #access{padding-inline:.4em;gap:2px}
 }
+.exhibit{display:inline-flex;align-items:center;gap:6px;color:#6148d5;font-size:14px;text-decoration:none;white-space:nowrap;padding:6px 8px;border-radius:8px}
+.exhibit:hover{background:#f0edff}
+.exhibit svg{width:18px;height:18px}
+#hall .exhibit{margin-left:auto}
+@media(max-width:850px){nav .exhibit span{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}}
+@media(max-width:550px){nav .exhibit{padding:5px}}
+@media(max-width:390px){nav .exhibit{display:none}#hall .exhibit{padding:5px;font-size:12px}}

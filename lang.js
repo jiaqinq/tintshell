@@ -46,6 +46,8 @@
     '背景':'Background','面板':'Panel','正文':'Text','次要文字':'Secondary','强调':'Accent','语法':'Syntax','新增':'Added','删除':'Removed',
     '暮色山岚':'Dusk','水墨江南':'Ink wash','深海蓝鲸':'Blue whale','抹茶山谷':'Matcha','敦煌流金':'Dunes','霓虹山城':'Neon city',
     '潮汐夜航':'Tidal Night','晨光浅滩':'Tidal Sunrise','图片取色':'From image',
+    '紫藤星幕':'Wisteria Dusk','苔间晨雾':'Mosslight','霓虹兰影':'Neon Orchid','黄沙来信':'Desert Letter',
+    '社区展厅':'Gallery','浏览全部作品 ↗':'Full gallery ↗',
     '浏览器无法保存。可导出彩壳配色文件留存。':'Storage unavailable. Export a palette file to keep your colors.',
     '请输入三位或六位十六进制色值':'Enter a three- or six-digit hex color.',
     '已调整配色，可撤销':'Adjusted colors. You can undo this change.',
@@ -141,5 +143,7 @@
       refresh();
     };
   }
-  globalThis.TintLang=Object.freeze({get en(){return language==='en';},get code(){return language;},set,tr,ui,label,init,tips});
+  const samples=['tidal-night','tidal-sunrise','wisteria-dusk','neon-orchid','mosslight','desert-letter'];
+  const isSample=({author,slug})=>author==='TintShell'&&samples.includes(slug);
+  globalThis.TintLang=Object.freeze({get en(){return language==='en';},get code(){return language;},set,tr,ui,label,init,tips,isSample});
 })();

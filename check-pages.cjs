@@ -13,7 +13,7 @@ async function read(file){
   return response.text();
 }
 async function check(){
-  const [html,raw,schema]=await Promise.all(['','catalog.json','theme.schema.json'].map(read));
+  const [html,raw,schema,gallery]=await Promise.all(['','catalog.json','theme.schema.json','gallery.html'].map(read));
   const catalog=JSON.parse(raw);
   for (const [name,actual] of [['catalog.json',catalog],['theme.schema.json',JSON.parse(schema)]]) {
     const expected=JSON.parse(fs.readFileSync(path.join(__dirname,'public',name),'utf8'));
@@ -23,6 +23,15 @@ async function check(){
   const match=html.match(/data-community="([A-Za-z0-9+/=]+)"/);
   assert.ok(match,'missing embedded gallery');
   assert.deepEqual(JSON.parse(Buffer.from(match[1],'base64').toString('utf8')),catalog.community);
+  const embedded=gallery.match(/<script id="data" type="application\/json">([\s\S]*?)<\/script>/);
+  assert.ok(embedded,'missing gallery data');
+  const {items,snapshot}=JSON.parse(embedded[1]);
+  assert.deepEqual(items.map(({slug,author,theme,remixOf})=>({slug,author,theme,remixOf})),catalog.community);
+  assert.ok(Number.isSafeInteger(snapshot?.releaseId)&&snapshot.releaseId>0,'missing archive');
+  for(const item of items){
+    const record=snapshot.counts[item.slug];
+    assert.ok(record.available&&Number.isSafeInteger(record.count)&&record.count>=0,item.slug+' download missing');
+  }
   console.log('Pages OK:',Object.keys(catalog.targets).length,'formats,',Object.keys(catalog.profiles).length,'profiles,',catalog.community.length,'community themes');
 }
 (async()=>{

@@ -11,7 +11,30 @@ permissions:
   contents: read
 
 jobs:
+  publish-palettes:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'jiaqinq/tintshell'
+    permissions:
+      contents: write
+    concurrency:
+      group: gallery-files
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node --test
+      - name: Publish new palette revisions without replacing earlier files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/gallery-assets.cjs publish
   build:
+    needs: publish-palettes
+    if: ${{ !cancelled() && (needs.publish-palettes.result == 'success' || needs.publish-palettes.result == 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -24,6 +47,11 @@ jobs:
       - run: node --test
       - run: node build.cjs
       - run: node site.cjs
+      - name: Embed public per-palette counts for offline fallback
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'jiaqinq/tintshell'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/gallery-assets.cjs snapshot
       - name: Build public file-delivery badge
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: node tools/deliveries.cjs
@@ -32,7 +60,7 @@ jobs:
         with:
           path: public
   deploy:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: ${{ !cancelled() && needs.build.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
     needs: build
     permissions:
       contents: read

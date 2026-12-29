@@ -1,0 +1,18 @@
+{
+  "author": "TintShell",
+  "remixOf": null,
+  "format": "tintshell-v1",
+  "theme": {
+    "id": "dune",
+    "name": "黄沙来信",
+    "opacity": 98,
+    "bg": "#FFF7E3",
+    "surface": "#F6E6C5",
+    "text": "#442B1A",
+    "muted": "#795F43",
+    "accent": "#924607",
+    "syntax": "#1F5D73",
+    "success": "#396122",
+    "danger": "#A6313F"
+  }
+}

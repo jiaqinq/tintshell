@@ -75,14 +75,14 @@ test('editor colors and Aider fragments are data-only and retain syntax settings
   assert.equal(aider.length,9);
   assert.ok(aider.every(line=>/^[a-z-]+-color: "#[a-f0-9]{6}"$/i.test(line)));
 });
-test('site contains only index and two public JSON resources',t=>{
+test('site contains only the designer, gallery and two public JSON resources',t=>{
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'tintshell-site-'));
   t.after(()=>{
-    for(const file of ['index.html','catalog.json','theme.schema.json','private.txt'])fs.rmSync(path.join(dir,file),{force:true});
+    for(const file of ['index.html','gallery.html','catalog.json','theme.schema.json','private.txt'])fs.rmSync(path.join(dir,file),{force:true});
     fs.rmdirSync(dir);
   });
   const result=site(dir);
-  assert.deepEqual(fs.readdirSync(dir).sort(),['catalog.json','index.html','theme.schema.json']);
+  assert.deepEqual(fs.readdirSync(dir).sort(),['catalog.json','gallery.html','index.html','theme.schema.json']);
   const html=fs.readFileSync(path.join(dir,'index.html'),'utf8');
   assert.equal(html,render());
   assert.doesNotMatch(html,/<script\b[^>]*\bsrc=|<link\b[^>]*\bstylesheet/);

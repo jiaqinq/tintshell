@@ -4,7 +4,7 @@
 
 TintShell is an offline theme designer for coding agents. Start with an image or a community palette. Check how the colors look in chat, code, diffs, and logs, then export a theme for your editor or terminal.
 
-**[Open the designer](https://jiaqinq.github.io/tintshell/?lang=en)** · [Download the offline version](https://github.com/jiaqinq/tintshell/releases/latest) · [Browse the gallery](https://jiaqinq.github.io/tintshell/?lang=en#community) · [Contribute a palette](COMMUNITY.md) · [Agent interface](AGENTS.md) · [JSON catalog](https://jiaqinq.github.io/tintshell/catalog.json) · [Export guide](FORMATS.md)
+**[Open the designer](https://jiaqinq.github.io/tintshell/?lang=en)** · **[Community gallery](https://jiaqinq.github.io/tintshell/gallery.html?lang=en)** · [Download the offline version](https://github.com/jiaqinq/tintshell/releases/latest) · [Contribute a palette](COMMUNITY.md) · [Agent interface](AGENTS.md) · [JSON catalog](https://jiaqinq.github.io/tintshell/catalog.json) · [Export guide](FORMATS.md)
 
 [![GitHub release file downloads](https://jiaqinq.github.io/tintshell/deliveries-en.svg)](https://github.com/jiaqinq/tintshell/releases)
 
@@ -13,6 +13,14 @@ The badge counts downloads of HTML, JSON, ZIP, and VSIX files from published Git
 [![TintShell with the gallery on the left, a coding assistant preview in the center, and color and contrast controls on the right](docs/preview-en.png)](https://jiaqinq.github.io/tintshell/?lang=en)
 
 Choose [English](https://jiaqinq.github.io/tintshell/?lang=en) or [简体中文](https://jiaqinq.github.io/tintshell/?lang=zh). Both online and offline versions start in Chinese for Chinese browsers and English otherwise. Switch languages in the top bar without losing edits. Your choice stays in this browser. The detailed reference guides are in Simplified Chinese.
+
+## Explore the community gallery
+
+The [community gallery](https://jiaqinq.github.io/tintshell/gallery.html?lang=en) brings together every public palette accepted after review. Team samples are labeled. Search by title or creator and filter by light or dark palettes, originals, or remixes. Check the creator and source, copy a link to a specific theme, download its `.tint.json` file, or open it in the designer to make a remix.
+
+**Each theme’s download count** totals downloads of its `.tint.json` files across public GitHub releases, grouped by the community slug. Counts may lag and can include repeated or automated downloads. They exclude exports from the designer and cannot tell you how many people use a theme.
+
+The gallery requests download totals from GitHub’s public API when you open the page and refreshes them periodically while the page is visible. TintShell sends no search terms, theme contents, or visitor IDs with those requests. The offline designer makes no network requests.
 
 ## Use a theme in your software
 
@@ -61,13 +69,15 @@ The designer works without a login or API key. It never reads real sessions or c
 
 ## Share a palette with the community
 
-Open **Themes → Gallery → Prepare a submission**. Enter a public nickname, confirm the source of your remix, and choose **Download submission JSON**. **This only downloads a file to your device.** The submission adds attribution and the source to the palette. Review the theme name and nickname before publishing.
+In the designer, use **Themes → Gallery** to pick a palette. When you finish editing, return to the same dialog and expand **Prepare a submission**. Enter a public nickname, confirm the source of your remix, and choose **Download submission JSON**. If you haven't started editing yet, you can also [open the submission form directly](https://jiaqinq.github.io/tintshell/?lang=en#submit).
+
+**This only downloads a file to your device.** The submission adds attribution and the source to the palette. Review the theme name and nickname before publishing.
 
 Follow the [submission guide](COMMUNITY.md) to add a new JSON file under [community/](https://github.com/jiaqinq/tintshell/tree/main/community) and open a pull request. To see how attribution works, compare the team example [Tidal Night](community/tidal-night.json) with its light remix [Tidal Sunrise](community/tidal-sunrise.json). The online gallery updates with each site deployment. Offline copies keep the gallery from the time of download.
 
 ## 23 export formats
 
-Try [OpenCode V2](https://jiaqinq.github.io/tintshell/?lang=en#agent/opencode), [Kimi Code CLI](https://jiaqinq.github.io/tintshell/?lang=en#agent/kimi), or [Cursor editor colors](https://jiaqinq.github.io/tintshell/?lang=en#agent/cursor), or [browse the gallery](https://jiaqinq.github.io/tintshell/?lang=en#community).
+Try [OpenCode V2](https://jiaqinq.github.io/tintshell/?lang=en#agent/opencode), [Kimi Code CLI](https://jiaqinq.github.io/tintshell/?lang=en#agent/kimi), or [Cursor editor colors](https://jiaqinq.github.io/tintshell/?lang=en#agent/cursor), or [pick a community palette in the designer](https://jiaqinq.github.io/tintshell/?lang=en#community).
 
 | Target | CLI identifier | Output and scope |
 | --- | --- | --- |
@@ -117,7 +127,7 @@ node build.cjs
 node site.cjs
 ```
 
-`build.cjs` creates the standalone `dist/TintShell.html`. `site.cjs` writes `index.html`, `catalog.json`, and `theme.schema.json` to `public/`. You can also open the source `index.html` directly. The build step embeds the community gallery.
+`build.cjs` creates the standalone `dist/TintShell.html`. `site.cjs` writes the designer (`index.html`), community gallery (`gallery.html`), `catalog.json`, and `theme.schema.json` to `public/`. You can also open the source `index.html` directly. The build step embeds the community data.
 
 The optional [browser tests](tests/browser.cjs) run Chrome in a temporary offline profile. They cover 12 viewport sizes, five preview types, four scenes, image-based color extraction, download and reimport, and remix attribution. Viewport tests cannot verify behavior on a physical phone. Build the standalone file before running them.
 
@@ -127,6 +137,7 @@ node tests/browser.cjs
 node tests/studio-browser.cjs
 node tests/delivery-browser.cjs
 node tests/language-browser.cjs
+node tests/gallery-browser.cjs
 ```
 
 The second suite tests element selection, undo and redo, simulated sliders and permissions, animated images, layers, reopening projects, and the data included in submissions. The third checks component mappings, verified screenshots, VSIX packages, and WezTerm layers.

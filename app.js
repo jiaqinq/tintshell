@@ -400,6 +400,7 @@ let output;
 const help={};
 function relabel(){
   Object.assign(help,tr(originalHelp,TintLang.tips));
+  for(const link of $$('.exhibit'))link.href='https://jiaqinq.github.io/tintshell/gallery.html?lang='+TintLang.code;
   $('#hall p a').href='https://github.com/jiaqinq/tintshell/blob/main/'+tr('COMMUNITY.md','README.en.md#share-a-palette-with-the-community');
   for(const key of keys){
     const label=ui(roles[key]);
@@ -514,7 +515,7 @@ function data(key){
 }
 const gallery=data('community')||[];
 for(const item of gallery){
-  if(item.author==='TintShell'&&['tidal-night','tidal-sunrise'].includes(item.slug))defaultNames.add(item.theme);
+  if(TintLang.isSample(item))defaultNames.add(item.theme);
 }
 function filterThemes(){
   const query=$('#search').value.trim().toLowerCase();
@@ -532,7 +533,7 @@ function filterThemes(){
     sample.querySelector('b').style.color=t.success;
     entry.querySelector('strong').textContent=name;
     const source=gallery.find(x=>x.slug===remixOf);
-    const demo=author==='TintShell'&&['tidal-night','tidal-sunrise'].includes(slug);
+    const demo=TintLang.isSample({author,slug});
     entry.lastChild.textContent=author+(demo?tr(' · 团队示例',' · Team sample'):'')+(source?tr(' · 改编自「'+source.theme.name+'」',' · Remix of '+localName(source.theme)):'');
     entry.onclick=()=>{
       loadTheme(t,null,slug);$('#hall').close();toast(tr('已载入「'+name+'」，可继续改色','Loaded “'+name+'”. Ready to edit.'));
@@ -623,8 +624,12 @@ function visitLink(){
     if(Object.hasOwn(profiles,key)){target=key;preview();}
     return;
   }
-  if(location.hash==='#community'){
+  if(location.hash==='#community'||location.hash==='#submit'){
     if(!$('dialog[open]'))$('#community').click();
+    if(location.hash==='#submit'&&$('#hall').open){
+      $('#share').open=true;
+      $('#author').focus();
+    }
     return;
   }
   if(!location.hash.startsWith('#theme/'))return;

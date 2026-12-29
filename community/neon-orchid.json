@@ -1,0 +1,18 @@
+{
+  "author": "TintShell",
+  "remixOf": null,
+  "format": "tintshell-v1",
+  "theme": {
+    "id": "city",
+    "name": "霓虹兰影",
+    "opacity": 97,
+    "bg": "#090F2C",
+    "surface": "#16244D",
+    "text": "#EBF2FF",
+    "muted": "#9AAAD6",
+    "accent": "#FF88EA",
+    "syntax": "#86BDFF",
+    "success": "#53E9CF",
+    "danger": "#FF917F"
+  }
+}

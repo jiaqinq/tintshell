@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+<title>TintShell · 社区展厅</title>
+<style><!--style--></style>
+</head>
+<body>
+<header><nav class="wrap">
+<a class="brand designer" href="./"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#FF996E" d="M4 12C1 4 10 0 15 5l14 19-13 10C11 30 6 21 4 12Z"/><path fill="#AB87FF" d="M14 28 17 8C19-1 31 1 30 10l-5 22Z"/><path fill="#7054EC" d="m7 24 22-10c9-3 13 7 7 12L21 37c-5 3-9 1-12-3l-4-5Q4 26 7 24Z"/><path fill="white" d="M23 18q1.5 6 7 7-5.5 1-7 7-1-6-7-7 6-1 7-7Z"/></svg>TintShell</a>
+<a class="designer tab" href="./" data-en="Designer">设计器</a><a class="tab active" aria-current="page" href="gallery.html" data-en="Community">社区</a>
+<button id="language"><i data-icon="globe"></i><span></span></button>
+<a class="primary" id="submit" href="./#submit"><i data-icon="plus"></i><span data-en="Submit a theme">投稿作品</span></a>
+</nav></header>
+<main class="wrap">
+<section class="intro">
+<div><h1><span data-en="Theme gallery">社区展厅</span><svg viewBox="0 0 48 42" aria-hidden="true"><path d="M19 4Q20 20 36 22Q20 24 19 40Q17 24 1 22Q17 20 19 4" fill="#7955ef"/><path d="M36 0Q37 9 46 10Q37 11 36 20Q35 11 26 10Q35 9 36 0" fill="#ff9560"/></svg></h1>
+<p data-en="Explore community palettes and make one your own.">发现大家为编程助手创作的配色，挑一款改成自己的风格。</p></div>
+<label class="search"><i data-icon="search"></i><input id="search" type="search" autocomplete="off" maxlength="80"><kbd>/</kbd></label>
+</section>
+<div class="tools">
+<div class="tabs">
+<button data-tone="all" aria-pressed="true"><span data-en="All">全部</span><small id="total"></small></button>
+<button data-tone="dark" aria-pressed="false"><i data-icon="moon"></i><span data-en="Dark">深色</span></button>
+<button data-tone="light" aria-pressed="false"><i data-icon="sun"></i><span data-en="Light">浅色</span></button>
+</div>
+<div class="selects">
+<label><select id="kind"><option value="all" data-en="All works">全部作品</option><option value="original" data-en="Originals">原创</option><option value="remix" data-en="Remixes">改编</option></select><i data-icon="chevron"></i></label>
+<label><i data-icon="sort"></i><select id="order"><option value="default" data-en="Default order">默认排序</option><option value="popular" data-en="Most downloads">下载最多</option><option value="name" data-en="Name">作品名称</option></select><i data-icon="chevron"></i></label>
+</div>
+</div>
+<section id="grid"></section>
+<section id="empty" hidden><h2 data-en="No matching themes">没有找到匹配的作品</h2><button id="reset" data-en="Clear filters">清除筛选</button></section>
+<footer>
+<button id="refresh"><i data-icon="refresh"></i><span id="status" role="status"></span></button>
+<details><summary data-en="How downloads are counted">下载次数如何统计？</summary>
+<p data-en="Each count sums public GitHub downloads of all published versions of that palette. Repeat and automated downloads can count. Editor exports are excluded. Counts may lag. The gallery checks GitHub on opening and about every two minutes while visible. Search terms stay on this device.">按作品合计 GitHub 上历版配色文件的公开下载次数。重复和自动下载可能计入，不含设计器内导出。数据可能延迟，展厅打开时和可见期间约每两分钟向 GitHub 查询一次。搜索词仅在本机处理。</p>
+</details>
+<a href="https://github.com/jiaqinq/tintshell" rel="noreferrer" target="_blank">GitHub ↗</a>
+</footer>
+</main>
+<dialog id="viewer" aria-labelledby="workTitle"><button id="close"><i data-icon="close"></i></button><section id="feature"></section></dialog>
+<div id="toast" role="status" hidden></div>
+<noscript>请启用 JavaScript 浏览作品。 Please enable JavaScript to view themes.</noscript>
+<script id="data" type="application/json"><!--data--></script>
+<script><!--script--></script>
+</body>
+</html>

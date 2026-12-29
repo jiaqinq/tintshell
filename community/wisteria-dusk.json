@@ -1,0 +1,18 @@
+{
+  "author": "TintShell",
+  "remixOf": null,
+  "format": "tintshell-v1",
+  "theme": {
+    "id": "dusk",
+    "name": "紫藤星幕",
+    "opacity": 95,
+    "bg": "#201432",
+    "surface": "#362451",
+    "text": "#F9F2FF",
+    "muted": "#BBABCD",
+    "accent": "#D9ABFF",
+    "syntax": "#FFE096",
+    "success": "#A1E5C3",
+    "danger": "#FF9CAF"
+  }
+}

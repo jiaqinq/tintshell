@@ -19,7 +19,7 @@ const targets=Object.keys(formats.labels);
 const presetIds=palette.presets.map(t=>t.id);
 const options=['name','opacity',...palette.keys];
 const describe={
-  name:'TintShell',version:'0.5.0',format:'tintshell-v1',offline:true,
+  name:'TintShell',version:'0.6.0',format:'tintshell-v1',offline:true,
   usage:'node cli.cjs [--lang en|zh] <command>',
   commands:{
     list:'List all built-in palettes as JSON',
@@ -93,7 +93,7 @@ const argv=process.argv.slice(2);
 const language=argv[0]==='--lang'?argv.splice(0,2)[1]||'invalid':null;
 const localized=t=>({...t,name:TintLang.ui(t.name)});
 const galleryItems=()=>require('./community.cjs').readCommunity().map(item=>
-  item.author==='TintShell'&&['tidal-night','tidal-sunrise'].includes(item.slug)?{...item,theme:localized(item.theme)}:item);
+  TintLang.isSample(item)?{...item,theme:localized(item.theme)}:item);
 function failure(message){
   if(language==='en'){
     if(message.startsWith('请检查'))return 'Invalid palette color. Expected #RRGGBB.';

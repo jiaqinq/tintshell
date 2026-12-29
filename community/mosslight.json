@@ -1,0 +1,18 @@
+{
+  "author": "TintShell",
+  "remixOf": null,
+  "format": "tintshell-v1",
+  "theme": {
+    "id": "ink",
+    "name": "苔间晨雾",
+    "opacity": 96,
+    "bg": "#F1FBF5",
+    "surface": "#DCEFE6",
+    "text": "#15362E",
+    "muted": "#506D63",
+    "accent": "#006858",
+    "syntax": "#405395",
+    "success": "#37651D",
+    "danger": "#AC3353"
+  }
+}

@@ -1,24 +1,34 @@
 # 彩壳社区投稿指南
 
+[社区展厅](https://jiaqinq.github.io/tintshell/gallery.html?lang=zh) · [English gallery](https://jiaqinq.github.io/tintshell/gallery.html?lang=en) · [打开投稿表单](https://jiaqinq.github.io/tintshell/?lang=zh#submit)
+
+展厅集中展示所有经审核收录的公开配色，团队示例有单独标记。可以按作品名或作者搜索，筛选深色、浅色、原创或改编作品，查看署名与改编来源。每份作品都能复制链接分享、下载 `.tint.json` 配色文件或在设计器里继续改色。
+
 **只想保存作品？** 在[彩壳设计器](https://jiaqinq.github.io/tintshell/)里选择「导出主题 → 彩壳配色」，下载 `.tint.json` 即可。想公开分享，请按下方步骤生成带署名和改编来源的投稿文件。
 
 彩壳没有站内账号、评论或私信功能。浏览和下载不需要登录，公开投稿通过 [TintShell 的 GitHub 仓库](https://github.com/jiaqinq/tintshell)进行。
 
+## 作品下载次数
+
+展厅按作品文件标识汇总 GitHub 历次公开发布中对应 `.tint.json` 附件的下载次数。例如，`tidal-night` 和它的改编作品 `tidal-sunrise` 分别计数。统计可能有延迟，重复下载和自动下载都可能计入，不含设计器内的导出，无法据此推算使用人数。
+
+展厅打开时会向 GitHub 公开 API 请求下载汇总，页面可见期间会定时刷新。彩壳不会在请求中附加搜索词、作品内容或访客标识。离线设计器不发起网络请求。
+
 ## 下载投稿 JSON
 
-1. 从「精选」开始调色，或在「主题库 → 社区」打开一份作品继续修改。点页面顶部的主题名，为新作品取名。
+1. 从「精选」开始调色，或从展厅打开一份作品继续修改。在设计器里也可通过「主题库 → 社区」快速选取配色。点页面顶部的主题名，为新作品取名。
 2. 回到「主题库 → 社区」，展开「制作我的投稿文件」，核对当前主题名，填入愿意公开的昵称。
 3. 确认「改编来源」。原创配色和基于内置预设的作品选「独立配色或基于内置预设」。改编社区作品时，请选你直接修改的那一份。
 4. 点「下载投稿 JSON」。**这一步只会下载到本机。** 用文本编辑器打开文件，检查署名、来源和主题内容，再决定是否公开。
 
-例如，[晨光浅滩](community/tidal-sunrise.json)改编自[潮汐夜航](community/tidal-night.json)，所以它的 `remixOf` 是 `"tidal-night"`。如果你从「晨光浅滩」继续改色，请填 `"tidal-sunrise"`，这样大家就能沿着记录找到每一版。
+团队示例[晨光浅滩](community/tidal-sunrise.json)改编自[潮汐夜航](community/tidal-night.json)，所以它的 `remixOf` 是 `"tidal-night"`。如果你从「晨光浅滩」继续改色，请填 `"tidal-sunrise"`，这样大家就能沿着记录找到每一版。
 
 ## 通过 GitHub 投稿
 
 1. 登录 GitHub，打开[项目仓库](https://github.com/jiaqinq/tintshell)，用 **Fork** 创建自己的副本。在副本里为这次投稿新建分支。
 2. 打开副本的 `community/` 目录，选择 **Add file → Upload files**，上传一份投稿 JSON。可保留下载时的文件名。若文件名与已有作品重复，请换一个，例如 `sea-glass.json`。改编时也请新增文件，保留原作。
 3. 提交到自己的分支，选择 **Contribute → Open pull request**，目标为 `jiaqinq/tintshell` 的 `main`。按[投稿模板](.github/PULL_REQUEST_TEMPLATE.md)填写作品信息，核对变更列表和授权选项后提交。
-4. 在 PR 中查看检查结果和维护者反馈。需要修改时继续提交到同一分支。[自动检查](.github/workflows/pages.yml)会运行测试、打包和静态站构建。PR 不会直接发布网站。作品合并到 `main` 且部署成功后，才会出现在新版网站和公开的 `catalog.json` 中。已有离线版保留下载当时的作品。
+4. 在 PR 中查看检查结果和维护者反馈。需要修改时继续提交到同一分支。[自动检查](.github/workflows/pages.yml)会运行测试、打包和静态站构建。作品通过审核、合并到 `main` 且部署成功后，才会出现在展厅、在线设计器和公开的 `catalog.json` 中。已有离线版保留下载当时的作品。
 
 **公开前请留意隐私。** 署名可以是别名，社区不验证昵称对应的身份。公开仓库、副本、PR 和提交历史可能显示 GitHub 账号及提交信息。请检查账号和提交邮箱的公开设置。主题名、署名、文件名和 PR 说明里都不要放联系方式、密钥或其他隐私信息。投稿文件只含配色数据及署名、来源，不包含在本地取色的图片。请勿另外上传图片、日志或配置文件。
 
