@@ -4,8 +4,8 @@
   'use strict';
   const notes={
     "codex":[
-      "左侧是项目和会话。展开输入区底部的模型与推理入口可见模拟滑块，未核对各型号的可用档位。",
-      "Projects and threads are on the left. Open the model and reasoning control below the composer to see a simulated slider. Available levels by model are unverified.",
+      "左侧显示项目和会话。参考官方 Windows 示意，输入框内底行放置模型和推理入口，下方显示环境、权限和分支。滑块是彩壳示例，未实测登录后的菜单。",
+      "The Windows reference shows model and reasoning controls inside the composer, with environment, permissions and branch below it. The slider is a design sample. Signed-in menus are unverified.",
       "https://learn.chatgpt.com/docs/models?surface=app"],
     "claude":[
       "对话下方显示输入行和模式提示。工具结果使用简化的代码块，未核对各权限模式的提示文案。",
@@ -100,20 +100,20 @@
       "File context and the composer sit below the left chat pane. Mode labels are illustrative. Commands and sign-in prompts are unverified.",
       "https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/q-in-IDE-chat.html"],
     "codex-ide":[
-      "左侧面板显示文件变更与输入框，右侧是代码。停靠位置可能不同，未核对云端任务切换和权限菜单。",
-      "The panel on the left shows file changes and the composer beside the editor. Docking can differ. Cloud task switching and permission menus are unverified.",
+      "编辑器右侧显示 Chat 和 Codex 标签。文件变更和输入区为示例，未验证云端任务切换或权限菜单。",
+      "Chat and Codex tabs sit to the right of the editor. File changes and the composer are examples. Cloud tasks and permissions are unverified.",
       "https://learn.chatgpt.com/docs/ide"],
     "claude-ide":[
       "对话模拟在编辑区右侧独立分栏，输入框位于底部。未核对终端模式和计划审批界面。",
       "A separate pane to the right of the editor shows chat with a bottom composer. Terminal mode and plan approvals are unverified.",
       "https://code.claude.com/docs/en/vs-code-guide"],
     "vscode-agent":[
-      "右侧「会话」面板在输入区显示 Local。实窗核对了 VS Code 编辑器底色、关键字和字符串配色，未验证会话操作或工具授权。",
-      "Local appears in the composer of the right Sessions pane. A real VS Code window confirmed the editor background, keyword and string colors. Session actions and tool approvals are unverified.",
+      "右侧 Chat 面板下方显示 Agent、模型和输入区。未验证发送或工具授权。",
+      "The right Chat pane shows Agent and model controls near the composer. Sending and tool approvals are unverified.",
       "https://code.visualstudio.com/docs/agents/run/chat-view"],
     "zed":[
-      "右侧 Agent 面板从上至下显示对话、改动和输入框。固定展示 Write，未核对外部助手的面板差异。",
-      "The right Agent panel stacks chat, edits and the composer. Write is a fixed example. External-agent panel differences are unverified.",
+      "左侧 Agent 面板有会话、输入框和选择模型入口，代码编辑区在右侧。未验证外部助手。",
+      "The left Agent pane shows a session, composer and model button. The editor is on the right. External agents are unverified.",
       "https://zed.dev/docs/ai/agent-panel"],
     "junie":[
       "右侧任务面板下方是输入框，底部显示运行结果。工具窗口采用通用布局，未核对任务进度视图。",
@@ -128,8 +128,8 @@
       "The right Copilot pane has a bottom composer. It shares a JetBrains tool-window layout. Plugin versions and docking positions are unverified.",
       "https://docs.github.com/en/copilot/how-tos/copilot-in-your-ide/chat-with-copilot/change-the-chat-model?tool=jetbrains"],
     "copilot-cli":[
-      "会话栏在输入区旁，可随可用空间收起。模型和会话均为示意，未核对模型选择菜单。",
-      "A collapsible session rail sits beside the conversation. Sessions and model names are examples. The model picker is unverified.",
+      "顶部有 Current、Sessions、Issues 等标签。模型和会话为示例，未实测模型切换。",
+      "Current, Sessions and Issues appear at the top. Models and sessions are samples. Model switching is unverified.",
       "https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/choose-a-model"],
     "cursor-cli":[
       "终端输入区显示模式提示。仅模拟单个任务，未核对模式间切换时的确认流程。",
@@ -152,8 +152,8 @@
       "The thread label sits above the transcript. Hints for commands and expanding tools appear below it. Shortcuts across modes are unverified.",
       "https://ampcode.com/docs/cli"],
     "crush":[
-      "文件、上下文和模型状态围绕会话区展示。文件名为示例，未核对模型选择弹窗。",
-      "File, context and model indicators frame the conversation. Filenames are illustrative. The model picker is unverified.",
+      "使用 Prism 模型入口。隔离窗口展示了提供商与模型选择页，未进入配置后的对话。",
+      "Prism appears in the picker. The isolated run reached provider and model selection. Configured chat is unverified.",
       "https://github.com/charmbracelet/crush"],
     "dsh":[
       "已在 Web 0.4.0-rc.2 核对新会话的居中输入区。彩壳滑块位于工作区选择与输入框之间，拖动切换外观。未登录或验证模型调用。",
@@ -171,7 +171,7 @@
   if(typeof module==='undefined'||!module.exports)return;
   module.exports=notes;
   if(require.main!==module)return;
-  require('./formats.js');
+  require('./formats.js');require('./verified.js');
   const profiles=globalThis.TintFormats.profiles;
   const surfaces={dsh:'DeepSeek Harness',chatgpt:'ChatGPT'};
   const group=kind=>Object.keys(profiles).filter(id=>profiles[id].kind===kind);
@@ -184,6 +184,14 @@
     '',
     '[托管实测](https://github.com/jiaqinq/tintshell/actions/runs/52572544819)覆盖 [VS Code 编辑器颜色](docs/vscode.png)、[独立聊天面板](docs/vscode-live.png)、[Pi 主题选择](docs/pi.png)和 [WezTerm 动图第二帧](docs/pi-second.png)。[DeepSeek Harness 验证](https://github.com/jiaqinq/tintshell/actions/runs/52574510974)记录了[滑动前](docs/dsh-before.png)和[滑动后](docs/dsh-after.png)的真实窗口。未登录或向模型发送消息。',
     '',
+    '[Pi 模型空列表 · Empty Pi model list](https://github.com/jiaqinq/tintshell/actions/runs/52581360366) · Ctrl+L',
+    '',
+    '[Codex Windows 参考图 · Windows reference](https://learn.chatgpt.com/images/codex/windows/codex-windows-light.webp) · [产品记录 · Product notes](https://learn.chatgpt.com/docs/changelog?type=chatgpt-desktop-app)',
+    '',
+    '同一宿主或使用协议页面可能重复。状态按截图所示，未确认的操作请以目标版本为准。Qwen 只展示提供商选择区域。',
+    '',
+    'Some profiles share a host or license screen. Evidence covers the visible state only. Qwen shows a crop of the provider menu.',
+    '',
     'Hosted tests checked VS Code colors and the separate Live Chat panel, Pi in WezTerm and both ends of a slider in DeepSeek Harness Web. No signed-in model session was tested.'
   ];
   for(const [title,keys] of [
@@ -193,12 +201,15 @@
     ['其他界面 · Additional layouts',Object.keys(surfaces)]
   ]){
     lines.push('','## '+title,'',
-      '| 界面 · Layout | 彩壳模拟与核对范围 | Simulation and limits | 资料 · Source |',
+      '| 界面 · Layout | 彩壳模拟与核对范围 | Simulation and limits | 版本与证据 · Evidence |',
       '| --- | --- | --- | --- |');
     for(const id of keys){
       const [zh,en,url]=notes[id];
       const name=profiles[id]?.name||surfaces[id];
-      lines.push('| '+name+' (`'+id+'`) | '+zh+' | '+en+' | [参考 · Reference]('+url+') |');
+      const e=TintVerified[id],label=e.crop?'局部截图 · Crop':'实测图 · Capture';
+      const evidence='['+label+']('+e.file+') · [Run](https://github.com/jiaqinq/tintshell/actions/runs/'+e.run+')';
+      const before=e.baseline?' · [原始设置 · Default]('+e.baseline.file+')':'';
+      lines.push('| '+name+' (`'+id+'`) | '+e.zh+'<br>'+zh+' | '+e.en+'<br>'+en+' | '+e.version+'<br>'+evidence+before+' · [参考 · Reference]('+url+') |');
     }
   }
   lines.push('','---','','更新 [audit.js](audit.js) 后运行 `node audit.js --write` 重新生成此表。',

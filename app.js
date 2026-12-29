@@ -58,9 +58,9 @@ let library='presets',target='codex',surface='',scene='chat',shown=true;
 let state={theme:presets[0],base:presets[0]},back=[],ahead=[],draft=null;
 let studio;
 let nativeMode=false;
-function deliver(format){
+function deliver(format,id=target){
   if(format==='bundle')return TintDelivery.bundle(currentTheme(),state.parts,studio?.bindings());
-  return TintDelivery.compile(format,currentTheme(),state.parts,studio?.bindings());
+  return TintDelivery.compile(format,currentTheme(),state.parts,id===target?studio?.bindings():{});
 }
 function projection(bindings){
   const canvas=$('#canvas'),mock=$('.mock');
@@ -169,7 +169,7 @@ const viewState=()=>({target,surface,scene,shown,motion:studio.isPlaying()});
 function commit(next,previousView=null) {
   const old=draft||state;draft=null;
   const changedParts=next.parts!==old.parts&&JSON.stringify(next.parts||{})!==JSON.stringify(old.parts||{});
-  if (previousView||changedParts||['base','wall','wallPoster','stickers','effort','policy','reaction','origin','customName'].some(k=>next[k]!==old[k])||serialize(next.theme)!==serialize(old.theme)){
+  if (previousView||changedParts||['base','wall','wallPoster','stickers','effort','policy','reaction','origin','customName','destinations','pet'].some(k=>next[k]!==old[k])||serialize(next.theme)!==serialize(old.theme)){
     back.push({state:old,view:previousView});
     if(back.length>60) back.shift();
     ahead=[];
@@ -232,13 +232,14 @@ function preview() {
   $('#client').textContent=profile.name+(profile.kind==='editor'?tr(' · 编辑器',' · Editor'):profile.kind==='terminal'?tr(' · 终端',' · Terminal'):'');
   const area=$('#preview');
   TintInteraction.before(surface||target);
+  TintTargetUI.sync();
   area.dataset.client=target;
   const kind=profile.kind==='editor'?'editor':target==='codex'?'codex':'tui';
   area.className=scene==='log'?'':kind+'-preview';
   $('#canvas').dataset.layout=kind;
   if(scene==='log') {
-    area.innerHTML='<div class="accent">$ tintshell preview</div><pre>Loading theme\nReading palette\n<span class="bad">Error: missing accent color</span>\nUsing default palette</pre><div class="footline"><span>TintShell</span><span>模拟日志</span></div>';
-    if(TintLang.en)area.querySelector('.footline span:last-child').textContent='Sample log';
+    area.innerHTML='<div class="accent">$ tintshell preview</div><pre>Loading theme\nReading palette\n<span class="bad">Error: missing accent color</span>\nUsing default palette</pre><div class="footline"><span>TintShell</span><span>彩壳模拟日志</span></div>';
+    if(TintLang.en)area.querySelector('.footline span:last-child').textContent='TintShell sample log';
     TintInteraction.after(surface||target,scene);
   studio.sceneChanged();
     return;
@@ -262,6 +263,7 @@ function preview() {
   const renderer=kind==='codex'?TintCodex:kind==='editor'?TintEditor:TintTerminal;
   area.innerHTML=renderer.render({target,scene,title:profile.name,sample});
   TintInteraction.after(surface||target,scene);
+  TintModels.setup(surface||target);
   studio.sceneChanged();
 }
 $$('[data-target]').forEach(button=>button.onclick=()=>{choose(button.dataset.target);});
@@ -351,6 +353,8 @@ function render() {
   $('#tip').textContent=result.failed?tr('点击检查，可自动调整配色并撤销。','Check contrast to adjust colors. Undo anytime.'):tr('正文 / 背景 ','Text on background ')+(Math.floor(SkinColor.contrast(t.text,t.bg)*100)/100).toFixed(2)+tr('∶1（纯色）','∶1 (solid)');
   highlight();
   studio?.sync();
+  TintTargetUI.sync();
+  TintPet.preview(state.pet);
 }
 $('#check').onclick=()=>{
   const result=inspect(state.theme);
@@ -413,8 +417,8 @@ let output;
 const help={};
 function relabel(){
   Object.assign(help,tr(originalHelp,TintLang.tips));
-  $('#projectPrivacy').textContent=tr('视频在画布中静音，但作品与独立演示会保留原音轨、元数据、隐藏图层和所有换装档位。保存不会安装到客户端或自动公开。','Videos play muted, but projects and demos retain the original audio, metadata, hidden layers and every slider step. Saving does not install or publish anything.');
-  $('#mediaWarning').textContent=tr('完整主题包含壁纸、贴纸、隐藏图层和原始视频（含音轨及元数据）。请先移除隐私内容。仅下载稿件，不自动上传。上限 40 MiB。','Full themes include wallpaper, stickers, hidden layers and original videos with audio and metadata. Remove private material first. This only downloads a submission file. Limit 40 MiB.');
+  $('#projectPrivacy').textContent=tr('视频在画布中静音，但作品与独立演示会保留宠物原图、原音轨、元数据、隐藏图层和所有换装档位。保存不会安装到客户端或自动公开。','Videos play muted, but projects and demos retain pet images, original audio, metadata, hidden layers and every slider step. Saving does not install or publish anything.');
+  $('#mediaWarning').textContent=tr('完整主题包含壁纸、贴纸、宠物原图、隐藏图层和原始视频（含音轨及元数据）。请先移除隐私内容。仅下载稿件，不自动上传。上限 40 MiB。','Full themes include wallpaper, stickers, pet images, hidden layers and original videos with audio and metadata. Remove private material first. This only downloads a submission file. Limit 40 MiB.');
   for(const link of $$('.exhibit'))link.href='https://jiaqinq.github.io/tintshell/gallery.html?lang='+TintLang.code;
   $('#hall p a').href='https://github.com/jiaqinq/tintshell/blob/main/'+tr('COMMUNITY.md','README.en.md#share-a-palette-with-the-community');
   for(const key of keys){
@@ -436,19 +440,20 @@ function relabel(){
   drawGallery();render();preview();studio.relabel();
 }
 $('#language').onclick=()=>{toggleLanguage();relabel();};
-function prepare(format) {
+function prepare(format,id=TintTargetUI.current()||target) {
   const t=state.theme;
   const palette=format==='palette';
-  const result=deliver(format);
+  const doc=sceneData();
+  const result=TintDelivery.compile(format,currentTheme(),doc.parts,Object.fromEntries(Object.entries(doc.bindings).filter(([k])=>k.startsWith(id+':'))));
   output=result.file;
   $('#formats').value=format;
   if(TintFormats.groups['终端'].includes(format))preferredTerminal=format;
-  const profile=profiles[target];
-  const host=profile.kind!=='direct'&&format===defaultOutput();
+  const profile=profiles[id]||{kind:'direct',name:'CSS / JSON',format:'css'};
+  const host=profile.kind!=='direct'&&format===profile.format;
   const category=profile.kind==='terminal'?tr('终端配色','Terminal colors'):tr('编辑器配色','Editor colors');
   const scope=host?profile.name+tr(' 使用'+category+'。',' uses '+category.toLowerCase()+'. '):'';
   $('#shortcuts button').textContent=profile.kind==='direct'?profile.name:category;
-  $$('#shortcuts button').forEach(b=>b.setAttribute('aria-pressed',format===(b.dataset.out==='active'?defaultOutput():b.dataset.out)));
+  $$('#shortcuts button').forEach(b=>b.setAttribute('aria-pressed',format===(b.dataset.out==='active'?profile.format:b.dataset.out)));
   $('#file').textContent=output.filename;
   $('#how').textContent=scope+help[format]+(host&&profile.kind==='terminal'?tr(' 可切换终端类型，应用固定色可能不变。',' You can switch terminals. The app may override these colors.'):'');
   $('#content').value=output.content;
@@ -460,11 +465,10 @@ function prepare(format) {
   const counts=tr('已映射 '+result.mapped.length+' 项组件设置，未映射 '+result.skipped.length+' 项。不附带图片。',result.mapped.length+' settings mapped, '+result.skipped.length+' skipped. No images included.');
   $('#note').textContent=card?tr('仅含主题名称、配色和生成的插画。请确认名称中不含隐私。','The card includes the theme name, colors, and generated artwork. Check the name for private details.'):palette?tr('彩壳专用文件，不包含原图或本机路径。','TintShell palette only. No original images or local paths.'):counts+(inspect(t).failed?tr(' 当前有低对比度颜色。',' Some colors have low contrast.'):'');
   $('#openInstall').hidden=card||palette||format==='css';
-  $('#openInstall').onclick=()=>{$('#delivery').close();installer.open(format);};
+  $('#openInstall').onclick=()=>{$('#delivery').close();installer.open(format,id);};
 }
-$('#export').onclick=()=>{prepare(defaultOutput());$('#delivery').showModal();};
 $('#formats').onchange=()=>prepare($('#formats').value);
-$$('[data-out]').forEach(button=>button.onclick=()=>prepare(button.dataset.out==='active'?defaultOutput():button.dataset.out));
+$$('[data-out]').forEach(button=>button.onclick=()=>prepare(button.dataset.out==='active'?TintDestinations.route(TintTargetUI.current()||target).format:button.dataset.out));
 function saveDownload(file) {
   const url=URL.createObjectURL(new Blob([file.content],{type:file.mime}));
   const a=document.createElement('a');a.href=url;a.download=file.filename;a.click();
@@ -634,6 +638,11 @@ studio=TintStudio.mount({toast,get:()=>state,edit,client:()=>target,scene:()=>sc
 const installer=TintInstall.mount({deliver,saveDownload,toast,defaultOutput,setMode,help,
   current:()=>({target,state:{...state,theme:currentTheme()},shown,motion:studio.isPlaying()})});
 TintInteraction.mount({get:()=>state,edit,choose,download:saveDownload,sceneData,toast});
+TintPet.mount({get:()=>state,insert:files=>studio.importPictures(files),edit,download:saveDownload,toast});
+TintModels.repaint=()=>studio.sync();
+TintTargetUI.mount({get:()=>state,active:()=>surface||target,edit,prepare,help,download:saveDownload,toast,doc:sceneData,
+  choose:id=>Object.hasOwn(profiles,id)?choose(id):choose('codex',id)});
+TintEvidence.mount();
 const projectDialog=$('#projectDialog');
 $('#projectOpen').onclick=()=>projectDialog.showModal();
 $('#quickProject').onclick=()=>projectDialog.showModal();
@@ -646,7 +655,8 @@ function sceneData(){
   const {wall=null,wallPoster=null,origin='',stickers=[],parts={},effort=2,policy=0}=state;
   return {format:'tintshell-scene-v1',theme:normalize(currentTheme()),wall,wallPoster,origin,stickers,parts,
     bindings:studio.bindings(),effort,policy,target,scene,shown,motion:studio.isPlaying(),
-    ...(state.reaction?{reaction:state.reaction}:{}),...(surface?{surface}:{})};
+    ...(state.reaction?{reaction:state.reaction}:{}),...(surface?{surface}:{}),
+    ...(state.destinations?{destinations:state.destinations}:{}),...(state.pet?{pet:state.pet}:{})};
 }
 function fitsProject(content){
   if(new Blob([content]).size<=40*1024*1024)return true;
@@ -663,10 +673,12 @@ function restoreScene(doc){
   const previousView=viewState();
   nativeMode=false;
   const reaction=doc.reaction===undefined?undefined:TintReaction.clean(doc.reaction);
+  const destinations=doc.destinations===undefined?undefined:TintDestinations.validate(doc.destinations);
+  const pet=doc.pet===undefined?undefined:TintPet.clean(doc.pet);
   if(doc.surface!==undefined&&(!Object.hasOwn(TintInteraction.names,doc.surface)||doc.target!=='codex'))throw Error('Invalid layout');
   surface=doc.surface||'';target=doc.target;scene=doc.scene;shown=doc.shown!==false;
   $('#wall').setAttribute('aria-pressed',shown);
-  commit({theme,base:theme,reaction,stickers,parts,origin,wall:doc.wall,wallPoster:doc.wallPoster||null,policy:doc.policy,effort:doc.effort},previousView);
+  commit({theme,base:theme,reaction,destinations,pet,stickers,parts,origin,wall:doc.wall,wallPoster:doc.wallPoster||null,policy:doc.policy,effort:doc.effort},previousView);
   studio.play(doc.motion===true&&!matchMedia('(prefers-reduced-motion: reduce)').matches);
   preview();
 }
@@ -734,7 +746,15 @@ async function openWork(match){
 function visitLink(){
   document.body.classList.remove('workError');
   if(!location.hash.startsWith('#theme/')){workRequest?.abort();document.body.classList.remove('loadingWork');}
+  if(location.hash.startsWith('#actual/')){
+    const key=location.hash.slice(8);
+    if(!Object.hasOwn(TintVerified,key))return;
+    if(Object.hasOwn(profiles,key))choose(key);else choose('codex',key);
+    TintEvidence.toggle(true);
+    return;
+  }
   if(location.hash.startsWith('#agent/')){
+    TintEvidence.toggle(false);
     const key=location.hash.slice(7);
     if(Object.hasOwn(profiles,key))choose(key);
     else if(Object.hasOwn(TintInteraction.names,key))choose('codex',key);
@@ -752,6 +772,7 @@ function visitLink(){
   const match=gallery.find(x=>x.slug===location.hash.slice(7));
   if(match){
     if($('#hall').open)$('#hall').close();
+    TintEvidence.toggle(false);
     openWork(match);
   }else {
     document.body.classList.remove('loadingWork');

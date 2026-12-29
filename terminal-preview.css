@@ -35,6 +35,20 @@
 }
 .tt-row > :last-child { text-align: right }
 .tt-screen .tt-row b, .tt-screen .tt-intro u { font-weight: 500; color: var(--accent); text-decoration: none }
+.tt-screen .tt-model {
+  border: 0;
+  border-radius: .24em;
+  padding: .12em .25ch;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.tt-screen .tt-model:hover, .tt-screen .tt-model:focus-visible {
+  color: var(--text);
+  background: var(--tt-tint);
+  outline: 1px solid var(--accent);
+}
 .tt-sub, .tt-turn { font-size: max(.93em, 11px) }
 .tt-sub, .tt-turn, .tt-dim { color: var(--muted) }
 .tt-good { color: var(--success) }
@@ -114,13 +128,12 @@
 .tt-codex .tt-foot > .tt-row { padding-inline: 1.2ch }
 
 /* Gemini. Five-row type echoes a scalable ANSI heading without external art. */
-.tt-gemini .tt-intro { display: flex; align-items: flex-end; color: var(--muted); gap: 1.1ch }
-.tt-screen .tt-bitmap { width: 14em; height: 2em; fill: var(--accent) }
-.tt-bitmap path:nth-child(2) { fill: color-mix(in srgb, var(--accent) 73%, var(--syntax)) }
-.tt-bitmap path:nth-child(3) { fill: color-mix(in srgb, var(--accent) 40%, var(--syntax)) }
-.tt-bitmap path:nth-child(4) { fill: var(--syntax) }
-.tt-bitmap path:nth-child(5) { fill: color-mix(in srgb, var(--syntax) 60%, var(--success)) }
-.tt-bitmap path:nth-child(6) { fill: var(--success) }
+.tt-gemini-wordmark { display: flex; gap: 1.2ch; align-items: center; margin-bottom: .45em }
+.tt-gemini-wordmark i {
+  color: var(--accent); font: 700 2em/1 var(--mono);
+  text-shadow: .07em -.04em var(--syntax);
+}
+.tt-screen .tt-bitmap { width: 14em; max-width: 85%; height: auto; fill: var(--text) }
 .tt-gemini .tt-answer .tt-glyph { color: var(--syntax) }
 .tt-gemini .tt-result, .tt-qwen .tt-result {
   border: 1px solid var(--tt-line);
@@ -183,7 +196,10 @@
 .tt-v2 .tt-user { align-self: flex-end; border-width: 0; padding-inline: 2ch }
 .tt-v2 .tt-result pre { background: var(--face); padding: .5em 1.2ch; margin-top: 0 }
 .tt-v2 .tt-turn { display: none }
-.tt-v2 .tt-compose { border: 1px solid var(--tt-line); border-radius: .5em }
+.tt-v1 .tt-compose, .tt-v2 .tt-compose { border-left: 2px solid var(--muted); border-radius: 0 }
+.tt-compose .tt-model { margin: 0 .5ch; color: var(--text) }
+.tt-compose + .tt-row { padding-inline: 1.45ch; white-space: pre-wrap }
+.tt-compose + .tt-row + .tt-row { font-size: .84em; margin-top: .6em }
 
 /* Kimi's mode is paired with the model below the prompt. */
 .tt-kimi .tt-row:first-child { border-bottom: 1px solid var(--hair); padding-bottom: .58em }
@@ -237,34 +253,41 @@
 .tt-shell .tt-result { padding: .65em 1.25ch; background: var(--face); border-left: 2px solid var(--tt-line) }
 
 /* Host-terminal clients keep their own navigation, tool and composer layout. */
-.tt-copilot { flex-direction: row; padding: 0; gap: 0 }
+.tt-copilot { padding: 0; gap: 0 }
 .tt-copilot-main { flex: 1; display: flex; flex-direction: column; gap: .8em; padding: .9em var(--tt-space) }
-.tt-copilot-main > .tt-row { border-bottom: 1px solid var(--hair); padding-bottom: .6em }
+.tt-hub { display: flex; gap: 1.6ch; flex-wrap: wrap; font-size: .9em; color: var(--muted) }
+.tt-hub strong { color: var(--bg); background: var(--accent); padding-inline: .3ch }
+.tt-copilot-banner {
+  display: flex;
+  align-items: center;
+  gap: 1.8ch;
+  border: 1px solid var(--tt-line);
+  border-radius: .22em;
+  font-size: max(.88em, 11px);
+  color: var(--muted);
+  padding: .65em 1.5ch;
+}
+.tt-copilot-banner > :last-child { padding-left: 1.8ch; border-left: 1px solid var(--tt-line) }
+.tt-copilot-banner b { color: var(--accent) }
 .tt-copilot .tt-user, .tt-copilot .tt-prompt { padding: .55em 1.3ch; background: var(--face) }
 .tt-copilot .tt-prompt { border-color: var(--accent) }
 .tt-copilot .tt-answer .tt-glyph, .tt-copilot .tt-file .tt-glyph { color: var(--success) }
-.tt-sessions { display: none }
-@container tui (min-width: 610px) {
-  .tt-sessions {
-    display: flex; flex-direction: column; gap: .85em; order: -1;
-    width: 24%; padding: 1em 1ch; background: var(--face); border-right: 1px solid var(--hair);
-    color: var(--muted); font-size: .9em;
-  }
-  .tt-sessions b { color: var(--accent); padding: .35em .55ch; background: var(--tt-tint); font-weight: 500 }
-}
 .tt-cursor-head { border-left: 2px solid var(--text); padding-left: 1.2ch }
 .tt-cursor .tt-user { background: var(--face); padding: .35em 1ch }
 .tt-cursor .tt-result { margin: 0; border-left: 1px solid var(--tt-line); padding-inline: 1.6ch }
 .tt-cursor .tt-prompt { padding: .7em 1.2ch; border: 1px solid var(--tt-line); border-radius: .45em }
 .tt-cursor .tt-prompt .tt-glyph { color: var(--accent) }
-.tt-gateway { border-bottom: 1px solid var(--hair); padding-block: .3em .65em }
-.tt-gateway strong, .tt-openclaw .tt-row:first-child { color: var(--syntax) }
+.tt-gateway {
+  border-bottom: 1px solid var(--tt-line); padding-bottom: .25em;
+  font-size: max(.87em, 11px); color: var(--muted);
+}
+.tt-gateway strong { color: var(--syntax) }
 .tt-openclaw .tt-user { align-self: flex-end; background: var(--face); padding: .5em 1.4ch }
 .tt-openclaw .tt-result { margin: 0; padding: .55em 1ch; background: var(--tt-tint) }
-.tt-openclaw .tt-foot .tt-row { margin-top: .2em }
 .tt-openclaw .tt-prompt { margin-top: .45em; border-block-color: var(--accent) }
-.tt-factory { font-size: 1.12em; letter-spacing: .03em }
-.tt-factory .tt-glyph { font-size: 1.2em; color: var(--syntax); text-shadow: 0 -.25em var(--accent) }
+.tt-factory { font-size: max(.89em, 11px); text-align: center; color: var(--muted) }
+.tt-factory .tt-bitmap { margin: 0 auto .3em; width: min(18em, 75%) }
+.tt-factory b { color: var(--text); font-weight: 500 }
 .tt-droid .tt-user { color: var(--syntax) }
 .tt-droid .tt-file .tt-glyph { color: var(--success) }
 .tt-droid .tt-result pre { padding-left: 2ch; border-left: 1px solid var(--hair) }
@@ -281,8 +304,22 @@
 .tt-amp .tt-file { color: var(--syntax) }
 .tt-amp .tt-prompt { padding-inline: 1.6ch; border: 1px solid var(--accent); border-radius: .36em }
 .tt-crush { padding: 0; gap: 0 }
-.tt-crush-head { margin-inline: var(--tt-space); padding-block: .6em; border-bottom: 1px dashed var(--tt-line) }
-.tt-crush-head strong { color: var(--accent); letter-spacing: .24em }
+.tt-crush-head {
+  display: flex; gap: 1.4ch; margin: .65em var(--tt-space) 0;
+  --tt-stripe: color-mix(in srgb, var(--accent) 65%, transparent);
+}
+.tt-crush-head::before, .tt-crush-head::after {
+  content: ''; flex: 1;
+  background: repeating-linear-gradient(115deg, transparent 0 .51em, var(--tt-stripe) .51em .59em);
+}
+.tt-crush-head::before { flex: 0 0 3.2ch }
+.tt-crush-head > div { width: min(15em, 73%) }
+.tt-crush-head strong, .tt-crush-head .tt-row { color: var(--accent) }
+.tt-crush-head .tt-bitmap { width: 100%; max-width: 100%; fill: var(--syntax) }
+.tt-crush-head path:nth-child(2) { fill: color-mix(in srgb, var(--syntax) 75%, var(--accent)) }
+.tt-crush-head path:nth-child(3) { fill: color-mix(in srgb, var(--syntax) 50%, var(--accent)) }
+.tt-crush-head path:nth-child(4) { fill: color-mix(in srgb, var(--syntax) 25%, var(--accent)) }
+.tt-crush-head path:nth-child(5) { fill: var(--accent) }
 .tt-crush .tt-rail { border-left: 1px solid var(--hair) }
 .tt-crush .tt-center .tt-user { border-left-color: var(--syntax) }
 .tt-crush .tt-center .tt-prompt { border: 1px solid var(--accent); border-radius: .6em; padding: .6em 1.25ch }
@@ -294,7 +331,8 @@
   .tt-center { gap: .65em; padding-block: .82em }
   .tt-screen .tt-wide { display: none }
   .tt-screen .tt-result { margin-left: 0 }
-  .tt-screen .tt-bitmap { width: 10.5em; height: 1.5em }
+  .tt-screen .tt-bitmap { width: 10.5em }
+  .tt-crush-head > div { width: min(10.5em, 70%) }
   .tt-codex .tt-dim { width: 8ch }
   .tt-claude .tt-flare { font-size: 2.45em }
 }
@@ -309,6 +347,8 @@
   .tt-hermes pre, .tt-codex pre { margin-left: 0; padding-left: .8ch }
   .tt-hermes .tt-envelope, .tt-screen .tt-result:not(.tt-hermes .tt-result) { padding-inline: .65ch }
   .tt-screen .tt-row { font-size: 10.5px }
+  .tt-copilot-banner { gap: 1ch; padding-inline: 1ch }
+  .tt-copilot-banner > :last-child { padding-left: 1ch }
 }
 @container (max-height: 570px) {
   .tt-screen:not(.tt-v1, .tt-v2), .tt-center { gap: .64em; padding-block: .82em }

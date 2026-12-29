@@ -16,11 +16,21 @@ TintShell is an offline theme designer for coding agents. Preview a palette in c
 
 在线版和离线版均支持[简体中文](https://jiaqinq.github.io/tintshell/?lang=zh)与 [English](https://jiaqinq.github.io/tintshell/?lang=en)。首次打开时，中文浏览器默认显示中文，其他语言默认显示英文。可随时在顶部切换，编辑内容会保留，语言偏好仅保存在当前浏览器。
 
+## 按实测窗口设计
+
+打开 [Zed 工作区](https://jiaqinq.github.io/tintshell/?lang=zh#actual/zed)可在「原始设置」和「彩壳实测配色」之间切换。保持「实测」模式切换 Agent，检查各自的版本、页面与范围。也可以直接看 [Codex 桌面启动页](https://jiaqinq.github.io/tintshell/?lang=zh#actual/codex)、[Codex CLI](https://jiaqinq.github.io/tintshell/?lang=zh#actual/terminal) 和 [OpenCode 模型选择](https://jiaqinq.github.io/tintshell/?lang=zh#actual/opencode)。
+
+[双语核对表](UI-AUDIT.md)记录了 40 个界面入口。部分入口共用同一宿主。Codex 和 ChatGPT 桌面端只到登录页，三个 JetBrains 入口只到许可协议。点「设计稿」可修改模拟的会话、代码和差异，日志是彩壳样例。「实测」只展示当次测试结果。未登录的页面和未验证的控件仍需在对应版本核对。
+
+1. 点「目标」选择一个或多个应用。保存完整作品会记住目标。点「导出主题」可以临时改选。45 项选择包含编辑器、终端宿主、插件和通用变量。多选会生成 ZIP，解压后按 `index.json` 使用对应文件。各应用接受的格式和组件不同。
+2. 在有模型入口的设计稿里，点击模型名或选择「组件 → 模型弹层」，修改搜索、列表行、选中态和图标。Codex 参考 Windows 布局，模型与推理入口位于输入框内底部，权限和分支在下方。示例列表和滑块不读取账号或更改真实模型。
+3. 点「宠物」导入单图或 1536 × 1872 的 8 × 9 动作表，试播九组动作，或插入当前帧作为贴纸。宠物包包含 [Codex 格式](https://github.com/openai/codex/blob/main/codex-rs/tui/src/pets/model.rs)的 `pet.json`、WebP 动作表和可单用的 PNG。已检查导出文件，客户端加载尚未验证。其他软件需要自行支持图片导入。
+
 ## 滑动换装
 
 打开[星轨漫游](https://jiaqinq.github.io/tintshell/?lang=zh#theme/orbit-walk)，拖动输入区上方的滑块，体验六套背景、强调色和角色。点「滑动换装」可编辑 2–31 档，自定义角色、背景和六种轨道。保存为完整作品后，可以在[社区展厅](https://jiaqinq.github.io/tintshell/gallery.html?lang=zh#theme/orbit-walk)分享和改编。
 
-点「核对依据」查看当前界面的说明和来源。[双语核对表](UI-AUDIT.md)覆盖 38 个入口以及 DeepSeek Harness、ChatGPT。Codex 在输入区底部展开模型菜单后显示推理滑块，ChatGPT 在消息框内显示。终端使用各自的命令提示和状态行。
+点「核对依据」查看当前界面的说明、来源和隔离运行记录。
 
 - [DeepSeek Harness Web](DSH.md) 的插件在输入区上方增加换装滑块。拖动只改变外观，保留模型、推理与权限设置。
 - [VS Code 动态聊天](LIVE-VSIX.md) 在独立面板显示动态壁纸和贴纸。主动发送消息时会使用选定模型，可能计费。
@@ -41,7 +51,7 @@ TintShell is an offline theme designer for coding agents. Preview a palette in c
 
 ## 把主题用到软件里
 
-选好助手和配色，点「导出预览」核对能写入文件的样式，再点「应用到软件」。可展开组件清单查看哪些修改能映射到原生字段、哪些只能留在设计稿。控件布局是模拟的。切换到「实测截图」可以对照固定版本的真实窗口。
+选好助手和配色，点「导出预览」核对能写入文件的样式，再点「应用到软件」。可展开组件清单查看哪些修改能映射到原生字段、哪些只能留在设计稿。控件布局是模拟的。切换到「实测详情」可以对照固定版本的窗口。
 
 | 目标 | 使用方法 |
 | --- | --- |
@@ -88,7 +98,7 @@ TintShell is an offline theme designer for coding agents. Preview a palette in c
 在设计器「主题库 → 社区」中展开「制作我的投稿文件」，填写公开昵称，确认改编来源。也可以直接[打开投稿表单](https://jiaqinq.github.io/tintshell/?lang=zh#submit)。
 
 - 默认**仅配色**，投稿 JSON 放入 [community/](https://github.com/jiaqinq/tintshell/tree/main/community)，最大 8 KiB。团队示例[晨光浅滩](community/tidal-sunrise.json)改编自[潮汐夜航](community/tidal-night.json)。
-- 选择**完整主题**，投稿文件放入 [scenes/](https://github.com/jiaqinq/tintshell/tree/main/scenes)，最大 40 MiB。壁纸、贴纸原图、文字、隐藏图层、原视频、音频和元数据都可能公开。请先移除隐私信息和密钥，仅保留有权公开分享和允许改编的素材，再勾选公开确认。
+- 选择**完整主题**，投稿文件放入 [scenes/](https://github.com/jiaqinq/tintshell/tree/main/scenes)，最大 40 MiB。壁纸、宠物和贴纸原图、文字、隐藏图层、原视频、音频和元数据都可能公开。请先移除隐私信息和密钥，仅保留有权公开分享和允许改编的素材，再勾选公开确认。
 
 点击「下载投稿 JSON」只会在本地生成带署名和来源的文件。检查文件后，按[投稿指南](COMMUNITY.md)向对应目录提交 GitHub Pull Request。通过审核、合并并部署后，作品才会在展厅公开展示。
 

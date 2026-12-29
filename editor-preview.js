@@ -27,6 +27,17 @@
     down: 'M4 6l4 4 4-4',
     check: 'M2 8l4 4 8-8',
     note: 'M2 3h12v10H2z M5 6h6 M5 9h4',
+    account:'M15 8a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M10 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M3 13c.8-4.7 9.2-4.7 10 0',
+    expand:'M1.5 6V2h4 M10.5 2h4v4 M1.5 10v4h4 M10.5 14h4v-4',
+    mic:'M6 3a2 2 0 1 1 4 0v5a2 2 0 1 1-4 0z M3 7v1a5 5 0 1 0 10 0V7 M8 13v2',
+    agent:'M5 3 1 8l4 5 M11 3l4 5-4 5 M9 2 7 14',
+    back:'M3 8h10 M7 4 3 8l4 4',
+    pencil:'M2 11l9-9 3 3-9 9H2z M9 4l3 3',
+    bot:'M3 5h10v9H3z M8 2v3 M1 8v3 M15 8v3 M6 8v2 M10 8v2',
+    enter:'M14 3v7H2 M6 6l-4 4 4 4',
+    plane:'M2 2l12 6-12 6 2-6z M4 8h10',
+    sun:'M8 1v14 M1 8h14 M3 3l10 10 M3 13l10-10 M5 2l6 12 M2 5l12 6 M2 11l12-6 M5 14l6-12',
+    lock:'M3 7h10v7H3z M5 7V5a3 3 0 0 1 6 0v2 M8 10v1',
     waypoint: 'M8 2l6 6-6 6-6-6z M1 8h1 M14 8h1'
   };
   const icon = key => `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="${key === 'more' ? 2.3 : 1.25}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[key]}"/></svg>`;
@@ -38,42 +49,53 @@
     // Reference layouts, not fixed defaults. IDE panels can be repositioned.
     const checkpoint = tr('检查点','Checkpoint');
     const more = tr('继续提问…','Ask a follow-up…');
+    const chat = tr('聊天','Chat');
+    const native = {kind:'vsc',native:true,panel:chat,mark:'chat',context:'plus',tools:['plus','down','more','expand','close'],
+      model:tr('模型','Models'),hint:tr('与 Copilot 聊天','Chat with Copilot'),action:tr('保留','Keep')};
     const variants = {
       cursor:{kind:'cursor',panel:'Agent',author:'Cursor',mark:'infinity',hint:tr('用 @ 添加上下文','Plan, @ for context')},
       windsurf:{kind:'wind',panel:'Cascade',mark:'waves',mode:'Code',hint:tr('询问 Cascade…','Ask Cascade…'),step:checkpoint,action:tr('全部接受','Accept all')},
       trae:{panel:'Builder',author:'TRAE',tabs:['Chat','Builder'],mode:'Builder',mark:'blocks',context:'#',hint:tr('# 添加上下文','# for context')},
       kiro:{panel:'Kiro',mark:'waypoint',mode:'Supervised',context:'#',hint:tr('# 引用规格或文件','# for specs or files'),step:tr('任务已完成','Task completed')},
       antigravity:{panel:'Agent',author:'Antigravity',mode:'Planning',model:'Gemini',tools:['split','search','plus'],hint:tr('描述任务…','Ask anything…')},
-      copilot:{kind:'vsc',panel:'Chat',author:'GitHub Copilot',mark:'chat',context:'plus',hint:tr('描述要构建的功能','Describe what to build'),action:tr('保留','Keep')},
-      'vscode-agent':{kind:'vsc',panel:tr('会话','Sessions'),author:'Copilot',mark:'chat',mode:'Local',context:'plus',tools:['search','plus','more'],hint:tr('开始新任务…','Start a new task…')},
-      cline:{left:true,panel:'Cline',mark:'chat',tools:['plus','history','tune'],mode:'Act',step:checkpoint,action:tr('恢复','Restore'),hint:tr('输入任务…','Type a task…')},
-      continue:{left:true,panel:'Continue',mark:'next',tools:['plus','history','tune'],hint:tr('@ 文件或上下文','@ files or context'),action:tr('接受','Accept')},
-      kilo:{left:true,panel:'Kilo Code',mark:'blocks',mode:'Code',tools:['plus','history','tune'],hint:tr('输入任务或命令…','Type a task or command…')},
-      roo:{left:true,panel:'Roo Code',mark:'waypoint',mode:'Code',tools:['plus','history','tune'],hint:tr('用 / 切换模式','/ to switch modes')},
-      augment:{left:true,panel:'Augment',mark:'waves',step:checkpoint,action:tr('恢复','Restore'),hint:tr('询问 Augment…','Ask Augment…')},
-      'gemini-assist':{left:true,panel:'Gemini',author:'Gemini',tabs:['Chat','Agent'],tools:['plus','tune'],mode:'Gemini',model:'',hint:tr('输入提示词…','Enter a prompt…')},
-      'amazon-q':{left:true,panel:'Amazon Q',mark:'chat',mode:'&lt;/&gt;',tools:['plus','history'],hint:tr('询问 Amazon Q…','Ask Amazon Q…')},
-      'codex-ide':{left:true,panel:'Codex',mark:'shell',mode:'Local',model:'GPT-5',tools:['history','plus','tune'],hint:tr('用 @ 引用文件','@ to add files')},
-      'claude-ide':{panel:'Claude Code',author:'Claude',mode:'Manual',model:'Sonnet',tools:['history','plus'],hint:tr('输入 / 查看命令','/ for commands')},
-      zed:{kind:'zed',panel:'Agent',author:'Zed Agent',mode:'Write',model:'Zed',hint:tr('发送给助手…','Message the agent…')},
+      copilot:{...native,author:'GitHub Copilot'},
+      'vscode-agent':{...native,author:'Copilot'},
+      cline:{left:true,panel:'Cline',mark:'bot',tools:['plus','pencil','history','account','tune'],mode:'Act',step:checkpoint,action:tr('恢复','Restore'),hint:tr('输入任务…','Type a task…')},
+      continue:{left:true,panel:'Continue',mark:'next',tools:['plus','history','tune'],send:'enter',model:tr('选择模型','Select model'),hint:tr('提问，输入 @ 添加上下文','Ask anything, ‘@’ to add context'),action:tr('接受','Accept')},
+      kilo:{left:true,panel:'Kilo Code',mark:'blocks',mode:'Code',tools:['plus','history','agent','blocks','account','tune'],send:'plane',model:tr('未配置提供商','No providers'),hint:tr('输入消息，@ 引用文件…','Type a message, @ to mention files…')},
+      roo:{left:true,panel:'Roo Code',mark:'waypoint',mode:'Code',tools:['pencil','tune','more'],hint:tr('用 / 切换模式','/ to switch modes')},
+      augment:{left:true,panel:'Augment',mark:'bot',tools:['more'],step:checkpoint,action:tr('恢复','Restore'),hint:tr('询问 Augment…','Ask Augment…')},
+      'gemini-assist':{left:true,panel:'Gemini Code Assist',author:'Gemini',tools:['chat','plus','history','more'],mode:'Gemini',model:tr('模型','Model'),hint:tr('输入提示词…','Enter a prompt…')},
+      'amazon-q':{left:true,panel:'Amazon Q',mark:'chat',mode:'&lt;/&gt;',tools:['more'],hint:tr('询问 Amazon Q…','Ask Amazon Q…')},
+      'codex-ide':{secondary:true,otherTab:chat,panel:'Codex',mark:'shell',mode:tr('本地','Local'),model:tr('模型','Model'),tools:['expand','close'],hint:tr('用 @ 引用文件','@ to add files')},
+      'claude-ide':{secondary:true,panel:'Claude Code',author:'Claude',mark:'sun',mode:'Manual',model:'Sonnet',tools:['more','history','plus','expand','close'],hint:tr('输入 / 查看命令','/ for commands')},
+      zed:{kind:'zed',left:true,panel:tr('新建 Zed Agent 会话','New Zed Agent Thread'),author:'Zed Agent',tools:['lock','plus','expand','more'],
+        send:'plane',model:tr('选择模型','Select a Model'),hint:tr('发送给 Zed Agent，@ 添加上下文，/ 使用命令','Message the Zed Agent, @ to include context, / for commands')},
       'jetbrains-ai':{kind:'jb',panel:'AI Chat',author:'AI Assistant',mode:'Chat',action:tr('应用','Apply'),hint:more},
       junie:{kind:'jb',panel:'AI Chat',author:'Junie',mark:'waypoint',mode:'Junie',step:tr('任务计划','Task plan'),hint:tr('给 Junie 分配任务','Give Junie a task')},
       'copilot-jb':{kind:'jb',panel:'Copilot Chat',author:'Copilot',mark:'chat',context:'plus',hint:more,action:tr('保留','Keep')}
     };
     const id = Object.hasOwn(variants,target) ? target : 'generic';
     const config = variants[id] || {panel:escape(title)};
-    return {id,kind:'ide',author:config.panel,mark:'star',mode:'Agent',model:'Auto',context:'@',
+    const vscode = config.left && !config.kind || config.secondary;
+    return {id,kind:vscode?'vsc':'ide',author:config.panel,mark:'star',mode:'Agent',model:'Auto',context:'@',
       tools:['plus','history','more'],action:tr('审阅','Review'),hint:more,...config};
   }
 
   function projectTree(p, file) {
     const kind = p.kind;
-    const jet = kind === 'jb';
-    const head = {cursor:icon('files') + icon('search') + icon('git'), zed:icon('folder') + ' Project', jb:'Project ' + icon('down')};
-    return `<div class="te-rail" aria-hidden="true">
-      <span>${icon(p.left ? p.mark : jet ? 'folder' : 'files')}</span>${p.left ? icon('files') : ''}${icon('search')}${icon('git')}${icon('run')}${icon('blocks')}
+    if (kind === 'zed') return '';
+    const rail = kind === 'vsc' ? `<div class="te-rail" aria-hidden="true">
+      ${['files','search','git','run','blocks'].map(icon).join('')}
+      ${p.left ? '<span>'+icon(p.mark)+'</span>' : p.id === 'claude-ide' ? icon(p.mark) : ''}
+      ${gap}${icon('account')}${icon('tune')}
+    </div>` : `<div class="te-rail" aria-hidden="true">
+      <span>${icon(kind === 'jb' ? 'folder' : 'files')}</span>${icon('search')}${icon('git')}${icon('run')}${icon('blocks')}
       ${gap}${icon('shell')}${icon('tune')}
-    </div>
+    </div>`;
+    if (kind === 'vsc' && !p.secondary) return rail;
+    const head = {cursor:icon('files') + icon('search') + icon('git'), jb:'Project ' + icon('down'),vsc:tr('资源管理器','Explorer')};
+    return `${rail}
     <div class="te-tree">
       <div class="te-heading">${head[kind] || 'Explorer'}${gap}${icon('more')}</div>
       <div class="te-root">${icon('down')}daylight</div>
@@ -124,11 +146,13 @@
   }
 
   function assistant(p, file, question, answer, scene) {
-    const extras = p.left || p.kind === 'vsc' ? '' : icon(p.mark);
+    const extras = p.otherTab ? '<span class="te-inactive">'+p.otherTab+'</span>' : p.kind === 'vsc' || p.kind === 'zed' ? '' : icon(p.mark);
     const tabs = p.tabs ? '<div class="te-mode-tabs">'+p.tabs[0]+'<b>'+p.tabs[1]+'</b></div>' : '';
-    const mode = p.id === 'cline' ? '<span class="te-toggle">Plan <b>Act</b></span>' :
+    const mode = p.kind === 'zed' ? icon('plus')+icon('waypoint')+gap :
+      p.native ? icon('plus')+'<span class="te-mode">'+icon('agent')+p.mode+'</span>' :
+      p.id === 'cline' ? '<span class="te-toggle">Plan <b>Act</b></span>' :
       '<span class="te-mode">'+icon(p.mark)+p.mode+icon('down')+'</span>';
-    const model = p.model ? '<span class="te-auto">'+p.model+icon('down')+'</span>' : '';
+    const model = '<button type="button" class="te-auto" data-editor-model aria-haspopup="dialog" title="'+tr('选择预览模型','Choose preview model')+'"><span>'+escape(p.model || 'Auto')+'</span>'+icon('down')+'</button>';
     const context = p.context === 'plus' ? icon('plus') : p.context;
     const files = p.id === 'antigravity' ? tr('1 个文件有更改','1 File With Changes') : tr('1 个文件','1 file');
     const summary = scene === 'diff' ? '+1' : scene === 'code' ? '+4' : '+3';
@@ -136,6 +160,7 @@
     return `<div class="te-agent">
       <div class="te-heading">${extras}<span class="te-label">${p.panel}</span>${gap}${p.tools.map(icon).join('')}</div>
       ${tabs}
+      ${p.id==='continue' ? '<div class="te-config">'+icon('pencil')+icon('agent')+gap+tr('主配置','Main Config')+icon('down')+'</div>' : ''}
       <div class="te-thread">
         <div class="te-question">${escape(question)}</div>
         <div class="te-author">${icon(p.mark)}${p.author}</div>
@@ -146,22 +171,25 @@
           <div class="te-step">${icon('check')}${tr('2 项测试通过','2 tests passed')}</div>
         </div>
       </div>
-      <div class="te-review">${icon('down')}<b>${files}</b>${gap}${p.id === 'copilot' ? tr('撤销','Undo') : ''}<span>${p.action}</span></div>
+      <div class="te-review">${icon('down')}<b>${files}</b>${gap}${p.native ? tr('撤销','Undo') : ''}<span>${p.action}</span></div>
       <div class="te-prompt">
         <div class="te-attach">${context}${ts}${file}</div>
         <div class="te-hint">${p.hint}</div>
-        <div class="te-tools">${mode}${model}${gap}<span class="te-send">${icon('up')}</span>
+        <div class="te-tools">${mode}${model}${p.kind==='zed'?'':gap}${p.native ? icon('blocks')+icon('mic') : p.id==='kilo'?icon('more'):''}<span class="te-send">${icon(p.send || 'up')}</span>
         </div>
       </div>
+      ${p.native ? '<div class="te-provider">'+icon('chat')+'Copilot</div>' : ''}
+      ${p.id==='continue' ? '<div class="te-last">'+icon('back')+tr('上次会话','Last Session')+'</div>' : ''}
     </div>`;
   }
 
-  function render({target, scene, title, sample}) {
+  function render({target, scene, title, sample, model}) {
     const p = profile(target, title);
+    if (typeof model === 'string' && model.trim()) p.model = model.trim();
     const [question, answer, path, code] = sample;
     const file = escape(path.replace(/\s+\+\d+.*$/, ''));
     const rail = p.kind === 'jb' ? `<div class="te-side" aria-hidden="true">${icon('chat')}${icon('history')}${icon('more')}</div>` : '';
-    return `<div class="te-workspace te-${p.kind} te-profile-${p.id}${p.left?' te-left':''}">
+    return `<div class="te-workspace te-${p.kind} te-profile-${p.id}${p.left?' te-left':''}${p.native?' te-native':''}${p.secondary?' te-secondary':''}">
       ${projectTree(p, file)}
       ${editor(p.kind, file, code, scene)}
       ${assistant(p, file, question, answer, scene)}

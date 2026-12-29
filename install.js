@@ -68,7 +68,7 @@
   }
   function mount({deliver,current,defaultOutput,help,setMode,saveDownload,toast}){
     const modal=$('#install'),chooser=$('#applyChoices'),save=$('#packageSave');
-    const samples={vscode:'docs/vscode.png',pi:'docs/pi.png',live:'docs/vscode-live.png',dsh:'docs/dsh-before.png',dsh2:'docs/dsh-after.png'};
+    const samples=TintInstall.samples={vscode:'docs/vscode.png',pi:'docs/pi.png',live:'docs/vscode-live.png',dsh:'docs/dsh-before.png',dsh2:'docs/dsh-after.png'};
     function proof(key){
       for(const btn of document.querySelectorAll('[data-proof]'))btn.setAttribute('aria-pressed',btn.dataset.proof===key);
       $('#proofImage').src=samples[key];
@@ -87,8 +87,8 @@
     $('#proofOpen').onclick=()=>proof($('#preview').dataset.surfaceId==='dsh'?'dsh':TintFormats.profiles[current().target].kind==='editor'?'vscode':'pi');
     $('#useTheme').onclick=()=>open(defaultOutput());
     $('#bundleSave').onclick=()=>saveDownload(deliver('bundle'));
-    function open(request){
-      const {target}=current(),profile=TintFormats.profiles[target];
+    function open(request,id){
+      const target=id||current().target,profile=TintFormats.profiles[target]||TintFormats.profiles.codex;
       const vs=['vscode','vscode-settings'].includes(request);
       const terminal=TintFormats.groups['终端'].includes(request)||(Object.hasOwn(TintFormats.profiles,request)&&TintFormats.profiles[request].kind==='direct'&&request!=='codex');
       const options=vs?[['vsix',tr('VSIX 主题包','VSIX theme')],['vscode-settings',tr('设置片段','Settings snippet')]]:
@@ -103,7 +103,7 @@
       chooser.hidden=options.length<2;
       function show(id){
         const host=id==='wezterm',editor=id==='vsix';
-        const result=deliver(host?'windows-terminal':id);
+        const result=deliver(host?'windows-terminal':id,target);
         for(const b of chooser.children)b.setAttribute('aria-pressed',id===b.dataset.pack);
         $('#packageTitle').textContent=host?tr('WezTerm 独立外观包','Standalone WezTerm theme'):editor?tr('可安装的 VS Code 颜色主题','Installable VS Code color theme'):result.file.filename;
         $('#packageAbout').textContent=host?
@@ -139,7 +139,7 @@
           tr('包含个人素材，分享前检查图片。退出独立窗口即可恢复原外观。','Check for personal images before sharing. Close the separate window to return to your usual theme.'):
           editor?tr('要恢复，请切回原主题，再卸载对应 TintShell 主题扩展。','To restore your previous theme, select it and uninstall the TintShell theme extension.'):
           tr('导入前保留原设置。要恢复，请切回原主题或还原改过的颜色项。','Back up your settings first. To undo the changes, switch back to your original theme or restore the colors you changed.');
-        $('#checkView').hidden=request!==defaultOutput();
+        $('#checkView').hidden=request!==defaultOutput()||target!==current().target;
         $('#checkView').onclick=()=>{modal.close();setMode(host?'wezterm':true);};
         save.textContent=host?tr('下载外观包','Download ZIP'):editor?tr('下载 VSIX','Download VSIX'):tr('下载主题文件','Download theme');
         save.onclick=async()=>{

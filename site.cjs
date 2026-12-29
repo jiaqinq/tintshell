@@ -7,15 +7,21 @@ const {renderGallery,assetFor}=require('./gallery.cjs');
 const palette=require('./palette.js');
 const schema=require('./theme.schema.json');
 require('./formats.js');
+require('./verified.js');
+require('./destinations.js');
 
-// Publish only the two generated documents and approved JSON. Private drafts, the
+// Publish only generated documents, approved JSON and reviewed captures. Private drafts, the
 // checkout and the offline browser profile are never part of the artifact.
 function site(output=path.join(__dirname,'public')){
   const entries=readCommunity();
   const index=render();
   const catalogue={
     version:1,format:'tintshell-v1',schema:'theme.schema.json',
-    targets:TintFormats.labels,profiles:TintFormats.profiles,presets:palette.presets,community:entries
+    targets:TintFormats.labels,profiles:TintFormats.profiles,presets:palette.presets,community:entries,
+    destinations:Object.fromEntries(TintDestinations.ids().map(id=>[id,TintDestinations.route(id)])),
+    observations:Object.fromEntries(Object.entries(TintVerified).map(([id,{file,hash,baseline,...meta}])=>[id,{...meta,
+      ...(baseline?{baseline:'verified-'+baseline.hash+'.png'}:{}),
+      image:file==='docs/dsh-before.png'?'https://github.com/jiaqinq/tintshell/blob/main/'+file:'verified-'+hash+'.png'}]))
   };
   const files={
     'index.html':index,
@@ -26,6 +32,13 @@ function site(output=path.join(__dirname,'public')){
   for(const item of entries)if(item.sceneFile){
     const file=assetFor(item);
     files[file.filename]=file.content;
+  }
+  for(const {hash,file} of Object.values(TintVerified).flatMap(r=>r.baseline?[r,r.baseline]:[r])){
+    if(!file||file==='docs/dsh-before.png')continue;
+    if(!/^docs\/proofs\/[a-z0-9-]+\.png$/.test(file))throw Error('Unknown reference image');
+    const bytes=fs.readFileSync(path.join(__dirname,file));
+    if(require('node:crypto').createHash('sha256').update(bytes).digest('hex').slice(0,12)!==hash)throw Error('Capture mismatch '+file);
+    files['verified-'+hash+'.png']=bytes;
   }
   if(fs.existsSync(output)){
     if(!fs.lstatSync(output).isDirectory())throw Error('Expected an output directory');

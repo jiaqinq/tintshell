@@ -177,6 +177,13 @@
     part('input','#prompt-textarea,#userInput,[data-testid="composer"],.ProseMirror,rich-textarea,.input-area-container,main textarea,[role="textbox"][contenteditable="true"]',
       {'background-color':panel,color:t.text,'caret-color':t.accent,'border-color':t.accent});
     part('toolbar','main button,[role="main"] button,chat-window button',{color:t.accent});
+    const model='[data-testid="model-switcher-dropdown-button"],[data-testid="model-selector"],[data-test-id="model-selector"]';
+    const menu='[data-testid="model-switcher-menu"],[data-testid="model-selector-menu"]';
+    if(parts.modelButton)part('modelButton',model,{});
+    if(parts.modelPanel)part('modelPanel',menu,{});
+    for(const [role,selector] of [['modelRow','[role="menuitem"]'],['modelActive','[aria-checked="true"]'],['modelTitle','[role="heading"]'],['modelSearch','input[type="search"]'],['modelMark','[aria-checked="true"] svg']]){
+      if(parts[role])part(role,':is('+menu+') '+selector,{});
+    }
     part('send','[data-testid="send-button"],[data-testid="send-message-button"],.send-button,main button[type="submit"]',
       {'background-color':t.accent,color:t.bg});
     rule('main a,[role="main"] a,chat-window a',{color:t.accent});

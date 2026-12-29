@@ -21,6 +21,11 @@
   function evidence(){
     const d=dialog('auditNote',names[current]||TintFormats.profiles[current].name);
     const entry=TintAudit[current];
+    const verified=TintVerified[current];
+    if(verified){
+      d.append(node('p',TintEvidence.title(current,verified)+' · '+TintEvidence.wording(verified)));
+      const run=node('a',tr('实测记录 ↗','Isolated run ↗'));run.href=TintEvidence.source(verified);run.target='_blank';run.rel='noopener noreferrer';d.append(run);
+    }
     d.append(node('p',entry[TintLang.en?1:0]),node('p',tr('画布使用模拟数据。实测截图只覆盖标注的版本和窗口。','Canvas content is simulated. Screenshots verify only the indicated versions and windows.')));
     for(const [label,url] of [[tr('官方依据','Official reference'),entry[2]],[tr('全部界面核对表','All layout notes'),'https://github.com/jiaqinq/tintshell/blob/main/UI-AUDIT.md']]){
       const a=node('a',label+' ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer';d.append(a);
@@ -61,19 +66,19 @@
     for(const b of document.querySelectorAll('button[data-surface]'))b.onclick=()=>{
       $('#chooser').close();api.choose('codex',b.dataset.surface);
     };
-    for(const id of ['useTheme','nativeView','export','openInstall'])$('#'+id).addEventListener('click',e=>{
+    for(const id of ['useTheme','nativeView'])$('#'+id).addEventListener('click',e=>{
       if(!Object.hasOwn(names,current))return;
       e.stopImmediatePropagation();$('#delivery').close();
       if(id==='nativeView'&&current==='dsh'){
         $('#canvas').classList.toggle('dshLight');
         const active=$('#canvas').classList.contains('dshLight');
-        $('#nativeView').setAttribute('aria-pressed',active);$('#designView').setAttribute('aria-pressed',!active);
+        if($('#rawView').hidden){$('#nativeView').setAttribute('aria-pressed',active);$('#designView').setAttribute('aria-pressed',!active);}
         return;
       }
       dynamic(current==='dsh'?'dsh':'web');
     },true);
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&current==='codex')toggleEffort(false);});
-    document.addEventListener('pointerdown',e=>{if(current==='codex'&&!e.target.closest('#simControls'))toggleEffort(false);});
+    document.addEventListener('pointerdown',e=>{if(current==='codex'&&!e.target.closest('#simControls,.editor'))toggleEffort(false);});
   }
   function toggleEffort(open){
     $('#effortTray').hidden=!open;
@@ -82,6 +87,7 @@
   }
   function before(id){
     current=id;
+    $('#simControls #chooseModel')?.remove();
     $('#canvas').classList.remove('dshLight');
     $('.mock').append($('#simControls'));
     const state=api.get(),src=state.wall||TintPalette.art[state.theme.id],img=$('.wall');
@@ -152,13 +158,14 @@
   }
   function sync(state,projection,motion){
     if(!api)return;
+    TintEvidence.refresh();
     $('#nativeView').hidden=current==='chatgpt';
     if(current==='dsh'){
       $('#nativeView').textContent=tr('浅色宿主','Light host');
       const active=$('#canvas').classList.contains('dshLight');
-      $('#nativeView').setAttribute('aria-pressed',active);$('#designView').setAttribute('aria-pressed',!active);
+      if($('#rawView').hidden){$('#nativeView').setAttribute('aria-pressed',active);$('#designView').setAttribute('aria-pressed',!active);}
     }
-    $('#modelMenu').textContent=tr('模型','Model')+' · '+$('#effortText').textContent+' ⌄';
+    $('#modelMenu').textContent=$('#effortText').textContent+' ⌄';
     if(current==='dsh'&&$('.cx-main .skinDock')&&!projection){
       const slider=getSlider(),step=slider.steps[slider.value];
       const dock=$('.cx-main .skinDock');

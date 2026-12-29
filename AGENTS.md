@@ -87,6 +87,14 @@ node cli.cjs create ink | node cli.cjs export copilot-cli --host iterm2
 
 格式和版本说明见 [FORMATS.md](FORMATS.md)。有多个版本时请按用户已知的使用环境选择，无法确定时交付带标注的候选导出，不探测本机。
 
+## 多目标与实测 · Multiple targets and evidence
+
+`node cli.cjs agents` 返回 `destinations` 和 `layouts[id].observed`。可用 `#actual/<id>` 查看核实到的窗口，`#agent/<id>` 打开可编辑设计。版本、阶段与中英文说明分别在 `version`、`stage`、`zh` 和 `en` 中。共用宿主和启动页不能证明登录后的面板可用。
+
+`node cli.cjs make selected codex cursor zed` reads a palette or complete scene on stdin. Decode the base64 ZIP and read `index.json`. With no IDs, the CLI uses saved destinations or the active layout. Only select plugins the user requested. A plugin can include executable code, original media, sound and metadata. The optional trailing flag `--scene` includes the editable project, including hidden assets. Pet ZIP and animated terminal layers use browser encoders. No agent installation, configuration lookup or user account is required.
+
+多目标 ZIP 分目录生成，`index.json` 记录各目标的路径、适配范围和原生组件映射。省略 ID 时按作品的目标列表或当前界面生成。只按用户选择加入插件，插件可能携带代码和原始音视频。末尾加 `--scene` 会保留完整工程和隐藏素材。宠物包和终端动态图层需在浏览器中生成。
+
 ## 动态包 · Motion packages
 
 以下三种命令只从 **stdin** 读取一份配色或作品，不接受输入文件路径、URL 或投稿外壳。要保留媒体，使用 `scene <slug>` 输出或用户提供的 `.scene.json` 字节。只有配色时可使用 `create` 或 `pick` 的输出。CLI 会使用默认布局，并按需读取仓库内置插画。

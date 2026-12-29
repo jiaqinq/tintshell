@@ -75,9 +75,10 @@ test('editor colors and Aider fragments are data-only and retain syntax settings
   assert.equal(aider.length,9);
   assert.ok(aider.every(line=>/^[a-z-]+-color: "#[a-f0-9]{6}"$/i.test(line)));
 });
-test('site contains only the designer, gallery and approved JSON resources',t=>{
+test('site contains only the designer, gallery, approved JSON and reviewed captures',t=>{
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'tintshell-site-'));
   const assets=readCommunity().filter(i=>i.sceneFile).map(i=>i.sceneFile);
+  assets.push(...new Set(Object.values(TintVerified).flatMap(r=>r.baseline?[r,r.baseline]:[r]).filter(r=>r.file?.startsWith('docs/proofs/')).map(r=>'verified-'+r.hash+'.png')));
   t.after(()=>{
     for(const file of ['index.html','gallery.html','catalog.json','theme.schema.json','private.txt',...assets])fs.rmSync(path.join(dir,file),{force:true});
     fs.rmdirSync(dir);

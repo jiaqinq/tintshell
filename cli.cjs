@@ -19,7 +19,7 @@ const targets=Object.keys(formats.labels);
 const presetIds=palette.presets.map(t=>t.id);
 const options=['name','opacity',...palette.keys];
 const describe={
-  name:'TintShell',version:'0.8.0',format:'tintshell-v1',offline:true,
+  name:'TintShell',version:'0.9.0',format:'tintshell-v1',offline:true,
   usage:'node cli.cjs [--lang en|zh] <command>',
   commands:{
     list:'List all built-in palettes as JSON',
@@ -34,7 +34,7 @@ const describe={
     check:'Read stdin. Report minimum contrast on solid background and surface (JSON)',
     fix:'Read stdin. Print an adjusted theme document',
     export:'export <target-or-agent-id> [--host <terminal>]. Read stdin, emit raw content. For terminal-only aliases the default is windows-terminal',
-    make:'make <target-or-agent-id|vsix|bundle|web-skin|live-vsix|dsh>. Read a palette or scene from stdin (max 40 MiB). Output JSON with filename, encoding, content and applicable mappings. The last three packages may contain executable code and original media. Never installs.',
+    make:'make <target-or-agent-id|vsix|bundle|web-skin|live-vsix|dsh>. Read a palette or scene from stdin (max 40 MiB). Output JSON with filename, encoding, content and applicable mappings. Use make selected [ID ...] [--scene] for multiple destinations. Plugins and scenes may contain executable code and original media. Never installs.',
     preview:'Read stdin. Emit a single offline HTML designer with this theme preloaded'
   },
   presets:presetIds,fields:options,targets,stdin:'UTF-8 JSON, 32 KiB for palettes, up to 40 MiB with make',
@@ -94,10 +94,14 @@ async function readInput(scene=false,fullProject=false) {
   return validate(doc.theme);
 }
 
-function dynamicPackage(format,project){
+function dynamicPackage(format,project,selection,includeScene=false){
   require('./stickers.js');
   let builder;
-  if(format==='web-skin'){
+  if(format==='selected'){
+    require('./web-skin.js');require('./live-vsix.js');require('./reaction.js');
+    require('./dsh-pack.js');require('./destinations.js');
+    builder={build:doc=>TintDestinations.build(doc,selection.length?selection:TintDestinations.portable(doc),{scene:includeScene})};
+  }else if(format==='web-skin'){
     require('./web-skin.js');builder=TintWebSkin;
   }else if(format==='live-vsix'){
     require('./live-vsix.js');builder=TintLiveVSIX;
@@ -108,7 +112,7 @@ function dynamicPackage(format,project){
   // URL, configuration, or installed client is resolved by the packagers.
   // The DSH slider may switch to another built-in wallpaper at each step.
   const assets=Object.entries(palette.art).filter(([id])=>
-    format==='dsh'||(project.shown&&!project.wall&&id===project.theme.id));
+    format==='dsh'||format==='selected'||(project.shown&&!project.wall&&id===project.theme.id));
   try{
     for(const [id,asset] of assets){
       if(!/^art\/[a-z0-9_-]+\.svg$/.test(asset))throw Error('Unknown illustration id');
@@ -175,7 +179,7 @@ function localHelp(){
     schema:'输出配色的 JSON Schema',create:'create <预设> [--name <主题名>] [--accent "#RRGGBB"] 从预设创建配色',
     edit:'edit [--字段 值 ...] 修改标准输入中的配色',check:'检查文字与背景、面板的对比度',
     fix:'自动调整对比度偏低的配色',export:'export <格式或助手 ID> [--host <终端>] 输出文件内容',
-    make:'make <格式或助手 ID|vsix|bundle|web-skin|live-vsix|dsh> 从标准输入读取配色或作品（最大 40 MiB）并输出带文件名和编码的 JSON。后三种包可能含可执行代码和原始媒体，不会自动安装。',
+    make:'make <格式或助手 ID|vsix|bundle|web-skin|live-vsix|dsh> 从标准输入读取配色或作品（最大 40 MiB）并输出带文件名和编码的 JSON。多目标使用 make selected [ID ...] [--scene]。插件和作品可能含可执行代码和原始媒体，不会自动安装。',
     preview:'生成带有当前配色的离线设计器 HTML'
   },stdin:'UTF-8 JSON，配色上限 32 KiB，make 允许 40 MiB',exitCodes:{0:'成功',1:'对比度未达标',2:'输入或用法错误，见标准错误中的 JSON'}};
 }
@@ -199,8 +203,13 @@ async function main([cmd,...args]) {
     return formats.build(host||key,await readInput()).content;
   }
   if(cmd==='make'){
-    if(args.length!==1)throw Error('Expected a theme format, Agent ID, or vsix');
+    if(args[0]!=='selected'&&args.length!==1)throw Error('Expected a theme format, Agent ID, or vsix');
     require('./studio.js');require('./zip.js');require('./native-parts.js');require('./vscode-pack.js');require('./delivery.js');
+    if(args[0]==='selected'){
+      const ids=args.slice(1),scene=ids.at(-1)==='--scene';
+      if(scene)ids.pop();
+      return dynamicPackage('selected',await readInput(true,true),ids,scene);
+    }
     if(['web-skin','live-vsix','dsh'].includes(args[0]))return dynamicPackage(args[0],await readInput(true,true));
     const {theme,parts,bindings}=await readInput(true);
     if(args[0]==='bundle'){
@@ -236,8 +245,10 @@ async function main([cmd,...args]) {
   if(cmd==='list')return {presets:palette.presets.map(localized),targets};
   if(cmd==='agents'){
     const audit=require('./audit.js');
+    require('./destinations.js');require('./verified.js');
     return {profiles:formats.profiles,targets:Object.fromEntries(targets.map(id=>[id,TintLang.label(id,formats.labels[id])])),
-      layouts:Object.fromEntries(Object.entries(audit).map(([id,entry])=>[id,{description:entry[TintLang.en?1:0],reference:entry[2]}])),
+      destinations:Object.fromEntries(TintDestinations.ids().map(id=>[id,TintDestinations.route(id)])),
+      layouts:Object.fromEntries(Object.entries(audit).map(([id,entry])=>[id,{description:entry[TintLang.en?1:0],reference:entry[2],observed:TintVerified[id]}])),
       mediaPackages:{
         dsh:{hosts:['DeepSeek Harness Web'],sliderSteps:[2,31]},
         'live-vsix':{hosts:['VS Code'],panel:'TintShell Live Chat'},

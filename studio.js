@@ -3,6 +3,8 @@
  const tr=(zh,en)=>globalThis.TintLang?.en?en:zh;
  // Only built-in labels pass through this table. The selected node's text is left intact.
  const english={
+   模型入口:'Model button',模型弹层:'Model panel',模型标题:'Model heading',模型搜索:'Model search',
+   模型选项:'Model row',当前模型:'Selected model',选中图标:'Selection icon',推理面板:'Reasoning panel',
    窗口外框:'Window frame',标题栏:'Title bar',标题文字:'Title text',窗口控制点:'Window controls',
    会话与编辑区:'Conversation and editor',侧栏与导航:'Sidebar and navigation',
    用户气泡:'User bubble',回复文字:'Reply text',执行结果:'Tool output',代码区:'Code block',
@@ -24,6 +26,10 @@
  const $=sel=>document.querySelector(sel);
  const $$=sel=>[...document.querySelectorAll(sel)];
  const groups={
+   modelButton:['模型入口','#chooseModel'],modelPanel:['模型弹层','#modelSheet'],
+   modelTitle:['模型标题','#modelSheet .modelTitle'],modelSearch:['模型搜索','#modelSheet .modelSearch'],
+   modelRow:['模型选项','#modelSheet .modelRow'],modelActive:['当前模型','#modelSheet .modelRow[aria-pressed=true]'],
+   modelMark:['选中图标','#modelSheet .modelMark'],powerPanel:['推理面板','#effortTray'],
    frame:['窗口外框','.mock'],bar:['标题栏','.bar'],title:['标题文字','#client'],lights:['窗口控制点','.dots b'],
    body:['会话与编辑区','#preview'],nav:['侧栏与导航','.cx-nav,.te-tree,.te-rail'],
    ask:['用户气泡','.cx-ask,.tt-user,.te-question'],
@@ -209,7 +215,7 @@
      }
      select.append(layers);
      select.value=part;
-     select.onchange=()=>{part=select.value;menu(!!locate(part)[0]?.closest('#accessMenu'));fields();flash();};
+     select.onchange=()=>{part=select.value;menu(!!locate(part)[0]?.closest('#accessMenu'));globalThis.TintModels?.reveal(part);fields();flash();};
      pane.append(select);
      const style=items[part]||{},computed=getComputedStyle(locate(part)[0]);
      const tint=part==='slider'?{...customColors,...colors}:colors;

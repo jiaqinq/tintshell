@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="studio.css">
 <link rel="stylesheet" href="delivery.css">
 <link rel="stylesheet" href="lang.css">
+<link rel="stylesheet" href="workbench.css">
 </head>
 <body>
 <header>
@@ -65,7 +66,7 @@
 <button id="expand" class="square" aria-label="放大预览" title="放大预览"><i data-icon="expand"></i></button>
 </div>
 <div class="fitBar">
-<div class="seg"><button id="designView" aria-pressed="true">设计稿</button><button id="nativeView" aria-pressed="false">导出预览</button></div>
+<div class="seg"><button id="designView" aria-pressed="true">设计稿</button><button id="original" aria-pressed="false"></button><button id="nativeView" aria-pressed="false">导出预览</button></div>
 <span id="fitLabel"></span>
 <button id="evidence"></button>
 <button id="proofOpen">实测截图</button>
@@ -93,6 +94,7 @@
 </div>
 </div>
 <div class="drop">松开图片，在本地提取配色</div>
+<div id="rawView" hidden><img alt=""><div><strong></strong><span></span><button id="proofBack"></button><button id="proofCompare" hidden></button></div></div>
 </div>
 <div class="stageFoot">
 <div id="scenes" role="group" aria-label="示例场景">
@@ -108,6 +110,7 @@
 </div>
 </section>
 <aside class="editor">
+<div id="projectTools"><button id="aim"></button><button id="petOpen"></button></div>
 <div id="panes" class="seg" role="group" aria-label="设计工具"><button data-pane="palette" aria-pressed="true">配色</button><button data-pane="parts">组件</button><button data-pane="stickers">贴纸</button></div>
 <div id="palettePane" class="inspectorPane">
 <div class="line"><h2>配色编辑</h2><button id="reset" title="恢复原始配色"><i data-icon="reset"></i>重置</button></div>
@@ -169,12 +172,23 @@
 </dialog>
 <dialog id="proof">
 <div class="line"><h2>真实环境实测</h2><button class="square close" aria-label="关闭"><i data-icon="close"></i></button></div>
+<div class="line proofLinks"><select id="proofPick" aria-label="Agent"></select><a target="_blank" rel="noopener noreferrer" id="proofRun"></a></div>
 <div class="seg"><button data-proof="dsh">DSH ①</button><button data-proof="dsh2">DSH ②</button><button data-proof="vscode">VS Code</button><button data-proof="live">Live Chat</button><button data-proof="pi">Pi + WezTerm</button></div>
 <p id="proofText"></p><img id="proofImage" alt="隔离环境中的真实窗口截图">
 <p>实测使用固定的示例主题。主画布为模拟排版，导出预览按目标格式显示能映射的样式。</p>
 </dialog>
 <dialog id="delivery">
 <div class="line"><h2>导出主题</h2><button class="square close" aria-label="关闭"><i data-icon="close"></i></button></div>
+<div id="destHeader"><button class="btn" id="routeOpen"></button><button id="togglePack" class="btn"></button></div>
+<p id="routeNote"></p>
+<div id="multiOutput" hidden>
+<div id="manifestPreview"></div>
+<label><input type="checkbox" id="wantTerminal"><span></span></label>
+<label><input type="checkbox" id="wantPet"><span></span></label>
+<label><input type="checkbox" id="wantScene"><span></span></label>
+<p id="mediaConsent"></p>
+</div>
+<div id="simpleOutput">
 <div class="exportTools"><label for="formats">导出格式</label><select id="formats"></select></div>
 <div id="shortcuts"><button data-out="active">当前助手</button><button data-out="palette">彩壳配色</button><button data-out="card">分享卡片</button></div>
 <p id="how"></p>
@@ -183,8 +197,9 @@
 <img id="cardPreview" alt="彩壳配色分享卡" hidden>
 <p id="note"></p>
 <button id="openInstall">查看安装步骤与可用主题包 →</button>
+</div>
 <button id="fullWork">保存带动效、组件和贴纸的完整作品 →</button>
-<div class="buttons"><button class="btn close">关闭</button><button class="btn primary" id="download"><i data-icon="download"></i>下载文件</button></div>
+<div class="buttons"><button class="btn close">关闭</button><button class="btn primary" id="saveBatch" hidden></button><button class="btn primary" id="download"><i data-icon="download"></i>下载文件</button></div>
 </dialog>
 <dialog id="chooser">
 <div class="line"><h2>选择 Agent</h2><button class="square close" aria-label="关闭"><i data-icon="close"></i></button></div>
@@ -247,6 +262,12 @@
 <script src="live-vsix.js"></script>
 <script src="web-skin.js"></script>
 <script src="interaction.js"></script>
+<script src="destinations.js"></script>
+<script src="target-ui.js"></script>
+<script src="pet.js"></script>
+<script src="model-picker.js"></script>
+<script src="verified.js"></script>
+<script src="evidence.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

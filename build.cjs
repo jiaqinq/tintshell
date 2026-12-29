@@ -13,6 +13,8 @@ function bundle(readText) {
   optional.add('codex-preview.css');
   optional.add('lang.js');
   optional.add('lang.css');
+  optional.add('verified.js');
+  for(const file of ['workbench.css','destinations.js','target-ui.js','pet.js','model-picker.js','evidence.js'])optional.add(file);
   for(const file of ['audit.js','interaction.css','interaction.js','reaction.js','dsh-pack.js','live-vsix.js','web-skin.js'])optional.add(file);
   for(const file of ['zip.js','native-parts.js','vscode-pack.js','terminal-pack.js','motion-gif.js','layers.js','delivery.js','install.js','delivery.css'])optional.add(file);
 
@@ -69,11 +71,26 @@ function render(root = __dirname, theme, language) {
     data('community',require('./community.cjs').readCommunity(dir,fs.existsSync(scenes)?scenes:undefined));
   }
   if(theme)data('tint',{format:'tintshell-v1',theme});
-  return html.replace('<body>',()=>'<body'+attrs.join('')+'>');
+  const loaded=html.replace('<body>',()=>'<body'+attrs.join('')+'>');
+  return theme?withEvidence(root,loaded):loaded;
 }
 
+function withEvidence(root,html) {
+
+  if(fs.existsSync(path.join(root,'verified.js'))){
+    require(path.join(root,'verified.js'));
+    const plates={};
+    for(const {file} of Object.values(TintVerified).flatMap(r=>r.baseline?[r,r.baseline]:[r])){
+      if(!file||file==='docs/dsh-before.png')continue;
+      if(!/^docs\/proofs\/[a-z0-9-]+\.png$/.test(file))throw Error('Unknown reference image');
+      plates[file]='data:image/png;base64,'+fs.readFileSync(path.join(root,file)).toString('base64');
+    }
+    html=html.replace('/*PLATES*/{}',()=>JSON.stringify(plates));
+  }
+  return html;
+}
 function build(root = __dirname) {
-  let html = render(root);
+  let html = withEvidence(root,render(root));
   // The standalone file keeps two reviewed examples. Pages fetches media only
   // when a visitor opens that work. Never bundle the entire video collection.
   if(fs.existsSync(path.join(root,'scenes','aurora-station.json'))){

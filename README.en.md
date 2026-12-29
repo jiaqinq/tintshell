@@ -14,11 +14,21 @@ The badge counts downloads of HTML, JSON, ZIP, and VSIX files from published Git
 
 Choose [English](https://jiaqinq.github.io/tintshell/?lang=en) or [简体中文](https://jiaqinq.github.io/tintshell/?lang=zh). Both online and offline versions start in Chinese for Chinese browsers and English otherwise. Switch languages in the top bar without losing edits. Your choice stays in this browser. The detailed reference guides are in Simplified Chinese.
 
+## Design with real window references
+
+Open the [Zed workspace](https://jiaqinq.github.io/tintshell/?lang=en#actual/zed) and switch between the default settings and the tested palette. Stay in **Actual** while switching agents to see the version, screen and scope of each run. Try [Codex desktop startup](https://jiaqinq.github.io/tintshell/?lang=en#actual/codex), [Codex CLI](https://jiaqinq.github.io/tintshell/?lang=en#actual/terminal) or the [OpenCode model picker](https://jiaqinq.github.io/tintshell/?lang=en#actual/opencode).
+
+The [bilingual comparison](UI-AUDIT.md) covers 40 layouts. Some share the same host. Codex and ChatGPT desktop reached sign-in. Three JetBrains profiles stopped at the license agreement. Choose **Design** to edit simulated chats, code and diffs. The sample log belongs to TintShell. **Actual** shows fixed test results. Signed-in screens and unverified controls still need checking on the relevant version.
+
+1. Use **For** to choose one or more apps. Full projects remember the selection. Override it for a single export from **Export theme**. The 45 choices include editors, terminal hosts, plugins and generic variables. For multiple targets, extract the ZIP and find the file for each app in `index.json`. Formats and supported controls vary by app.
+2. In designs with a model control, click its name or select the model panel under **Components**. Style the search field, rows, selection and marks. The Windows Codex reference puts the model and reasoning controls inside the composer, with permissions and branch below. The sample menu and slider do not access your account or change the model.
+3. Open **Pet** and import a single image or a 1536 × 1872 sheet in an 8 × 9 grid. Preview nine motions or insert the current frame as a sticker. The ZIP includes [Codex format](https://github.com/openai/codex/blob/main/codex-rs/tui/src/pets/model.rs) `pet.json`, a WebP sheet and a standalone PNG. Exported files were checked. Loading in a client is unverified. Other apps need their own image import support.
+
 ## Drag to change an entire scene
 
 Open [Orbit Walk](https://jiaqinq.github.io/tintshell/?lang=en#theme/orbit-walk). Drag the slider above the composer to switch between six backgrounds, accents and characters. Choose **Reactive slider** to edit 2–31 steps, import portraits and backgrounds, and pick one of six tracks. Save an editable project or [share it in the gallery](https://jiaqinq.github.io/tintshell/gallery.html?lang=en#theme/orbit-walk).
 
-**Sources** shows the individual layout notes and reference for the active preview. The [bilingual comparison](UI-AUDIT.md) covers 38 profiles plus DeepSeek Harness and ChatGPT. Codex opens a reasoning control from the model menu. ChatGPT shows one inside the message box. Terminal previews use their own prompts and status lines.
+Choose **Sources** for layout notes, references and the isolated run.
 
 - [DeepSeek Harness Web](DSH.md) adds a visual slider above the input. Dragging changes the look without changing model settings or permissions.
 - [VS Code Live Chat](LIVE-VSIX.md) opens a separate decorated panel. Sending a message uses the selected language model and may incur charges.
@@ -39,7 +49,7 @@ The gallery requests download totals from GitHub’s public API when you open th
 
 ## Use a theme in your software
 
-Choose an agent and palette. Select **Export preview (导出预览)** to see which styles the target format can represent, then **Use theme (应用到软件)**. Expand the component list to see which changes will carry over. You choose when to import the downloaded files. The canvas simulates the layout. **Screenshots (实测截图)** shows real windows with a fixed sample theme.
+Choose an agent and palette. Select **Export preview (导出预览)** to see which styles the target format can represent, then **Use theme (应用到软件)**. Expand the component list to see which changes will carry over. You choose when to import the downloaded files. The canvas simulates the layout. **Evidence** shows the recorded state for the tested version.
 
 | Target | How to use the export |
 | --- | --- |
@@ -52,7 +62,7 @@ Choose an agent and palette. Select **Export preview (导出预览)** to see whi
 
 [Hosted tests](https://github.com/jiaqinq/tintshell/actions/runs/52572544819) checked [VS Code 1.151.1 colors](docs/vscode.png), [Live Chat](docs/vscode-live.png) and its [second frame](docs/vscode-live-second.png), and [Pi 1.12.0 in WezTerm](docs/pi.png) with a moving wallpaper and star in the [next frame](docs/pi-second.png). The [DeepSeek Harness Web 0.4.0-rc.2 run](https://github.com/jiaqinq/tintshell/actions/runs/52574510974) compared the slider [before](docs/dsh-before.png) and [after](docs/dsh-after.png) a mouse drag.
 
-These tests ran without signing in or connecting to a model. Other clients have file structure checks. Their appearance can vary by version.
+These tests ran without signing in or connecting to a model. Other profiles have varying levels of coverage. Appearance can vary by version.
 
 ## Customize the interface
 
@@ -88,7 +98,7 @@ The designer works without a login or API key. It never reads real sessions or c
 In **Themes → Gallery**, expand **Prepare a submission**. Enter a public nickname and confirm the source of your remix. You can also [open the submission form directly](https://jiaqinq.github.io/tintshell/?lang=en#submit).
 
 - **Palette only** is the default. Submit a JSON file up to 8 KiB under [community/](https://github.com/jiaqinq/tintshell/tree/main/community). The team sample [Tidal Sunrise](community/tidal-sunrise.json) is a remix of [Tidal Night](community/tidal-night.json).
-- For a **Full theme**, submit a JSON file up to 40 MiB under [scenes/](https://github.com/jiaqinq/tintshell/tree/main/scenes). Wallpaper, original sticker images, text, hidden layers, videos, audio, and metadata may all become public. Remove private information and secrets. Check that you have permission to share each asset and allow remixes, then confirm that the assets may be published.
+- For a **Full theme**, submit a JSON file up to 40 MiB under [scenes/](https://github.com/jiaqinq/tintshell/tree/main/scenes). Wallpaper, original pet and sticker images, text, hidden layers, videos, audio, and metadata may all become public. Remove private information and secrets. Check that you have permission to share each asset and allow remixes, then confirm that the assets may be published.
 
 **Download submission JSON** saves a local file with attribution and source details. Review the file, then follow the [submission guide](COMMUNITY.md) and open a GitHub pull request for the appropriate directory. The gallery lists your work after approval, merge, and deployment.
 

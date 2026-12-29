@@ -45,7 +45,7 @@
     const stickers=TintStickers.normalize(doc.stickers??[]).filter(s=>!s.cover||doc.shown!==false);
     const raw=TintStudio.cleanParts(doc.parts);
     const parts={};
-    const roles=new Set(['frame','bar','title','body','ask','answer','input','send','toolbar','footer','status','error']);
+    const roles=new Set(['frame','bar','title','body','ask','answer','input','send','toolbar','footer','status','error','modelButton','modelRow','modelActive']);
     for(const key of roles)if(Object.hasOwn(raw,key))parts[key]=raw[key];
     // Map individually picked nodes only to their declared role in this scene.
     const prefix=doc.target+':'+doc.scene+':';
@@ -340,6 +340,7 @@ option{background:var(--surface);color:var(--text)}
       input.placeholder=tr('输入要发送的内容…','Write a message…');
       input.setAttribute('aria-label',tr('消息','Message'));
       model.setAttribute('aria-label',tr('Copilot 模型','Copilot model'));
+      paint(model,'modelButton',t.surface);
       model.add(new Option(tr('Copilot · 发送时选择','Copilot · Choose on send'),''));
       moving=data.motion&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
       el('motion').onclick=()=>{moving=!moving;scenery();};
@@ -379,9 +380,11 @@ option{background:var(--surface);color:var(--text)}
         const id=model.value;
         model.length=1;
         for(const m of msg.items)model.add(new Option(m.name,m.id));
+        for(const option of model.options)paint(option,'modelRow',data.theme.surface);
         model.value=id;
       }else if(msg.type==='sending'){
         model.value=msg.model;
+        for(const opt of model.options)paint(opt,opt.selected&&data.parts.modelActive?'modelActive':'modelRow',data.theme.surface);
         status(tr('正在等待回复…','Waiting for a reply…'));
         el('intro').hidden=true;
         const ask=document.createElement('p'),label=document.createElement('div');
