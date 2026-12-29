@@ -1,0 +1,57 @@
+/* Keep language switching beside the document actions at every viewport. */
+#language{height:34px;min-width:50px;gap:6px;padding:0 8px;color:#56566d;font-size:13px;font-weight:600}
+#language:hover{color:var(--p)}
+#language svg{width:17px;height:17px}
+html[lang=en] #panes button,html[lang=en] #tabs button{padding-inline:6px}
+html[lang=en] .tile .title{font-size:13px}
+html[lang=en] .tile{gap:8px}
+html[lang=en] #simControls{gap:.5em}
+html[lang=en] #effortText{min-width:3.8em}
+html[lang=en] #access{white-space:nowrap}
+html[lang=en] #check{font-size:13px}
+html[lang=en] #install .buttons,html[lang=en] #delivery .buttons{flex-wrap:wrap}
+html[lang=en] :is(#bundleSave,#fullWork,#openInstall,#stickerControls button,#stickersPane .btn){white-space:normal}
+html[lang=en] #shortcuts button{padding-inline:7px}
+html[lang=en] .fitBar .seg button{padding-inline:9px}
+html[lang=en] #fitLabel{min-width:0}
+html[lang=en] .stageFoot button{padding-inline:8px}
+html[lang=en] #projectDialog .btn{font-size:13px}
+html[lang=en] #partFields select{font-size:13px}
+@media(max-width:1180px){
+  html[lang=en] #wall span,html[lang=en] #fitLabel{display:none}
+  html[lang=en] .stageFoot button{padding-inline:6px}
+  html[lang=en] .fitBar{gap:7px}
+}
+@media(max-width:760px){
+  #language{min-width:40px;gap:4px;padding-inline:4px}
+  html[lang=en] .fitBar .seg button{font-size:12px}
+  html[lang=en] #allAgents{max-width:126px}
+}
+@media(max-width:550px){
+  #language{min-width:32px;font-size:12px}
+  #language svg{display:none}
+  html[lang=en] .fitBar button,html[lang=en] .fitBar .seg button{font-size:12px;padding-inline:6px}
+  html[lang=en] #proofOpen{padding-inline:0}
+  html[lang=en] .fitBar{gap:4px}
+  html[lang=en] .stageFoot button{padding-inline:6px}
+  html[lang=en] .library{grid-template-columns:1fr}
+  html[lang=en] #base,html[lang=en] #semantic{grid-template-columns:1fr}
+}
+@media(max-width:380px){
+  header{padding-inline:8px;gap:3px}
+  nav{gap:2px}
+  html[lang=en] .fitBar button,html[lang=en] .fitBar .seg button{font-size:11px;padding-inline:4px}
+  html[lang=en] .stageFoot button{padding-inline:4px}
+}
+@media(max-width:350px){
+  h1 .brand{width:23px}
+  #language{min-width:27px;padding:0}
+  html[lang=en] .fitBar{gap:3px}
+  html[lang=en] .fitBar .seg button{padding-inline:3px}
+}
+@container(max-width:470px){
+  html[lang=en] #effort{flex:1;min-width:36px}
+  html[lang=en] #simControls{font-size:11px}
+  html[lang=en] #simControls label svg,html[lang=en] #access svg:first-child{display:none}
+  html[lang=en] #access{padding-inline:.4em;gap:2px}
+}

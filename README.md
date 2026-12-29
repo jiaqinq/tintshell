@@ -6,13 +6,15 @@
 
 TintShell is an offline theme designer for coding agents. Preview a palette in chat, code, diffs, and logs, then export a theme for your editor or terminal.
 
-**[打开在线设计器](https://jiaqinq.github.io/tintshell/)** · [下载离线版](https://github.com/jiaqinq/tintshell/releases/latest) · [浏览社区](https://jiaqinq.github.io/tintshell/#community) · [社区投稿](COMMUNITY.md) · [Agent 接口](AGENTS.md) · [配色目录 JSON](https://jiaqinq.github.io/tintshell/catalog.json) · [导出指南](FORMATS.md)
+**[打开在线设计器](https://jiaqinq.github.io/tintshell/?lang=zh)** · [下载离线版](https://github.com/jiaqinq/tintshell/releases/latest) · [浏览社区](https://jiaqinq.github.io/tintshell/?lang=zh#community) · [社区投稿](COMMUNITY.md) · [Agent 接口](AGENTS.md) · [配色目录 JSON](https://jiaqinq.github.io/tintshell/catalog.json) · [导出指南](FORMATS.md)
 
 [![GitHub 成品文件下载次数](https://jiaqinq.github.io/tintshell/deliveries.svg)](https://github.com/jiaqinq/tintshell/releases)
 
 徽章仅合计 GitHub 正式发行版的 HTML、JSON、ZIP 和 VSIX 下载次数，约每六小时更新。[查看总数与统计时间](https://jiaqinq.github.io/tintshell/deliveries.json)。重复和自动下载可能计入，不能据此推算人数。彩壳不设置访客标识，不上报访问、编辑、导出或作品内容。
 
-[![彩壳设计器，左侧选择主题，中间预览编程助手，右侧编辑颜色并检查对比度](docs/preview.png)](https://jiaqinq.github.io/tintshell/)
+[![彩壳设计器，左侧选择主题，中间预览编程助手，右侧编辑颜色并检查对比度](docs/preview.png)](https://jiaqinq.github.io/tintshell/?lang=zh)
+
+在线版和离线版均支持[简体中文](https://jiaqinq.github.io/tintshell/?lang=zh)与 [English](https://jiaqinq.github.io/tintshell/?lang=en)。首次打开时，中文浏览器默认显示中文，其他语言默认显示英文。可随时在顶部切换，编辑内容会保留，语言偏好仅保存在当前浏览器。
 
 ## 把主题用到软件里
 
@@ -31,7 +33,7 @@ TintShell is an offline theme designer for coding agents. Preview a palette in c
 
 ## 设计完整界面
 
-试试 [Codex 桌面会话](https://jiaqinq.github.io/tintshell/#agent/codex)、[Claude Code 终端](https://jiaqinq.github.io/tintshell/#agent/claude) 或 [Cursor 编辑器](https://jiaqinq.github.io/tintshell/#agent/cursor)。预览使用虚构消息和模拟工具输出，不读取真实会话。部分助手共用编辑器或终端布局。推理强度和权限选择只用于展示控件外观，不会请求模型、授权或修改客户端。
+试试 [Codex 桌面会话](https://jiaqinq.github.io/tintshell/?lang=zh#agent/codex)、[Claude Code 终端](https://jiaqinq.github.io/tintshell/?lang=zh#agent/claude) 或 [Cursor 编辑器](https://jiaqinq.github.io/tintshell/?lang=zh#agent/cursor)。预览使用虚构消息和模拟工具输出，不读取真实会话。部分助手共用编辑器或终端布局。推理强度和权限选择只用于展示控件外观，不会请求模型、授权或修改客户端。
 
 1. 打开「组件 → 点选美化」，再点击预览中的气泡、代码、图标或输入框。下拉列表前半部分用于统一修改同类控件，后半部分「逐层选择」可定位当前助手、当前场景中的嵌套元素。贴纸不会挡住点选。局部设置优先于同类控件设置。
 2. 单独调节颜色、底色浓度、字体、字距、边框、投影和背景模糊。选择「推理强度滑条」还可调轨道、进度和滑块。选择「权限菜单」可展开菜单预览。支持撤销、重做和还原。每份作品最多可为 250 个组件分别设置样式，每个组件可调整多项属性。
@@ -65,7 +67,7 @@ TintShell is an offline theme designer for coding agents. Preview a palette in c
 
 ## 23 种导出
 
-试一下 [OpenCode V2](https://jiaqinq.github.io/tintshell/#agent/opencode)、[Kimi Code CLI](https://jiaqinq.github.io/tintshell/#agent/kimi)、[Cursor 编辑器配色](https://jiaqinq.github.io/tintshell/#agent/cursor)，或者[直接逛社区](https://jiaqinq.github.io/tintshell/#community)。
+试一下 [OpenCode V2](https://jiaqinq.github.io/tintshell/?lang=zh#agent/opencode)、[Kimi Code CLI](https://jiaqinq.github.io/tintshell/?lang=zh#agent/kimi)、[Cursor 编辑器配色](https://jiaqinq.github.io/tintshell/?lang=zh#agent/cursor)，或者[直接逛社区](https://jiaqinq.github.io/tintshell/?lang=zh#community)。
 
 | 用途 | CLI 标识 | 生成内容与使用范围 |
 | --- | --- | --- |
@@ -91,10 +93,11 @@ TintShell is an offline theme designer for coding agents. Preview a palette in c
 
 [catalog.json](https://jiaqinq.github.io/tintshell/catalog.json) 提供预设、社区主题及来源、导出目标。选择 `presets[i]` 或 `community[i].theme` 作为 `theme`，与 `"format": "tintshell-v1"` 组成配色文档，按 [JSON Schema](https://jiaqinq.github.io/tintshell/theme.schema.json) 校验后即可在网页导入。
 
-在仓库根目录使用 Node.js 22。下面的命令依次列出支持的助手、检查改编配色的对比度、生成网页 CSS，并将预设打包为 VSIX。
+在仓库根目录使用 Node.js 22。在每条命令前加 `--lang zh` 或 `--lang en`，可切换帮助、内置主题显示名及预览语言，ID 和 JSON 字段名保持不变。
 
 ```sh
-node cli.cjs agents
+node cli.cjs --lang en agents
+node cli.cjs --lang zh --help
 node cli.cjs pick tidal-night | node cli.cjs edit --name "Tide" --accent "#8ECFFF" | node cli.cjs check
 node cli.cjs create ink | node cli.cjs fix | node cli.cjs export css
 node cli.cjs create dusk | node cli.cjs make vsix
@@ -123,6 +126,7 @@ npm install --prefix .qa --no-save --no-package-lock --ignore-scripts playwright
 node tests/browser.cjs
 node tests/studio-browser.cjs
 node tests/delivery-browser.cjs
+node tests/language-browser.cjs
 ```
 
 第二组浏览器测试覆盖组件点选、撤销与重做、滑条和权限模拟、动图与图层、完整作品回读及投稿数据范围。第三组检查组件映射、实测截图、VSIX 和 WezTerm 图层包。

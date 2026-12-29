@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 'use strict';
+require('./lang.js');
 const colors=require('./color.js');
 const palette=require('./palette.js');
 const schema=require('./theme.schema.json');
@@ -18,7 +19,8 @@ const targets=Object.keys(formats.labels);
 const presetIds=palette.presets.map(t=>t.id);
 const options=['name','opacity',...palette.keys];
 const describe={
-  name:'TintShell',version:'0.4.0',format:'tintshell-v1',offline:true,
+  name:'TintShell',version:'0.5.0',format:'tintshell-v1',offline:true,
+  usage:'node cli.cjs [--lang en|zh] <command>',
   commands:{
     list:'List all built-in palettes as JSON',
     agents:'List Agent IDs, direct formats, host-only fallbacks and available terminal formats',
@@ -34,7 +36,7 @@ const describe={
     make:'make <target-or-agent-id|vsix|bundle>. Read a palette or scene (max 40 MiB). JSON result includes filename, encoding, content and mapping details. Never installs.',
     preview:'Read stdin. Emit a single offline HTML designer with this theme preloaded'
   },
-  presets:presetIds,fields:options,targets,stdin:'UTF-8 JSON, 32768 bytes maximum',
+  presets:presetIds,fields:options,targets,stdin:'UTF-8 JSON, 32 KiB for palettes, up to 40 MiB with make',
   exitCodes:{0:'ok',1:'contrast below target',2:'invalid input or usage; see JSON on stderr'}
 };
 
@@ -87,13 +89,57 @@ function edit(theme,args) {
   return palette.serialize(validate({...theme,...changes}));
 }
 
+const argv=process.argv.slice(2);
+const language=argv[0]==='--lang'?argv.splice(0,2)[1]||'invalid':null;
+const localized=t=>({...t,name:TintLang.ui(t.name)});
+const galleryItems=()=>require('./community.cjs').readCommunity().map(item=>
+  item.author==='TintShell'&&['tidal-night','tidal-sunrise'].includes(item.slug)?{...item,theme:localized(item.theme)}:item);
+function failure(message){
+  if(language==='en'){
+    if(message.startsWith('请检查'))return 'Invalid palette color. Expected #RRGGBB.';
+    return /[\u4e00-\u9fff]/.test(message)?'Invalid input. Check the palette and component settings.':message;
+  }
+  if(language!=='zh')return message;
+  const errors={
+    'Unexpected or missing fields. See node cli.cjs schema':'配色字段缺失或多余，请查看 node cli.cjs schema',
+    'Unknown illustration id':'未知插画 ID','Expected integer opacity 40..100':'不透明度应为 40 至 100 的整数',
+    'Invalid name. Use 1..28 characters without outer whitespace':'名称须为 1 到 28 个字符，首尾不含空格',
+    'Pipe a tintshell-v1 JSON document to stdin':'请从标准输入提供 tintshell-v1 JSON',
+    'Scene exceeds 40 MiB':'作品超过 40 MiB','Theme exceeds 32 KiB':'配色超过 32 KiB',
+    'Expected UTF-8 JSON on stdin':'请输入 UTF-8 编码的 JSON','Expected a tintshell-v1 document':'需要 tintshell-v1 配色文档',
+    'Expected unique --field value pairs. See node cli.cjs --help':'每个字段只能指定一次，请查看 node cli.cjs --lang zh --help',
+    'Invalid opacity':'无效的不透明度','Unknown command. See node cli.cjs --help':'未知命令，请查看 node cli.cjs --lang zh --help',
+    'Use --host only for terminal-hosted agents. See node cli.cjs agents':'仅终端映射入口可用 --host，请查看 node cli.cjs agents',
+    'Expected a theme format, Agent ID, or vsix':'请指定主题格式、助手 ID、vsix 或 bundle',
+    'Unknown theme format':'未知主题格式','Expected a slug from gallery':'请输入已收录作品的标识',
+    'Expected --author followed by a public nickname (1..32 characters)':'请在 --author 后提供 1 到 32 个字符的公开署名',
+    'Expected --remix-of followed by a known community slug':'请在 --remix-of 后提供已收录作品的标识',
+    'Unexpected argument':'存在多余参数'
+  };
+  return errors[message]||message.replace(/^Expected preset: /,'可用预设　').replace(/^Expected an ID from agents or a target: /,'请提供助手 ID 或格式　');
+}
+function localHelp(){
+  if(language!=='zh')return describe;
+  return {...describe,commands:{
+    list:'列出内置配色',agents:'列出助手 ID、适配方式和导出格式',
+    gallery:'列出已收录的社区配色及署名',pick:'pick <slug> 输出指定社区配色',
+    draft:'draft --author <昵称> [--remix-of <slug>] 生成投稿文件，不上传',
+    schema:'输出配色的 JSON Schema',create:'create <预设> [--name <主题名>] [--accent "#RRGGBB"] 从预设创建配色',
+    edit:'edit [--字段 值 ...] 修改标准输入中的配色',check:'检查文字与背景、面板的对比度',
+    fix:'自动调整对比度偏低的配色',export:'export <格式或助手 ID> [--host <终端>] 输出文件内容',
+    make:'make <格式或助手 ID|vsix|bundle> 将配色或作品转换为带文件名和编码的 JSON',
+    preview:'生成带有当前配色的离线设计器 HTML'
+  },stdin:'UTF-8 JSON，配色上限 32 KiB，make 允许 40 MiB',exitCodes:{0:'成功',1:'对比度未达标',2:'输入或用法错误，见标准错误中的 JSON'}};
+}
 async function main([cmd,...args]) {
-  if(!cmd||['help','--help','-h','describe'].includes(cmd))return describe;
+  if(language&&!['en','zh'].includes(language))throw new Error('Expected --lang en or --lang zh');
+  TintLang.set(language);
+  if(!cmd||['help','--help','-h','describe'].includes(cmd))return localHelp();
   if(!Object.hasOwn(describe.commands,cmd))throw new Error('Unknown command. See node cli.cjs --help');
   if(cmd==='create') {
     const preset=palette.presets.find(t=>t.id===args[0]);
     if(!preset)throw new Error('Expected preset: '+presetIds.join(', '));
-    return edit(preset,args.slice(1));
+    return edit(localized(preset),args.slice(1));
   }
   if(cmd==='export') {
     const [key,flag,host]=args;
@@ -118,7 +164,7 @@ async function main([cmd,...args]) {
       content:binary?Buffer.from(file.content).toString('base64'):file.content};
   }
   if(cmd==='pick' || cmd==='draft'){
-    const items=require('./community.cjs').readCommunity();
+    const items=galleryItems();
     if(cmd==='pick'){
       const chosen=items.find(item=>item.slug===args[0]);
       if(!chosen||args.length!==1)throw new Error('Expected a slug from gallery');
@@ -133,25 +179,26 @@ async function main([cmd,...args]) {
     return {author,remixOf:slug||null,format:'tintshell-v1',theme:await readInput()};
   }
   if(cmd!=='edit' && args.length)throw new Error('Unexpected argument');
-  if(cmd==='list')return {presets:palette.presets,targets};
-  if(cmd==='agents')return {profiles:formats.profiles,targets:formats.labels};
-  if(cmd==='gallery')return {themes:require('./community.cjs').readCommunity()};
+  if(cmd==='list')return {presets:palette.presets.map(localized),targets};
+  if(cmd==='agents')return {profiles:formats.profiles,targets:Object.fromEntries(targets.map(id=>[id,TintLang.label(id,formats.labels[id])]))};
+  if(cmd==='gallery')return {themes:galleryItems()};
   if(cmd==='schema')return schema;
   const t=await readInput();
   switch(cmd) {
     case 'edit':return edit(t,args);
-    case 'preview':return render(__dirname,t);
+    case 'preview':return render(__dirname,t,language);
     case 'fix':return palette.serialize(colors.repair(t));
     case 'check':{
       const report=palette.inspect(t);
+      for(const row of report.rows)row.label=TintLang.ui(row.label);
       if(report.failed)process.exitCode=1;
       return {ok:!report.failed,...report};
     }
   }
 }
-main(process.argv.slice(2)).then(result=>{
+main(argv).then(result=>{
   const text=typeof result==='string'?result:JSON.stringify(result,null,2);
   process.stdout.write(text.endsWith('\n')?text:text+'\n');
 }).catch(err=>{
-  process.stderr.write(JSON.stringify({error:err.message})+'\n');process.exitCode=2;
+  process.stderr.write(JSON.stringify({error:failure(err.message)})+'\n');process.exitCode=2;
 });

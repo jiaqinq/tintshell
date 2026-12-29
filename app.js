@@ -5,12 +5,21 @@ const freshPage=(()=>{
   if(document.querySelector('script[src]'))return '';
   const root=document.documentElement.cloneNode(true);
   const body=root.querySelector('body');
-  body.removeAttribute('data-project');body.removeAttribute('data-tint');
+  body.removeAttribute('data-project');body.removeAttribute('data-tint');body.removeAttribute('data-locale');
   return '<!doctype html>\n'+root.outerHTML;
 })();
 const $=q=>document.querySelector(q);
 const $$=q=>[...document.querySelectorAll(q)];
 const {presets,keys,roles,art,inspect,normalize,serialize,convert,cleanName}=TintPalette;
+const {tr,ui}=TintLang;
+const toggleLanguage=TintLang.init(document);
+const defaultNames=new WeakSet(presets);
+const localName=t=>defaultNames.has(t)?ui(t.name):t.name;
+function currentTheme(){
+  const {base,theme}=state;
+  if(!state.customName&&defaultNames.has(base))return {...theme,name:localName(base)};
+  return theme;
+}
 const shapes={
  people:'M3 20v-2q0-5 6-5t6 5v2M9 3a3.5 3.5 0 1 0 .1 0M16 4q5 3 0 6m1 3q5 0 5 6',
  pen:'M15 5l4 4M3 21l5-1L21 7a2.8 2.8 0 0 0-4-4L4 16Z',
@@ -47,8 +56,8 @@ let state={theme:presets[0],base:presets[0]},back=[],ahead=[],draft=null;
 let studio;
 let nativeMode=false;
 function deliver(format){
-  if(format==='bundle')return TintDelivery.bundle(state.theme,state.parts,studio?.bindings());
-  return TintDelivery.compile(format,state.theme,state.parts,studio?.bindings());
+  if(format==='bundle')return TintDelivery.bundle(currentTheme(),state.parts,studio?.bindings());
+  return TintDelivery.compile(format,currentTheme(),state.parts,studio?.bindings());
 }
 function projection(bindings){
   const canvas=$('#canvas'),mock=$('.mock');
@@ -66,10 +75,10 @@ function projection(bindings){
   }else canvas.style.background=shown&&!state.wall&&!art[state.theme.id]?'linear-gradient(140deg,'+theme.accent+','+theme.bg+')':'';
   for(const k of keys)mock.style.setProperty('--'+k,theme[k]);
   mock.style.setProperty('--strength',theme.opacity+'%');
-  $('#fitLabel').textContent=layered?'模拟 WezTerm 背景层':actual?'模拟布局 · '+actual.mapped.length+' 项组件设置已映射':'自由设计 · 模拟布局';
+  $('#fitLabel').textContent=layered?tr('模拟 WezTerm 背景层','WezTerm preview'):actual?tr('模拟布局 · '+actual.mapped.length+' 项组件设置已映射','Simulation · '+actual.mapped.length+' mapped'):tr('自由设计 · 模拟布局','Simulated layout');
   $('#designView').setAttribute('aria-pressed',!nativeMode);
   $('#nativeView').setAttribute('aria-pressed',!!nativeMode);
-  $('#nativeView').textContent=layered?'终端图层':'导出预览';
+  $('#nativeView').textContent=layered?tr('终端图层','Layers'):ui('导出预览');
   $('#wall').disabled=$('#motion').disabled=nativeMode===true;
   return actual?.view;
 }
@@ -89,7 +98,7 @@ let toastTimer;
 function toast(message) {
   const box=$('#toast');
   (document.querySelector('dialog[open]')||document.body).append(box);
-  box.hidden=false;box.textContent=message;
+  box.hidden=false;box.textContent=ui(message);
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>box.hidden=true,2600);
 }
 function select(group,attribute,value) {
@@ -103,7 +112,7 @@ function drawGallery() {
   const items=library==='mine'?mine:presets;
   if (!items.length) {
     const p=document.createElement('p');
-    p.textContent='还没有收藏。在右上角保存一套主题，就能在这里找到它。';
+    p.textContent=tr('还没有收藏。在右上角保存一套主题，就能在这里找到它。','No saved themes yet. Choose Save theme in the toolbar to add one.');
     gallery.append(p);
   }
   items.forEach(t=>{
@@ -111,11 +120,11 @@ function drawGallery() {
     entry.className='item';
     const btn=document.createElement('button');
     btn.className='tile'+(library==='mine'?' mine':'');
-    btn.title=t.name;btn.setAttribute('aria-label',t.name);
+    btn.title=localName(t);btn.setAttribute('aria-label',localName(t));
     btn.innerHTML=(art[t.id]?'<img alt="">':'<span class="pic"></span>')+'<div class="info"><div class="title"></div><div class="swatches"></div></div>'+(library==='mine'?'':icon('tick'));
     if (art[t.id]) btn.querySelector('img').src=art[t.id];
     else btn.querySelector('.pic').style.background='linear-gradient(135deg,'+t.accent+','+t.bg+')';
-    btn.querySelector('.title').textContent=t.name;
+    btn.querySelector('.title').textContent=localName(t);
     for (const key of ['bg','accent','syntax','success','danger']) {
       const dot=document.createElement('b');dot.style.background=t[key];btn.querySelector('.swatches').append(dot);
     }
@@ -123,9 +132,9 @@ function drawGallery() {
     entry.append(btn);
     if (library==='mine') {
       const del=document.createElement('button');
-      del.className='remove';del.innerHTML=icon('trash');del.setAttribute('aria-label','删除 '+t.name);
+      del.className='remove';del.innerHTML=icon('trash');del.setAttribute('aria-label',tr('删除 ','Delete ')+t.name);
       del.onclick=()=>{
-        if (confirm('从本地主题库删除「'+t.name+'」？')) saveList(mine.filter(x=>x!==t));
+        if (confirm(tr('从本地主题库删除「'+t.name+'」？','Remove “'+t.name+'” from your saved themes?'))) saveList(mine.filter(x=>x!==t));
       };
       entry.append(del);
     }
@@ -151,13 +160,13 @@ $('#shuffle').onclick=()=>{
   $('.tile[aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'});
 };
 function loadTheme(theme,wall=null,origin='') {
-  commit({...state,theme,base:theme,wall,origin});
+  commit({...state,theme,base:theme,wall,origin,customName:undefined});
 }
 const viewState=()=>({target,scene,shown,motion:studio.isPlaying()});
 function commit(next,previousView=null) {
   const old=draft||state;draft=null;
   const changedParts=next.parts!==old.parts&&JSON.stringify(next.parts||{})!==JSON.stringify(old.parts||{});
-  if (previousView||changedParts||['base','wall','stickers','effort','policy','origin'].some(k=>next[k]!==old[k])||serialize(next.theme)!==serialize(old.theme)){
+  if (previousView||changedParts||['base','wall','stickers','effort','policy','origin','customName'].some(k=>next[k]!==old[k])||serialize(next.theme)!==serialize(old.theme)){
     back.push({state:old,view:previousView});
     if(back.length>60) back.shift();
     ahead=[];
@@ -188,11 +197,11 @@ function undo(from,to) {
 }
 $('#undo').onclick=()=>undo(back,ahead);
 $('#redo').onclick=()=>undo(ahead,back);
-$('#reset').onclick=()=>commit({...state,theme:state.base});
+$('#reset').onclick=()=>commit({...state,theme:state.base,customName:undefined});
 function fullscreen(full) {
   document.body.classList.toggle('full',full);
   const btn=$('#expand');
-  btn.setAttribute('aria-label',btn.title=full?'退出放大 (Esc)':'放大预览');
+  btn.setAttribute('aria-label',btn.title=full?tr('退出放大 (Esc)','Exit expanded preview (Esc)'):ui('放大预览'));
   btn.innerHTML=icon(full?'shrink':'expand');
   $$('header,aside').forEach(node=>node.inert=full);
 }
@@ -215,9 +224,9 @@ function preview() {
   const profile=profiles[target];
   const pinned=$$('#targets [data-target]').some(b=>b.dataset.target===target&&b.offsetWidth);
   $('#allAgents').classList.toggle('chosen',!pinned);
-  $('#allAgents span').textContent=pinned?'更多 Agent':profile.name;
+  $('#allAgents span').textContent=pinned?ui('更多 Agent'):profile.name;
   $('#canvas').classList.toggle('log',scene==='log');
-  $('#client').textContent=profile.name+(profile.kind==='editor'?' · 编辑器':profile.kind==='terminal'?' · 终端':'');
+  $('#client').textContent=profile.name+(profile.kind==='editor'?tr(' · 编辑器',' · Editor'):profile.kind==='terminal'?tr(' · 终端',' · Terminal'):'');
   const area=$('#preview');
   area.dataset.client=target;
   const kind=profile.kind==='editor'?'editor':target==='codex'?'codex':'tui';
@@ -225,6 +234,7 @@ function preview() {
   $('#canvas').dataset.layout=kind;
   if(scene==='log') {
     area.innerHTML='<div class="accent">$ tintshell preview</div><pre>Loading theme\nReading palette\n<span class="bad">Error: missing accent color</span>\nUsing default palette</pre><div class="footline"><span>TintShell</span><span>模拟日志</span></div>';
+    if(TintLang.en)area.querySelector('.footline span:last-child').textContent='Sample log';
     studio.sceneChanged();
     return;
   }
@@ -236,6 +246,14 @@ function preview() {
     diff:['修复空用户名的显示','空用户名现在会显示为「访客」。','hello.ts   +1 −1',
       '<b>function</b> <em>greet</em>(name: <b>string</b>) {\n<span class="del">- <b>return</b> "Hi, " + name;</span><span class="add">+ <b>return</b> "Hi, " + (name || "访客");</span>}']
   }[scene];
+  if(TintLang.en){
+    [sample[0],sample[1]]={
+      chat:['Write a simple greeting function','Added a greeting function to hello.ts.'],
+      code:['Add a theme switcher','The accent now updates with the theme.'],
+      diff:['Handle empty usernames','Empty names now display as “Guest”.']
+    }[scene];
+    sample[3]=sample[3].replace('访客','Guest');
+  }
   const renderer=kind==='codex'?TintCodex:kind==='editor'?TintEditor:TintTerminal;
   area.innerHTML=renderer.render({target,scene,title:profile.name,sample});
   studio.sceneChanged();
@@ -246,9 +264,9 @@ function showProfiles(){
   const result=$('#choices');result.replaceChildren();
   for(const [kind,title] of Object.entries({direct:'专用主题与配色',editor:'通过编辑器配色',terminal:'仅终端配色'})){
     const rows=Object.entries(profiles).filter(([id,p])=>p.kind===kind&&
-      [id,p.name,clients[p.format]].some(label=>label.toLowerCase().includes(search)));
+      [id,p.name,TintLang.label(p.format,clients[p.format])].some(label=>label.toLowerCase().includes(search)));
     if(!rows.length)continue;
-    const heading=document.createElement('h3');heading.textContent=title;
+    const heading=document.createElement('h3');heading.textContent=ui(title);
     const grid=document.createElement('div');
     for(const [id,p] of rows){
       const b=document.createElement('button');
@@ -258,7 +276,7 @@ function showProfiles(){
     }
     result.append(heading,grid);
   }
-  if(!result.childElementCount)result.textContent='没有匹配项。也可以在导出时选择通用配色、编辑器或终端。';
+  if(!result.childElementCount)result.textContent=tr('没有匹配项。也可以在导出时选择通用配色、编辑器或终端。','No matches. You can still export a palette or an editor or terminal theme.');
 }
 $('#allAgents').onclick=()=>{
   $('#agentSearch').value='';showProfiles();$('#chooser').showModal();$('#agentSearch').focus();
@@ -301,10 +319,10 @@ function render() {
   if(bg && img.getAttribute('src')!==bg)img.src=bg;
   img.hidden=!shown||!bg;
   $('#canvas').style.background=shown&&!bg?'linear-gradient(140deg,'+t.accent+','+t.bg+')':'';
-  $('#name').textContent=t.name;
+  $('#name').textContent=currentTheme().name;
   $('#undo').disabled=!back.length;
   $('#redo').disabled=!ahead.length;
-  $('#reset').disabled=serialize(state.base)===serialize(t);
+  $('#reset').disabled=!state.customName&&serialize(state.base)===serialize(t);
   $('#opacity').value=t.opacity;
   $('#value').textContent=t.opacity+'%';
   $('.mock').style.setProperty('--strength',t.opacity+'%');
@@ -315,15 +333,15 @@ function render() {
     picker.value=t[key];picker.parentElement.style.background=t[key];
   }
   const result=inspect(t);
-  $('#score').textContent=result.failed?result.failed+' 项偏低':'全部通过';
+  $('#score').textContent=result.failed?tr(result.failed+' 项偏低',result.failed+' low'):tr('全部通过','Pass');
   $('#check').classList.toggle('warn',Boolean(result.failed));
-  $('#tip').textContent=result.failed?'点击检查，可自动调整配色并撤销。':'正文 / 背景 '+(Math.floor(SkinColor.contrast(t.text,t.bg)*100)/100).toFixed(2)+'∶1（纯色）';
+  $('#tip').textContent=result.failed?tr('点击检查，可自动调整配色并撤销。','Check contrast to adjust colors. Undo anytime.'):tr('正文 / 背景 ','Text on background ')+(Math.floor(SkinColor.contrast(t.text,t.bg)*100)/100).toFixed(2)+tr('∶1（纯色）','∶1 (solid)');
   highlight();
   studio?.sync();
 }
 $('#check').onclick=()=>{
   const result=inspect(state.theme);
-  $('#ratios').innerHTML=result.rows.map(r=>'<div class="line"><span>'+r.label+'</span><span class="'+(r.ok?'pass':'low')+'">'+(Math.floor(r.ratio*100)/100).toFixed(2)+'∶1　'+(r.ok?'通过':'偏低')+'</span></div>').join('');
+  $('#ratios').innerHTML=result.rows.map(r=>'<div class="line"><span>'+ui(r.label)+'</span><span class="'+(r.ok?'pass':'low')+'">'+(Math.floor(r.ratio*100)/100).toFixed(2)+'∶1　'+(r.ok?tr('通过','Pass'):tr('偏低','Low'))+'</span></div>').join('');
   $('#repair').disabled=!result.failed;
   $('#checks').showModal();
 };
@@ -334,10 +352,10 @@ $('#repair').onclick=()=>{
 $$('.close').forEach(button=>button.onclick=()=>button.closest('dialog').close());
 for (const id of ['rename','store']) active(id).onclick=()=>{
   const saving=id==='store';
-  $('#renameTitle').textContent=saving?'保存到我的主题':'重命名主题';
-  $('#nameTip').textContent=saving?'只将配色保存到当前浏览器。要保留组件、贴纸和上传的图片，请用「作品存取」。':'名称会用于主题库和导出文件中的显示名称。';
-  $('#confirmName').textContent=saving?'保存':'确定';
-  const input=$('#nameInput');input.value=state.theme.name;
+  $('#renameTitle').textContent=saving?tr('保存到我的主题','Save theme'):ui('重命名主题');
+  $('#nameTip').textContent=saving?tr('只将配色保存到当前浏览器。要保留组件、贴纸和上传的图片，请用「作品存取」。','Saves just the palette in this browser. Use Project files to keep styles, stickers, and images.'):tr('名称会用于主题库和导出文件中的显示名称。','This name appears in your library and exported files.');
+  $('#confirmName').textContent=saving?tr('保存','Save'):ui('确定');
+  const input=$('#nameInput');input.value=currentTheme().name;
   $('#naming').showModal();input.focus();input.select();
   $('#namingForm').onsubmit=e=>{
     e.preventDefault();
@@ -348,12 +366,12 @@ for (const id of ['rename','store']) active(id).onclick=()=>{
       if(state.origin)t.origin=state.origin;
       if(!saveList([t,...mine.filter(item=>serialize(item)!==serialize(t))]))return;
       loadTheme(t,state.wall,state.origin);
-    } else change({name});
+    } else if(name!==currentTheme().name)commit({...state,theme:t,customName:defaultNames.has(state.base)||undefined});
     $('#naming').close();
     if(saving)toast('已保存到「我的」');
   };
 };
-const help={
+const originalHelp={
   opencode:'OpenCode V2 主题 JSON，包含基础配色和一组深色或浅色色阶。旧版客户端请选择 OpenCode V1。',
   'opencode-v1':'OpenCode V1 终端主题 JSON。与 V2 主题结构不同，请按客户端版本选择。',
   kimi:'Kimi Code CLI 主题 JSON。文件名对应主题标识，可通过 /theme 选择。终端负责背景。',
@@ -379,11 +397,29 @@ const help={
   palette:'用「导入配色」在另一台设备打开此文件，恢复名称、八个色值、内置插画选择和预览不透明度。'
 };
 let output;
-for (const [label,formats] of Object.entries(TintFormats.groups)) {
-  const group=document.createElement('optgroup');group.label=label;
-  for (const key of formats)group.append(new Option(clients[key],key));
-  $('#formats').append(group);
+const help={};
+function relabel(){
+  Object.assign(help,tr(originalHelp,TintLang.tips));
+  $('#hall p a').href='https://github.com/jiaqinq/tintshell/blob/main/'+tr('COMMUNITY.md','README.en.md#share-a-palette-with-the-community');
+  for(const key of keys){
+    const label=ui(roles[key]);
+    $('label[for="hex-'+key+'"]').textContent=label;
+    fields[key].picker.setAttribute('aria-label',label+tr('取色器',' color picker'));
+  }
+  $('#formats').replaceChildren();
+  for (const [label,formats] of Object.entries(TintFormats.groups)) {
+    const group=document.createElement('optgroup');group.label=ui(label);
+    for (const key of formats)group.append(new Option(TintLang.label(key,clients[key]),key));
+    $('#formats').append(group);
+  }
+  const origin=$('#origin');
+  origin.length=1;
+  for(const item of gallery)origin.add(new Option(localName(item.theme)+' · '+item.author,item.slug));
+  if(!freshPage)$('#projectShow').textContent=tr('请在在线版或单文件版导出 HTML','Use the online or standalone version to export HTML');
+  $('#toast').hidden=true;
+  drawGallery();render();preview();studio.relabel();
 }
+$('#language').onclick=()=>{toggleLanguage();relabel();};
 function prepare(format) {
   const t=state.theme;
   const palette=format==='palette';
@@ -393,19 +429,20 @@ function prepare(format) {
   if(TintFormats.groups['终端'].includes(format))preferredTerminal=format;
   const profile=profiles[target];
   const host=profile.kind!=='direct'&&format===defaultOutput();
-  const category=profile.kind==='terminal'?'终端':'编辑器';
-  const scope=host?profile.name+' 使用'+category+'配色。':'';
-  $('#shortcuts button').textContent=profile.kind==='direct'?profile.name:category+'配色';
+  const category=profile.kind==='terminal'?tr('终端配色','Terminal colors'):tr('编辑器配色','Editor colors');
+  const scope=host?profile.name+tr(' 使用'+category+'。',' uses '+category.toLowerCase()+'. '):'';
+  $('#shortcuts button').textContent=profile.kind==='direct'?profile.name:category;
   $$('#shortcuts button').forEach(b=>b.setAttribute('aria-pressed',format===(b.dataset.out==='active'?defaultOutput():b.dataset.out)));
   $('#file').textContent=output.filename;
-  $('#how').textContent=scope+help[format]+(host&&profile.kind==='terminal'?' 可切换终端类型，应用固定色可能不变。':'');
+  $('#how').textContent=scope+help[format]+(host&&profile.kind==='terminal'?tr(' 可切换终端类型，应用固定色可能不变。',' You can switch terminals. The app may override these colors.'):'');
   $('#content').value=output.content;
   const card=format==='card';
   $('#cardPreview').hidden=!card;
   $('#copy').hidden=card;
   $('#content').hidden=card;
   if(card)$('#cardPreview').src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(output.content);
-  $('#note').textContent=card?'仅含主题名称、配色和生成的插画。请确认名称中不含隐私。':palette?'彩壳专用文件，不包含原图或本机路径。':'已映射 '+result.mapped.length+' 项组件设置，未映射 '+result.skipped.length+' 项。不附带图片。'+(inspect(t).failed?' 当前有低对比度颜色。':'');
+  const counts=tr('已映射 '+result.mapped.length+' 项组件设置，未映射 '+result.skipped.length+' 项。不附带图片。',result.mapped.length+' settings mapped, '+result.skipped.length+' skipped. No images included.');
+  $('#note').textContent=card?tr('仅含主题名称、配色和生成的插画。请确认名称中不含隐私。','The card includes the theme name, colors, and generated artwork. Check the name for private details.'):palette?tr('彩壳专用文件，不包含原图或本机路径。','TintShell palette only. No original images or local paths.'):counts+(inspect(t).failed?tr(' 当前有低对比度颜色。',' Some colors have low contrast.'):'');
   $('#openInstall').hidden=card||palette||format==='css';
   $('#openInstall').onclick=()=>{$('#delivery').close();installer.open(format);};
 }
@@ -442,7 +479,7 @@ async function localImage(file) {
     const colors=SkinColor.fromPixels(pixels,'auto');
     draw(1600);
     if(!shown)$('#wall').click();
-    loadTheme(normalize({id:'custom',name:'图片取色',...colors}),canvas.toDataURL('image/webp',.85));
+    loadTheme(normalize({id:'custom',name:ui('图片取色'),...colors}),canvas.toDataURL('image/webp',.85));
     toast('已在本地取色，原图不会写入主题');
   } catch {toast('无法读取图片，请重新选择');}
   finally {URL.revokeObjectURL(url);}
@@ -477,13 +514,14 @@ function data(key){
 }
 const gallery=data('community')||[];
 for(const item of gallery){
-  $('#origin').add(new Option(item.theme.name+' · '+item.author,item.slug));
+  if(item.author==='TintShell'&&['tidal-night','tidal-sunrise'].includes(item.slug))defaultNames.add(item.theme);
 }
 function filterThemes(){
   const query=$('#search').value.trim().toLowerCase();
   const box=$('#collection');box.replaceChildren();
   for (const {theme:t,author,slug,remixOf} of gallery) {
-    if(![t.name,author,slug].some(s=>s.toLowerCase().includes(query)))continue;
+    const name=localName(t);
+    if(![t.name,name,author,slug].some(s=>s.toLowerCase().includes(query)))continue;
     const entry=document.createElement('button');entry.className='entry';
     entry.innerHTML='<div class="sample"><span>const</span> tint = <em></em>;<br><b>✓ Ready</b></div><strong></strong><span></span>';
     const sample=entry.firstChild;
@@ -492,28 +530,28 @@ function filterThemes(){
     sample.querySelector('em').textContent='"'+t.accent+'"';
     sample.querySelector('em').style.color=t.syntax;
     sample.querySelector('b').style.color=t.success;
-    entry.querySelector('strong').textContent=t.name;
+    entry.querySelector('strong').textContent=name;
     const source=gallery.find(x=>x.slug===remixOf);
     const demo=author==='TintShell'&&['tidal-night','tidal-sunrise'].includes(slug);
-    entry.lastChild.textContent=author+(demo?' · 团队示例':'')+(source?' · 改编自「'+source.theme.name+'」':'');
+    entry.lastChild.textContent=author+(demo?tr(' · 团队示例',' · Team sample'):'')+(source?tr(' · 改编自「'+source.theme.name+'」',' · Remix of '+localName(source.theme)):'');
     entry.onclick=()=>{
-      loadTheme(t,null,slug);$('#hall').close();toast('已载入「'+t.name+'」，可继续改色');
+      loadTheme(t,null,slug);$('#hall').close();toast(tr('已载入「'+name+'」，可继续改色','Loaded “'+name+'”. Ready to edit.'));
     };
     const link=document.createElement('a');
     link.href='https://jiaqinq.github.io/tintshell/#theme/'+slug;
-    link.textContent='原作链接 ↗';
+    link.textContent=tr('原作链接 ↗','Original ↗');
     link.target='_blank';link.rel='noopener noreferrer';
-    link.setAttribute('aria-label','打开「'+t.name+'」的公开链接');
+    link.setAttribute('aria-label',tr('打开「'+name+'」的公开链接','Open the public link for '+name));
     const wrapper=document.createElement('div');wrapper.className='work';
     wrapper.append(entry,link);
     box.append(wrapper);
   }
-  if(!box.childElementCount)box.textContent=gallery.length?'没有匹配的作品。':'暂无收录，请打开打包版查看主题。';
+  if(!box.childElementCount)box.textContent=gallery.length?tr('没有匹配的作品。','No matching themes.'):tr('暂无收录，请打开打包版查看主题。','Open the standalone build to browse the gallery.');
 }
 $('#community').onclick=()=>{
   $('#search').value='';filterThemes();
   $('#origin').value=state.origin||'';
-  $('#shareTitle').textContent='当前主题「'+state.theme.name+'」';
+  $('#shareTitle').textContent=tr('当前主题「'+currentTheme().name+'」','Current theme · '+currentTheme().name);
   $('#share').open=false;
   $('#hall').showModal();
 };
@@ -523,7 +561,7 @@ $('#contribute').onclick=()=>{
   if(!/^[\p{Script=Han}A-Za-z0-9 ._-]{1,32}$/u.test(author)||!/[\p{Script=Han}A-Za-z0-9]/u.test(author)){
     toast('署名请使用中英文或数字，可带空格、点、短横线和下划线');return;
   }
-  const doc={author,remixOf:$('#origin').value||null,...JSON.parse(serialize(state.theme))};
+  const doc={author,remixOf:$('#origin').value||null,...JSON.parse(serialize(currentTheme()))};
   saveDownload({filename:'theme-'+state.theme.accent.slice(1).toLowerCase()+'.json',content:JSON.stringify(doc,null,2),mime:'application/json'});
 };
 const startup=data('tint');
@@ -533,13 +571,13 @@ if(startup){
 }
 studio=TintStudio.mount({toast,get:()=>state,edit,client:()=>target,scene:()=>scene,project:projection});
 const installer=TintInstall.mount({deliver,saveDownload,toast,defaultOutput,setMode,help,
-  current:()=>({target,state,shown,motion:studio.isPlaying()})});
+  current:()=>({target,state:{...state,theme:currentTheme()},shown,motion:studio.isPlaying()})});
 const projectDialog=$('#projectDialog');
 $('#projectOpen').onclick=()=>projectDialog.showModal();
 $('#fullWork').onclick=()=>{$('#delivery').close();projectDialog.showModal();};
 function sceneFile(){
-  const {theme,wall=null,origin='',stickers=[],parts={},effort=2,policy=0}=state;
-  return JSON.stringify({format:'tintshell-scene-v1',theme:normalize(theme),wall,origin,stickers,parts,
+  const {wall=null,origin='',stickers=[],parts={},effort=2,policy=0}=state;
+  return JSON.stringify({format:'tintshell-scene-v1',theme:normalize(currentTheme()),wall,origin,stickers,parts,
     bindings:studio.bindings(),effort,policy,target,scene,shown,motion:studio.isPlaying()});
 }
 function restoreScene(doc){
@@ -560,10 +598,9 @@ $('#projectSave').onclick=()=>{
   saveDownload({filename:'TintShell.scene.json',mime:'application/json',content:sceneFile()});
 };
 $('#projectShow').disabled=!freshPage;
-if(!freshPage)$('#projectShow').textContent='请在在线版或单文件版导出 HTML';
 $('#projectShow').onclick=()=>{
   const payload=encodeURIComponent(sceneFile());
-  const html=freshPage.replace('<body',()=>'<body data-project="'+payload+'"');
+  const html=freshPage.replace('<body',()=>'<body data-locale="'+TintLang.code+'" data-project="'+payload+'"');
   saveDownload({filename:'TintShell-live.html',mime:'text/html;charset=utf-8',content:html});
 };
 $('#projectLoad').onclick=()=>$('#projectFile').click();
@@ -574,7 +611,7 @@ $('#projectFile').onchange=async e=>{
     restoreScene(JSON.parse(await f.text()));projectDialog.close();toast('已载入完整作品');
   }catch{toast('请使用 40 MB 内的有效 .scene.json 作品');}
 };
-drawGallery();render();preview();
+relabel();
 if(document.body.dataset.project){
   try{restoreScene(JSON.parse(decodeURIComponent(document.body.dataset.project)));back=[];render();}
   catch{toast('作品无法恢复，已打开默认主题');}
@@ -595,7 +632,7 @@ function visitLink(){
   if(match){
     if($('#hall').open)$('#hall').close();
     loadTheme(match.theme,null,match.slug);
-    toast('已载入「'+match.theme.name+'」 · '+match.author);
+    toast(tr('已载入「'+match.theme.name+'」 · ','Loaded “'+localName(match.theme)+'” · ')+match.author);
   }else toast('当前版本没有收录该作品');
 }
 window.addEventListener('hashchange',visitLink);

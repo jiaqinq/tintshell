@@ -12,7 +12,7 @@ function members(bytes){
   return files;
 }
 async function run(b){
-  const p=await b.newPage({offline:true,viewport:{width:1440,height:900}});
+  const p=await b.newPage({offline:true,locale:'zh-CN',viewport:{width:1440,height:900}});
   const errors=[];
   p.on('pageerror',e=>errors.push(e.message));
   p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url());});

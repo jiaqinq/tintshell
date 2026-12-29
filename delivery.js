@@ -1,6 +1,7 @@
 // Map chosen components to actual file roles and account for unsupported edits.
 (() => {
   'use strict';
+  const tr=(zh,en)=>globalThis.TintLang?.en?en:zh;
   function route(key){
     if(Object.hasOwn(TintFormats.profiles,key))return TintFormats.profiles[key].format;
     if(!Object.hasOwn(TintFormats.labels,key)&&key!=='vsix')throw Error('Unknown theme format');
@@ -45,17 +46,24 @@
   function bundle(theme,parts={},bindings={}){
     const files={},manifest={profiles:TintFormats.profiles,targets:{}};
     const notes=['TintShell · '+theme.name,'',
-      '这里只包含颜色、受支持的字体等外观字段。没有个人图片、贴纸、模型或权限设置。',
-      '先在彩壳中选择自己的软件，再点击「应用到软件」查看该格式的使用方法。',
-      '只使用需要的文件。不要用片段替换整个软件配置。请保留原主题和设置，方便恢复。',
-      'VS Code 可选择 vsix 文件夹中的主题包，其他兼容编辑器是否接受 VSIX 取决于各自的版本。',
-      '查看 index.json 可了解助手与各格式的关系，以及哪些组件设置写入了文件。',''];
+      tr('这里只包含颜色、受支持的字体等外观字段。没有个人图片、贴纸、模型或权限设置。',
+        'This bundle contains appearance settings such as colors and supported fonts. It excludes personal images, stickers, models and permissions.'),
+      tr('先在彩壳中选择自己的软件，再点击「应用到软件」查看该格式的使用方法。',
+        'Choose your app in TintShell and select Use theme for installation instructions.'),
+      tr('只使用需要的文件。不要用片段替换整个软件配置。请保留原主题和设置，方便恢复。',
+        'Use only the files you need. Back up your previous theme and settings. Merge individual snippets without replacing your entire configuration.'),
+      tr('VS Code 可选择 vsix 文件夹中的主题包，其他兼容编辑器是否接受 VSIX 取决于各自的版本。',
+        'For VS Code, use the theme package in the vsix folder. Other editors may support local VSIX packages depending on their version.'),
+      tr('查看 index.json 可了解助手与各格式的关系，以及哪些组件设置写入了文件。',
+        'See index.json for the formats supported by each assistant and the component settings included in each file.'),''];
     for(const key of [...Object.keys(TintFormats.labels).filter(k=>!['palette','css','card'].includes(k)),'vsix']){
       const {file,mapped,skipped}=compile(key,theme,parts,bindings);
       const name=key+'/'+file.filename;
       files[name]=file.content;
       manifest.targets[key]={file:name,mapped,skipped};
-      notes.push((TintFormats.labels[key]||'VS Code 主题扩展')+'  →  '+name);
+      const label=key==='vsix'?tr('VS Code 主题扩展','VS Code theme extension'):
+        globalThis.TintLang?.label?.(key,TintFormats.labels[key])||TintFormats.labels[key];
+      notes.push(label+'  →  '+name);
     }
     files['README.txt']=notes.join('\n')+'\n';
     files['index.json']=JSON.stringify(manifest,null,2)+'\n';

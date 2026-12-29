@@ -29,12 +29,14 @@ async function read(fetchPage){
   }
   return count;
 }
-function badge(count){
-  const label=count===null?'暂不可用':count.toLocaleString('en-US')+' 次';
+function badge(count,language='zh'){
+  const en=language==='en';
+  const title=en?'Release downloads':'GitHub 成品文件下载';
+  const label=count===null?(en?'Unavailable':'暂不可用'):count.toLocaleString('en-US')+(en?'':' 次');
   const width=Math.max(66,18+label.length*10);
-  return '<svg xmlns="http://www.w3.org/2000/svg" width="'+(width+155)+'" height="28" role="img" aria-label="GitHub 成品文件下载 '+label+'">'+
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="'+(width+155)+'" height="28" role="img" aria-label="'+title+' '+label+'">'+
     '<rect width="100%" height="28" rx="6" fill="#28253d"/><path fill="#6148d5" d="M155 0h'+(width-6)+'q6 0 6 6v16q0 6-6 6H155Z"/>'+
-    '<g fill="white" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13"><text x="77" y="19">GitHub 成品文件下载</text>'+
+    '<g fill="white" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13"><text x="77" y="19">'+title+'</text>'+
     '<text x="'+(155+width/2)+'" y="19">'+label+'</text></g></svg>\n';
 }
 async function main(){
@@ -48,6 +50,7 @@ async function main(){
     });
   }catch(e){console.warn('::warning::Could not update release counters: '+e.message);}
   fs.writeFileSync(path.join(dir,'deliveries.svg'),badge(count));
+  fs.writeFileSync(path.join(dir,'deliveries-en.svg'),badge(count,'en'));
   fs.writeFileSync(path.join(dir,'deliveries.json'),JSON.stringify({githubReleaseFileDownloads:count,asOfUTC:new Date().toISOString()})+'\n');
   console.log('Published asset downloads:',count);
 }

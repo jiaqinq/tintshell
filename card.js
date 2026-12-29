@@ -1,10 +1,15 @@
 // Self-contained SVG artwork. No DOM, uploaded images, fonts or filesystem access.
 (() => {
   'use strict';
+  const tr = (zh, en) => globalThis.TintLang?.en ? en : zh;
 
   const roles = {
     bg: '背景', surface: '面板', text: '正文', muted: '次要文字',
     accent: '强调', syntax: '语法', success: '新增', danger: '删除',
+  };
+  const englishRoles = {
+    bg: 'Background', surface: 'Panel', text: 'Text', muted: 'Muted',
+    accent: 'Accent', syntax: 'Syntax', success: 'Added', danger: 'Removed',
   };
   const presets = ['dusk', 'ink', 'ocean', 'grove', 'dune', 'city'];
   const mono = 'Consolas, Menlo, monospace';
@@ -12,17 +17,17 @@
   const xml = value => value.replace(/[&<>"']/g, c => entities[c]);
 
   function readName(value) {
-    if (typeof value !== 'string') throw new TypeError('缺少主题名称');
+    if (typeof value !== 'string') throw new TypeError(tr('缺少主题名称', 'Enter a theme name.'));
     const clean = value.replace(/[\u0000-\u001f\u007f-\u009f\u2028-\u202e\u2066-\u2069\ud800-\udfff\ufffe\uffff]/gu, ' ');
     const name = Array.from(clean.trim()).slice(0, 28).join('').trimEnd();
-    if (!name) throw new TypeError('缺少主题名称');
+    if (!name) throw new TypeError(tr('缺少主题名称', 'Enter a theme name.'));
     return name;
   }
 
   function heading(name) {
     // Keep emoji sequences together. Reserve the right side for the rising sun.
     const parts = typeof Intl.Segmenter === 'function'
-      ? Array.from(new Intl.Segmenter('zh', { granularity: 'grapheme' }).segment(name), p => p.segment)
+      ? Array.from(new Intl.Segmenter(tr('zh', 'en'), { granularity: 'grapheme' }).segment(name), p => p.segment)
       : Array.from(name);
     const width = str => Array.from(str).reduce((n, c) => n + (/[ -~]/.test(c) ? 0.68 : 1.04), 0);
     const lines = [name];
@@ -122,7 +127,7 @@
       const y = index < 4 ? 995 : 1160;
       return `<g transform="translate(${x} ${y})">
   <rect width="222" height="84" rx="15" fill="${p[key]}" stroke="${ink}" stroke-opacity=".19" stroke-width="2"/>
-  <text y="125" font-size="23" font-weight="600">${label}</text>
+  <text y="125" font-size="${tr(23, 19)}" font-weight="600">${tr(label, englishRoles[key])}</text>
   <text x="222" y="125" text-anchor="end" font-family="${mono}" font-size="24">${p[key]}</text>
 </g>`;
     }).join('\n');
@@ -139,7 +144,7 @@
     for (const key of Object.keys(roles)) {
       const value = theme[key];
       if (typeof value !== 'string' || !/^#[0-9a-f]{6}$/i.test(value)) {
-        throw new TypeError(`主题颜色 ${key} 必须是 #RRGGBB 格式。`);
+        throw new TypeError(tr(`主题颜色 ${key} 必须是 #RRGGBB 格式。`, `Use #RRGGBB for the ${key} color.`));
       }
       p[key] = value.toUpperCase();
     }
@@ -153,7 +158,7 @@
     const icon = dark ? '<path d="M876 65A16 16 0 1 0 892 87A17 17 0 0 1 876 65Z"/>'
       : '<circle cx="876" cy="80" r="9"/><path d="M876 60V65M876 95V100M856 80H861M891 80H896M862 66L866 70M886 90L890 94M862 94L866 90M886 70L890 66"/>';
     const content = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350" role="img" aria-labelledby="title" font-family="Segoe UI, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="${ink}">
-<title id="title">${xml(name)} · TintShell 彩壳</title>
+<title id="title">${xml(name)} · ${tr('TintShell 彩壳', 'TintShell')}</title>
 <rect width="1080" height="1350" fill="${p.bg}"/>
 ${landscape(p, mix, dark)}
 <g transform="translate(61 51) scale(1.45)">
@@ -163,12 +168,12 @@ ${landscape(p, mix, dark)}
   <path fill="${p.bg}" d="M23 18Q24.5 24 30 25Q24.5 26 23 32Q22 26 16 25Q22 24 23 18Z"/>
 </g>
 <text x="132" y="93" font-size="37" font-weight="700">TintShell</text>
-<text x="310" y="92" font-size="31" font-weight="600">彩壳</text>
+${tr('<text x="310" y="92" font-size="31" font-weight="600">彩壳</text>', '')}
 <g stroke="${ink}" fill="none" stroke-width="3" stroke-linecap="round">${icon}</g>
-<text x="1014" y="90" text-anchor="end" font-size="26" font-weight="600">${dark ? '深色主题' : '浅色主题'}</text>
+<text x="1014" y="90" text-anchor="end" font-size="26" font-weight="600">${dark ? tr('深色主题', 'Dark') : tr('浅色主题', 'Light')}</text>
 ${heading(name)}
 ${editor(p, ink, mix)}
-<text x="66" y="951" font-size="33" font-weight="700">主题色板</text>
+<text x="66" y="951" font-size="33" font-weight="700">${tr('主题色板', 'Palette')}</text>
 <path d="M227 940H815" stroke="${sub}" opacity=".32" stroke-width="2"/>
 <text x="1014" y="949" text-anchor="end" fill="${sub}" font-size="26" font-family="${mono}">HEX / sRGB</text>
 ${swatches(p, ink)}

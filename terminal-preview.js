@@ -1,6 +1,7 @@
 // Illustrative terminal transcripts. No commands, client discovery or session data.
 (() => {
   'use strict';
+  const tr = (zh, en) => globalThis.TintLang?.en ? en : zh;
   const escape = value => String(value).replace(/[&<>"]/g, ch =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
   const mark = symbol => symbol ? '<span class="tt-glyph" aria-hidden="true">' + symbol + '</span>' : '';
@@ -63,7 +64,7 @@
           '<div class="tt-wide">' + dim('directory') + 'demo</div></div>' +
           user('›') + reply('•') +
           result(mark('•') + (edit ? 'Edited ' : 'Added ') + path) +
-          footer(prompt('›', '继续描述任务'), row(context, shortcuts)));
+          footer(prompt('›', tr('继续描述任务', 'Describe the next step')), row(context, shortcuts)));
 
       case 'gemini':
         return page('gemini',
@@ -71,7 +72,7 @@
           user('&gt;') + reply('✦') +
           result('<span class="tt-good">✓</span> <strong>' + (edit ? 'Edit' : 'WriteFile') +
             '</strong>  ' + path) +
-          footer(prompt('&gt;', '输入消息，或用 @ 引用文件'),
+          footer(prompt('&gt;', tr('输入消息，或用 @ 引用文件', 'Type a message or use @ for files')),
             row('<b>demo</b> (main)', wide('auto  ·  ') + 'Gemini')));
 
       case 'qwen':
@@ -80,7 +81,7 @@
           '<div><strong>&gt;_ Qwen Code</strong><div class="tt-sub">Qwen Coder' +
           wide('   /model') + '  ·  demo</div></div></div>' +
           user('&gt;') + reply('✦') + result('<span class="tt-good">✓</span> ' + action + '  ' + path) +
-          footer(prompt('&gt;', '输入消息，/ 查看命令'), row(shortcuts, '6% context used')));
+          footer(prompt('&gt;', tr('输入消息，/ 查看命令', 'Type a message or / for commands')), row(shortcuts, '6% context used')));
 
       case 'opencode':
       case 'opencode-v1': {
@@ -105,7 +106,7 @@
         return page('kimi',
           row('<strong>Kimi Code</strong>', dim('demo  /  main')) +
           user('●') + reply('') + result(mark('↳') + action + '  ' + path) +
-          footer(prompt('›', '继续输入，@ 引用文件'),
+          footer(prompt('›', tr('继续输入，@ 引用文件', 'Ask a follow-up or use @ for files')),
             row('<strong>Kimi</strong>' + wide('  ·  /model'), '<b>Always Ask</b>')));
 
       case 'aider':
@@ -143,7 +144,7 @@
         })[target] || ['›', '/help'];
         return page('shell', row('<strong>' + name + '</strong>', 'demo  ·  main') +
           user(escape(symbol)) + reply('•') + result(path) +
-          footer(prompt(escape(symbol), '继续输入…'), row(hint, wide('main'))));
+          footer(prompt(escape(symbol), tr('继续输入…', 'Continue…')), row(hint, wide('main'))));
       }
     }
   }

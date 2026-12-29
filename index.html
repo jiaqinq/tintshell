@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="codex-preview.css">
 <link rel="stylesheet" href="studio.css">
 <link rel="stylesheet" href="delivery.css">
+<link rel="stylesheet" href="lang.css">
 </head>
 <body>
 <header>
@@ -22,6 +23,7 @@
 <span class="separator"></span>
 <button id="rename" title="重命名主题"><span id="name">暮色山岚</span><i data-icon="pen"></i></button>
 <nav aria-label="主题操作">
+<button id="language" type="button" title="Switch to English" aria-label="Switch to English" lang="en"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 6.5q7 3 14 0M5 17.5q7-3 14 0"/></svg><span>EN</span></button>
 <button class="square" id="undo" title="撤销 (Ctrl+Z)" aria-label="撤销"><i data-icon="undo"></i></button>
 <button class="square" id="redo" title="重做 (Ctrl+Shift+Z)" aria-label="重做"><i data-icon="redo"></i></button>
 <span class="separator"></span>
@@ -193,6 +195,7 @@
 </details>
 </dialog>
 <div id="toast" role="status" hidden></div>
+<script src="lang.js"></script>
 <script src="color.js"></script>
 <script src="exports.js"></script>
 <script src="palette.js"></script>

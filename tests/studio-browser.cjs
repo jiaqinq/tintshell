@@ -6,7 +6,7 @@ const fs=require('node:fs/promises');
 const os=require('node:os');
 const {chromium}=require(require.resolve('playwright-core',{paths:[path.resolve(__dirname,'../.qa'),__dirname]}));
 async function verify(browser,folder){
- const page=await browser.newPage({offline:true,viewport:{width:1440,height:900}});
+ const page=await browser.newPage({offline:true,locale:'zh-CN',viewport:{width:1440,height:900}});
  const issues=[];
  page.on('pageerror',err=>issues.push(err.message));
  page.on('request',r=>{if(/^https?:/.test(r.url()))issues.push(r.url())});

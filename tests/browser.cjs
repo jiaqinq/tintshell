@@ -6,7 +6,7 @@ const {pathToFileURL} = require('node:url');
 const {chromium} = require(require.resolve('playwright-core',{paths:[path.resolve(__dirname,'../.qa'),__dirname]}));
 
 async function check(browser) {
-  const page = await browser.newPage({offline:true, acceptDownloads:true,viewport:{width:1440,height:900}});
+  const page = await browser.newPage({offline:true, locale:'zh-CN',acceptDownloads:true,viewport:{width:1440,height:900}});
   page.setDefaultTimeout(4000);
   const problems = [];
   page.on('pageerror',e=>problems.push(e.message));

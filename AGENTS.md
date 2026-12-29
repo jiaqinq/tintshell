@@ -4,6 +4,10 @@
 
 ## 直接使用
 
+在命令前添加 `--lang zh` 或 `--lang en`，可选择帮助、内置主题显示名及预览语言。命令、格式 ID 和 JSON 字段名保持不变。
+
+Use `node cli.cjs --lang en --help` or `node cli.cjs --lang zh --help` for localized help. Apply the flag before each command in a pipeline. IDs and JSON keys are language independent.
+
 ```sh
 node cli.cjs --help
 node cli.cjs list

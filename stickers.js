@@ -1,16 +1,18 @@
 (() => {
   'use strict';
+  const tr=(zh,en)=>globalThis.TintLang?.en?en:zh;
+  const limit=()=>tr('最多可放置 32 个元素','A project can hold up to 32 stickers.');
   const $=q=>document.querySelector(q);
   const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
   const types=['image/png','image/jpeg','image/gif','image/webp','image/svg+xml','image/avif'];
   const isImage=s=>typeof s==='string'&&s.length<=12*1024*1024&&/^data:image\/(?:png|webp|gif|jpeg);base64,[a-z0-9+/]+=*$/i.test(s);
   function normalize(raw){
-    if(!Array.isArray(raw)||raw.length>32)throw new Error('最多可放置 32 个元素');
+    if(!Array.isArray(raw)||raw.length>32)throw new Error(limit());
     return raw.map(item=>{
-      if(!item||!['text','image'].includes(item.kind))throw new Error('无法识别贴纸类型');
+      if(!item||!['text','image'].includes(item.kind))throw new Error(tr('无法识别贴纸类型','Unknown sticker type'));
       const num=(key,a,b)=>clamp(Number.isFinite(item[key])?item[key]:a,a,b);
       const text=item.kind==='text';
-      if(text?typeof item.value!=='string'||!item.value.trim()||item.value.length>100:!isImage(item.value))throw new Error('无效的贴纸内容');
+      if(text?typeof item.value!=='string'||!item.value.trim()||item.value.length>100:!isImage(item.value))throw new Error(tr('无效的贴纸内容','Invalid sticker content'));
       return {kind:text?'text':'image',value:item.value,poster:!text&&isImage(item.poster)?item.poster:null,
         x:num('x',0,100),y:num('y',0,100),angle:num('angle',-180,180),size:num('size',3,80),
         opacity:num('opacity',5,100),behind:!!item.behind,fx:['float','swing','pulse','rotate'].includes(item.fx)?item.fx:'none',
@@ -20,12 +22,12 @@
 
   // Decode every vector in an isolated image context and store only the rendered pixels.
   async function fileSticker(file){
-    if(!types.includes(file.type)||file.size>6*1024*1024)throw new Error('请选择 6 MB 以内的 PNG、JPEG、GIF、WebP、AVIF 或 SVG');
+    if(!types.includes(file.type)||file.size>6*1024*1024)throw new Error(tr('请选择 6 MB 以内的 PNG、JPEG、GIF、WebP、AVIF 或 SVG','Choose a PNG, JPEG, GIF, WebP, AVIF, or SVG file up to 6 MB.'));
     const url=URL.createObjectURL(file);
     try {
       const image=new Image();image.src=url;await image.decode();
       const w=image.naturalWidth,h=image.naturalHeight;
-      if(!w||!h||w*h>32000000)throw new Error('贴纸尺寸异常或过大');
+      if(!w||!h||w*h>32000000)throw new Error(tr('贴纸尺寸异常或过大','Invalid image dimensions. Choose an image up to 32 megapixels.'));
       const c=document.createElement('canvas');
       const scale=Math.min(1,1080/Math.max(w,h));
       c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale));
@@ -43,18 +45,29 @@
   function mount({write,toast,open}){
     let items=[],selected=-1,drag=null,moving=false;
     const pane=$('#stickersPane'),layer=$('#decals'),canvas=$('#canvas');
-    pane.innerHTML='<div class="line"><h2>元素贴纸</h2><span id="count"></span></div>'+
-      '<button class="btn" id="addPics">＋ 导入图片或动图</button><input id="pics" type="file" accept="'+types.join(',')+'" multiple hidden>'+
-      '<p class="tip">支持透明图片、SVG、GIF 和动态 WebP。每张不超过 6 MB，可多选。</p>'+
-      '<div class="addText"><input id="noteText" aria-label="贴纸文字" maxlength="50" placeholder="文字或表情"><button class="btn" id="addText">添加</button></div>'+
+    const labels={
+      heading:['元素贴纸','Stickers'],addPics:['＋ 导入图片或动图','＋ Add images or GIFs'],
+      files:['支持透明图片、SVG、GIF 和动态 WebP。每张不超过 6 MB，可多选。','Add transparent images, SVGs, GIFs, or animated WebP files. Select multiple files up to 6 MB each.'],
+      addText:['添加','Add'],layer:['图层','Layer'],ink:['文字色','Text color'],fx:['动态效果','Motion'],
+      none:['静止','Still'],float:['漂浮','Float'],swing:['摇摆','Swing'],pulse:['呼吸','Pulse'],rotate:['旋转','Spin'],
+      size:['尺寸','Size'],angle:['旋转','Angle'],opacity:['不透明度','Opacity'],x:['水平位置','X position'],y:['垂直位置','Y position'],
+      front:['移至最前','Bring to front'],behind:['移至窗后','Behind window'],duplicate:['复制','Duplicate'],deleteSticker:['删除','Delete'],
+      tip:['在画布拖动定位，或用方向键微调。动图和动画跟随「动态」开关。使用「作品存取」保留贴纸。','Drag to position or nudge with arrow keys. Motion controls animated images and effects. Save a project to keep stickers.']
+    };
+    pane.innerHTML='<div class="line"><h2 data-caption="heading"></h2><span id="count"></span></div>'+
+      '<button class="btn" id="addPics" data-caption="addPics"></button><input id="pics" type="file" accept="'+types.join(',')+'" multiple hidden>'+
+      '<p class="tip" data-caption="files"></p>'+
+      '<div class="addText"><input id="noteText" maxlength="50"><button class="btn" id="addText" data-caption="addText"></button></div>'+
       '<div id="emoji">'+['🌙','⭐','🌸','☁️','💻','🪴','🚀','🐾'].map(x=>'<button>'+x+'</button>').join('')+'</div>'+
-      '<div id="stickerControls" hidden><label>图层<select id="stickerList"></select></label>'+
-      '<label id="textTint">文字色<input type="color" id="decalColor"></label>'+
-      '<label>动态效果<select id="stickerFx"><option value="none">静止</option><option value="float">漂浮</option><option value="swing">摇摆</option><option value="pulse">呼吸</option><option value="rotate">旋转</option></select></label>'+
-      [['size','尺寸',3,80],['angle','旋转',-180,180],['opacity','不透明度',5,100],['x','水平位置',0,100],['y','垂直位置',0,100]].map(([key,name,min,max])=>
-        '<label>'+name+'<input type="range" data-sticker="'+key+'" min="'+min+'" max="'+max+'"><output></output></label>').join('')+
-      '<div class="layerButtons"><button id="front">移至最前</button><button id="behind">移至窗后</button><button id="duplicate">复制</button><button id="deleteSticker">删除</button></div></div>'+
-      '<p class="tip">在画布拖动定位，或用方向键微调。动图和动画跟随「动态」开关。仅完整作品会保存贴纸。</p>';
+      '<div id="stickerControls" hidden><label><span data-caption="layer"></span><select id="stickerList"></select></label>'+
+      '<label id="textTint"><span data-caption="ink"></span><input type="color" id="decalColor"></label>'+
+      '<label><span data-caption="fx"></span><select id="stickerFx">'+['none','float','swing','pulse','rotate'].map(key=>
+        '<option value="'+key+'" data-caption="'+key+'"></option>').join('')+'</select></label>'+
+      [['size',3,80],['angle',-180,180],['opacity',5,100],['x',0,100],['y',0,100]].map(([key,min,max])=>
+        '<label><span data-caption="'+key+'"></span><input type="range" data-sticker="'+key+'" min="'+min+'" max="'+max+'"><output></output></label>').join('')+
+      '<div class="layerButtons">'+['front','behind','duplicate','deleteSticker'].map(key=>
+        '<button id="'+key+'" data-caption="'+key+'"></button>').join('')+'</div></div>'+
+      '<p class="tip" data-caption="tip"></p>';
     const list=$('#stickerList'),controls=$('#stickerControls');
     function select(index){
       selected=index;
@@ -82,19 +95,19 @@
         next.push({x:pos%2===0?85:14,y:pos%4<2?18:79,size:entry.kind==='text'?12:20,
           angle:0,opacity:100,fx:'none',behind:false,ink:'#ffffff',...entry});
       }
-      if(next.length>32){toast('最多可放置 32 个元素');return;}
-      if(next.reduce((n,e)=>n+e.value.length+(e.poster?.length||0),0)>24*1024*1024){toast('图层过大，请缩小图片或减少动图');return;}
+      if(next.length>32){toast(limit());return;}
+      if(next.reduce((n,e)=>n+e.value.length+(e.poster?.length||0),0)>24*1024*1024){toast(tr('图层过大，请缩小图片或减少动图','Layers are too large. Use smaller images or fewer animations.'));return;}
       selected=next.length-1;
       write(normalize(next),false);
     }
     async function files(raw){
       const requested=Array.from(raw);
-      if(requested.length>32-items.length){toast('最多可放置 32 个元素');return;}
-      if(requested.reduce((n,f)=>n+f.size,0)>20*1024*1024){toast('请分批导入，每批不超过 20 MB');return;}
+      if(requested.length>32-items.length){toast(limit());return;}
+      if(requested.reduce((n,f)=>n+f.size,0)>20*1024*1024){toast(tr('请分批导入，每批不超过 20 MB','Import files in batches up to 20 MB each.'));return;}
       const entries=[];
       for(const file of requested){
         try{entries.push(await fileSticker(file));}
-        catch(err){toast(err.name==='Error'?err.message:'有图片无法解码，请检查文件');}
+        catch(err){toast(err.name==='Error'?err.message:tr('有图片无法解码，请检查文件','Could not decode an image. Check the file and try again.'));}
       }
       add(entries);
     }
@@ -102,7 +115,7 @@
     $('#pics').onchange=e=>{files(e.target.files);e.target.value='';};
     const input=$('#noteText');
     $('#addText').onclick=()=>{
-      if(!input.value.trim()){toast('先填写文字或表情');input.focus();return;}
+      if(!input.value.trim()){toast(tr('先填写文字或表情','Enter text or an emoji first.'));input.focus();return;}
       const value=input.value.trim();add([{kind:'text',value,size:value.length>3?6:12}]);input.value='';
     };
     input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('#addText').click();};
@@ -152,6 +165,22 @@
       };
       layer.append(node);return node;
     }
+    function caption(item,i,el){
+      const name=item.kind==='text'?item.value.slice(0,16):item.poster?tr('动图','Animation'):tr('图片','Image');
+      const label=(i+1)+' · '+name+(item.behind?tr('（窗后）',' (behind)'):'');
+      if(!list.options[i])list.add(new Option(label,String(i)));
+      if(list.options[i].text!==label)list.options[i].text=label;
+      el.setAttribute('aria-label',tr('贴纸 ','Sticker ')+label);
+    }
+    function relabel(){
+      // Reuse all controls to keep draft text, selected layer, and animation state intact.
+      for(const node of pane.querySelectorAll('[data-caption]')){
+        node.textContent=tr(...labels[node.dataset.caption]);
+      }
+      input.setAttribute('aria-label',tr('贴纸文字','Sticker text'));
+      input.placeholder=tr('文字或表情','Text or emoji');
+      items.forEach((item,i)=>caption(item,i,layer.children[i]));
+    }
     function sync(next,enabled){
       if(items===next&&moving===enabled)return;
       moving=enabled;items=next;
@@ -160,10 +189,7 @@
       if(list.options.length!==items.length)list.replaceChildren();
       items.forEach((item,i)=>{
         const el=layer.children[i]||makeNode();
-        const label=(i+1)+' · '+(item.kind==='text'?item.value.slice(0,16):item.poster?'动图':'图片')+(item.behind?'（窗后）':'');
-        if(!list.options[i])list.add(new Option(label,String(i)));
-        if(list.options[i].text!==label)list.options[i].text=label;
-        el.setAttribute('aria-label','贴纸 '+label);
+        caption(item,i,el);
         el.style.cssText='left:'+item.x+'%;top:'+item.y+'%;transform:translate(-50%,-50%) rotate('+item.angle+'deg);opacity:'+item.opacity/100+';z-index:'+(item.behind?0:3)+';--size:'+item.size+'cqw;color:'+item.ink;
         const image=item.kind==='image';
         if(el.firstElementChild?.tagName!==(image?'IMG':'SPAN'))el.replaceChildren(document.createElement(image?'img':'span'));
@@ -173,7 +199,8 @@
       });
       select(Math.min(selected<0?items.length-1:selected,items.length-1));
     }
-    return {sync,files};
+    relabel();
+    return {sync,files,relabel};
   }
   globalThis.TintStickers={mount,normalize,isImage};
 })();

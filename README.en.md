@@ -4,38 +4,38 @@
 
 TintShell is an offline theme designer for coding agents. Start with an image or a community palette. Check how the colors look in chat, code, diffs, and logs, then export a theme for your editor or terminal.
 
-**[Open the designer](https://jiaqinq.github.io/tintshell/)** · [Download the offline version](https://github.com/jiaqinq/tintshell/releases/latest) · [Browse the gallery](https://jiaqinq.github.io/tintshell/#community) · [Contribute a palette](COMMUNITY.md) · [Agent interface](AGENTS.md) · [JSON catalog](https://jiaqinq.github.io/tintshell/catalog.json) · [Export guide](FORMATS.md)
+**[Open the designer](https://jiaqinq.github.io/tintshell/?lang=en)** · [Download the offline version](https://github.com/jiaqinq/tintshell/releases/latest) · [Browse the gallery](https://jiaqinq.github.io/tintshell/?lang=en#community) · [Contribute a palette](COMMUNITY.md) · [Agent interface](AGENTS.md) · [JSON catalog](https://jiaqinq.github.io/tintshell/catalog.json) · [Export guide](FORMATS.md)
 
-[![GitHub release file downloads](https://jiaqinq.github.io/tintshell/deliveries.svg)](https://github.com/jiaqinq/tintshell/releases)
+[![GitHub release file downloads](https://jiaqinq.github.io/tintshell/deliveries-en.svg)](https://github.com/jiaqinq/tintshell/releases)
 
 The badge counts downloads of HTML, JSON, ZIP, and VSIX files from published GitHub releases. It refreshes about every six hours. [See the total and timestamp](https://jiaqinq.github.io/tintshell/deliveries.json). Repeat and automated downloads can count, so the total cannot tell you how many people use TintShell. The designer assigns no visitor IDs and sends no telemetry about visits, edits, exports, or project contents.
 
-[![TintShell with the gallery on the left, a coding assistant preview in the center, and color and contrast controls on the right](docs/preview.png)](https://jiaqinq.github.io/tintshell/)
+[![TintShell with the gallery on the left, a coding assistant preview in the center, and color and contrast controls on the right](docs/preview-en.png)](https://jiaqinq.github.io/tintshell/?lang=en)
 
-The designer and detailed reference guides are in Simplified Chinese. The steps below include the labels you’ll see on screen.
+Choose [English](https://jiaqinq.github.io/tintshell/?lang=en) or [简体中文](https://jiaqinq.github.io/tintshell/?lang=zh). Both online and offline versions start in Chinese for Chinese browsers and English otherwise. Switch languages in the top bar without losing edits. Your choice stays in this browser. The detailed reference guides are in Simplified Chinese.
 
 ## Use a theme in your software
 
-Choose an agent and palette. Select **Export preview (导出预览)** to see which styles the target format can represent, then **Apply to software (应用到软件)**. Expand the component list to see which changes will carry over. You choose when to import the downloaded files. The canvas simulates the layout. **Verified screenshots (实测截图)** shows real windows with a fixed sample theme.
+Choose an agent and palette. Select **Export preview (导出预览)** to see which styles the target format can represent, then **Use theme (应用到软件)**. Expand the component list to see which changes will carry over. You choose when to import the downloaded files. The canvas simulates the layout. **Screenshots (实测截图)** shows real windows with a fixed sample theme.
 
 | Target | How to use the export |
 | --- | --- |
 | Codex, Claude Code, Pi, Gemini CLI, and other clients | Download the file for your client and follow the instructions in the dialog. See [component mappings](NATIVE.md) and [file formats](FORMATS.md). |
 | VS Code and compatible editors | Download the [VSIX theme](VSIX.md). In the Extensions view, choose **Install from VSIX…**, then select the color theme. The package contains color declarations and no executable extension code. |
-| Terminal assistants with wallpaper or animation | Choose [Wallpaper and animated stickers (壁纸与动态贴纸)](TERMINAL.md) under a terminal profile. Extract the ZIP and follow the included instructions to open a separate WezTerm window. With motion enabled, TintShell preserves animated GIFs and converts motion effects on text and static stickers to GIFs. Animated WebP exports as a still frame. The terminal draws these layers behind the text. |
+| Terminal assistants with wallpaper or animation | Choose [Wallpaper & stickers (壁纸与动态贴纸)](TERMINAL.md) under a terminal profile. Extract the ZIP and follow the included instructions to open a separate WezTerm window. With motion enabled, TintShell preserves animated GIFs and converts motion effects on text and static stickers to GIFs. Animated WebP exports as a still frame. The terminal draws these layers behind the text. |
 | Multiple apps | **Download cross-app palette bundle (下载跨软件配色包)** gives you 20 client and host color files, a VSIX, instructions, and an index. Use the files for your target apps. |
 
 ### Verified in real windows
 
-[The verification run](https://github.com/jiaqinq/tintshell/actions/runs/52534869308) used temporary GitHub-hosted Ubuntu machines and the **暮色山岚** preset. In [VS Code 1.151.1](docs/vscode.png), the test installed and selected the VSIX, then checked the editor background, keyword colors, and string colors in the rendered window. In [Pi 1.12.0 running in WezTerm 20240203](docs/pi.png), the settings panel shows the selected theme. Compare the [second frame](docs/pi-second.png) to see the star rotate.
+[The verification run](https://github.com/jiaqinq/tintshell/actions/runs/52534869308) used temporary GitHub-hosted Ubuntu machines and the **Dusk (暮色山岚)** preset. In [VS Code 1.151.1](docs/vscode.png), the test installed and selected the VSIX, then checked the editor background, keyword colors, and string colors in the rendered window. In [Pi 1.12.0 running in WezTerm 20240203](docs/pi.png), the settings panel shows the selected theme. Compare the [second frame](docs/pi-second.png) to see the star rotate.
 
 These tests ran without signing in or connecting to a model. Other clients have file structure checks. Their appearance can vary by version.
 
 ## Customize the interface
 
-Try the [Codex desktop layout](https://jiaqinq.github.io/tintshell/#agent/codex), [Claude Code terminal](https://jiaqinq.github.io/tintshell/#agent/claude), or [Cursor editor](https://jiaqinq.github.io/tintshell/#agent/cursor). The previews use fictional messages and tool output. Some assistants share a terminal or editor layout. The reasoning and permission controls demonstrate appearance only. They cannot call a model, grant access, or change a client’s settings.
+Try the [Codex desktop layout](https://jiaqinq.github.io/tintshell/?lang=en#agent/codex), [Claude Code terminal](https://jiaqinq.github.io/tintshell/?lang=en#agent/claude), or [Cursor editor](https://jiaqinq.github.io/tintshell/?lang=en#agent/cursor). The previews use fictional messages and tool output. Some assistants share a terminal or editor layout. The reasoning and permission controls demonstrate appearance only. They cannot call a model, grant access, or change a client’s settings.
 
-1. Open **Components → Pick an element (组件 → 点选美化)** and click a bubble, code block, icon, or input. The first part of the dropdown styles a whole category. **Select by layer (逐层选择)** targets nested elements in the current agent and scene. You can pick through stickers. Individual overrides take precedence over category styles.
+1. Open **Parts → Pick an element (组件 → 点选美化)** and click a bubble, code block, icon, or input. The first part of the dropdown styles a whole category. **Select by layer (逐层选择)** targets nested elements in the current agent and scene. You can pick through stickers. Individual overrides take precedence over category styles.
 2. Adjust colors, background opacity, fonts, letter spacing, borders, shadows, and blur. The reasoning slider (推理强度滑条) has separate controls for the track, fill, and thumb. Select the permissions menu (权限菜单) to preview it open. You can undo, redo, or reset changes. You can style up to 250 components per project, with multiple properties per component.
 3. **Motion (动态)** controls animated backgrounds, streaming replies, and stickers. It starts off if your browser requests reduced motion. In **Stickers (贴纸)**, drop PNG, JPEG, GIF, WebP, AVIF, or SVG files, or add text and emoji. Drag or nudge with the arrow keys, resize, rotate, change opacity, reorder layers, or choose one of four animations. The designer keeps GIF and animated WebP motion and rasterizes SVGs. Limits are 6 MB per file, 20 MB per import, and 32 elements per project.
 
@@ -43,15 +43,15 @@ Try the [Codex desktop layout](https://jiaqinq.github.io/tintshell/#agent/codex)
 | --- | --- |
 | Palette, preset illustration ID, and preview opacity | **Save theme (保存主题)** stores it in this browser. Export a `.tint.json` palette to move it elsewhere. |
 | Components, simulated controls, scene, motion, wallpaper, and stickers | Open **Project files (作品存取)** and save a `.scene.json` project. Import it from the same dialog to resume editing. |
-| A standalone animated demo | In the online or single-file designer, choose **作品存取 → 导出独立演示** to download HTML. |
+| A standalone animated demo | In the online or single-file designer, choose **Project files → Export standalone demo** to download HTML. |
 
 **Check full projects, demo HTML, and WezTerm packages before sharing. They may contain personal images.** Gallery submissions, palette files, and cross-app color bundles exclude user images. Client themes include only supported fields. Layouts and animations may differ between apps. Exporting a theme cannot change model settings or grant permissions.
 
 ## Remix a theme
 
-1. Pick a preset under **Featured (精选)** or open **Theme library → Community (主题库 → 社区)** and search for the team example **潮汐夜航**. Click a palette to edit it. You can also drop a PNG, JPEG, or WebP image up to 20 MB into the palette editor to extract colors in the browser.
-2. Change the background, text, or accent under **Palette editor (配色编辑)**. Switch to **Diff (差异)** to compare additions and deletions. **Contrast check → Auto-adjust (对比度检查 → 自动调整)** fixes low-contrast colors. You can undo the changes.
-3. **Save theme (保存主题)** adds a palette to **Mine (我的)** in this browser. To continue on another device, use **Export theme → TintShell palette (导出主题 → 彩壳配色)**, then open the `.tint.json` file with **Import palette (导入配色)**. To share a visual sample, export an SVG card.
+1. Pick a preset under **Featured (精选)** or open **Themes → Gallery (主题库 → 社区)** and search for the team example **Tidal Night (潮汐夜航)**. Click a palette to edit it. You can also drop a PNG, JPEG, or WebP image up to 20 MB into the palette editor to extract colors in the browser.
+2. Change the background, text, or accent under **Palette (配色编辑)**. Switch to **Diff (差异)** to compare additions and deletions. **Contrast check → Auto-adjust (对比度检查 → 自动调整)** fixes low-contrast colors. You can undo the changes.
+3. **Save theme (保存主题)** adds a palette to **Saved (我的)** in this browser. To continue on another device, use **Export → TintShell palette (导出主题 → 彩壳配色)**, then open the `.tint.json` file with **Import palette (导入配色)**. To share a visual sample, export an SVG card.
 
 Use **More agents (更多 Agent)** to search by name. The 38 entries include 11 dedicated theme or color formats, 20 editor profiles, and 7 terminal profiles. OpenCode V1 and V2 have separate entries. Cursor, Windsurf, and Copilot use host editor colors. Custom panels and hard-coded colors may stay unchanged.
 
@@ -61,13 +61,13 @@ The designer works without a login or API key. It never reads real sessions or c
 
 ## Share a palette with the community
 
-Open **主题库 → 社区 → 制作我的投稿文件**. Enter a public nickname, confirm the source of your remix, and choose **下载投稿 JSON**. **This only downloads a file to your device.** The submission adds attribution and the source to the palette. Review the theme name and nickname before publishing.
+Open **Themes → Gallery → Prepare a submission**. Enter a public nickname, confirm the source of your remix, and choose **Download submission JSON**. **This only downloads a file to your device.** The submission adds attribution and the source to the palette. Review the theme name and nickname before publishing.
 
-Follow the [submission guide](COMMUNITY.md) to add a new JSON file under [community/](https://github.com/jiaqinq/tintshell/tree/main/community) and open a pull request. To see how attribution works, compare the team example [潮汐夜航](community/tidal-night.json) with its light remix [晨光浅滩](community/tidal-sunrise.json). The online gallery updates with each site deployment. Offline copies keep the gallery from the time of download.
+Follow the [submission guide](COMMUNITY.md) to add a new JSON file under [community/](https://github.com/jiaqinq/tintshell/tree/main/community) and open a pull request. To see how attribution works, compare the team example [Tidal Night](community/tidal-night.json) with its light remix [Tidal Sunrise](community/tidal-sunrise.json). The online gallery updates with each site deployment. Offline copies keep the gallery from the time of download.
 
 ## 23 export formats
 
-Try [OpenCode V2](https://jiaqinq.github.io/tintshell/#agent/opencode), [Kimi Code CLI](https://jiaqinq.github.io/tintshell/#agent/kimi), or [Cursor editor colors](https://jiaqinq.github.io/tintshell/#agent/cursor), or [browse the gallery](https://jiaqinq.github.io/tintshell/#community).
+Try [OpenCode V2](https://jiaqinq.github.io/tintshell/?lang=en#agent/opencode), [Kimi Code CLI](https://jiaqinq.github.io/tintshell/?lang=en#agent/kimi), or [Cursor editor colors](https://jiaqinq.github.io/tintshell/?lang=en#agent/cursor), or [browse the gallery](https://jiaqinq.github.io/tintshell/?lang=en#community).
 
 | Target | CLI identifier | Output and scope |
 | --- | --- | --- |
@@ -93,10 +93,11 @@ Standard client themes omit wallpaper and preview opacity. Check [manual import 
 
 The [JSON catalog](https://jiaqinq.github.io/tintshell/catalog.json) lists presets, community palettes, attribution, and export targets. Use `presets[i]` or `community[i].theme` as the `theme` property in a palette document with `"format": "tintshell-v1"`. Validate it against the [JSON Schema](https://jiaqinq.github.io/tintshell/theme.schema.json) before importing it into the designer.
 
-Run these commands from the repository root with Node.js 22. They list supported agents, check the contrast of a remix, generate CSS from a preset, and package a preset as a VSIX.
+Run these commands from the repository root with Node.js 22. Place `--lang en` or `--lang zh` before each command to localize help, built-in preset names, and previews. IDs and JSON keys stay the same.
 
 ```sh
-node cli.cjs agents
+node cli.cjs --lang en agents
+node cli.cjs --lang zh --help
 node cli.cjs pick tidal-night | node cli.cjs edit --name "Tide" --accent "#8ECFFF" | node cli.cjs check
 node cli.cjs create ink | node cli.cjs fix | node cli.cjs export css
 node cli.cjs create dusk | node cli.cjs make vsix
@@ -125,6 +126,7 @@ npm install --prefix .qa --no-save --no-package-lock --ignore-scripts playwright
 node tests/browser.cjs
 node tests/studio-browser.cjs
 node tests/delivery-browser.cjs
+node tests/language-browser.cjs
 ```
 
 The second suite tests element selection, undo and redo, simulated sliders and permissions, animated images, layers, reopening projects, and the data included in submissions. The third checks component mappings, verified screenshots, VSIX packages, and WezTerm layers.

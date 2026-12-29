@@ -8,6 +8,9 @@ test('delivery badge counts finished assets only and never equates service to pe
   assert.throws(()=>total([file('test.zip',-2)]));
   assert.match(badge(1200),/1,200 次/);
   assert.match(badge(null),/暂不可用/);
+  assert.match(badge(1200,'en'),/Release downloads 1,200"/);
+  assert.match(badge(null,'en'),/Unavailable/);
+  assert.doesNotMatch(badge(5,'en'),/users|visitors|\p{Script=Han}|<script|href=/iu);
   assert.doesNotMatch(badge(5),/用户|访客|<script|href=/);
 });
 test('all public release pages included, prereleases and drafts omitted',async()=>{

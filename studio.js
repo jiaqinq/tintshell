@@ -1,5 +1,26 @@
 (() => {
  'use strict';
+ const tr=(zh,en)=>globalThis.TintLang?.en?en:zh;
+ // Only built-in labels pass through this table. The selected node's text is left intact.
+ const english={
+   窗口外框:'Window frame',标题栏:'Title bar',标题文字:'Title text',窗口控制点:'Window controls',
+   会话与编辑区:'Conversation and editor',侧栏与导航:'Sidebar and navigation',
+   用户气泡:'User bubble',回复文字:'Reply text',执行结果:'Tool output',代码区:'Code block',
+   代码关键字:'Keywords',函数与语法:'Functions and syntax',新增行:'Added lines',删除行:'Removed lines',
+   输入框:'Input box',发送按钮:'Send button',操作栏:'Action bar',推理强度标签:'Reasoning label',
+   推理强度滑条:'Reasoning slider',权限按钮:'Permissions button',权限菜单:'Permissions menu',
+   权限选项:'Permission options',选中的权限:'Selected permission',字符串与成功状态:'Strings and success states',
+   错误信息:'Errors',全部图标:'All icons',会话工具栏:'Conversation toolbar',文件标题:'File header',
+   回复下方操作:'Reply actions',状态栏:'Status bar',
+   '文字 / 图标':'Text / icons',底色:'Background',边框:'Border',投影色:'Shadow color',
+   描边:'Stroke',圆角:'Radius',字号:'Font size',字重:'Weight',不透明度:'Opacity',投影:'Shadow',
+   字间距:'Tracking',内边距:'Padding',背景模糊:'Blur',底色浓度:'Fill opacity',滑块大小:'Thumb size',
+   轨道粗细:'Track width',字体:'Font',无衬线:'Sans serif',等宽:'Monospace',衬线:'Serif',楷体:'KaiTi',
+   边框样式:'Border style',实线:'Solid',虚线:'Dashed',点线:'Dotted',双线:'Double',
+   进度色:'Progress',轨道色:'Track',滑块色:'Thumb',图标:'Icon',按钮:'Button',文字:'Text',
+   代码:'Code',标题:'Heading',区域:'Region'
+ };
+ const local=label=>tr(label,english[label]||label);
  const $=sel=>document.querySelector(sel);
  const $$=sel=>[...document.querySelectorAll(sel)];
  const groups={
@@ -30,15 +51,15 @@
  const colorRE=/^#[0-9a-f]{6}$/i;
  function cleanParts(raw={}){
    const result={};
-   if(!raw||typeof raw!=='object'||Array.isArray(raw)||Object.keys(raw).length>maxParts)throw Error('组件数据无效');
+   if(!raw||typeof raw!=='object'||Array.isArray(raw)||Object.keys(raw).length>maxParts)throw Error(tr('组件数据无效','Invalid component data'));
    for(const [key,style] of Object.entries(raw)){
-     if(!validName(key)||!style||typeof style!=='object'||Array.isArray(style))throw Error('无法识别组件');
+     if(!validName(key)||!style||typeof style!=='object'||Array.isArray(style))throw Error(tr('无法识别组件','Unknown component'));
      const record={};
      for(const [name,v] of Object.entries(style)){
        if((Object.hasOwn(colors,name)||Object.hasOwn(customColors,name))&&typeof v==='string'&&colorRE.test(v))record[name]=v;
        else if(Object.hasOwn(ranges,name)&&Number.isFinite(v)&&v>=ranges[name][1]&&v<=ranges[name][2])record[name]=v;
        else if(Object.hasOwn(choices,name)&&typeof v==='string'&&Object.hasOwn(choices[name][1],v))record[name]=v;
-       else throw Error('无法识别该项样式');
+       else throw Error(tr('无法识别该项样式','Unsupported component style'));
      }
      result[key]=record;
    }
@@ -118,10 +139,18 @@
        }
      }
    }
+   function hints(){
+     $('#pickTip').textContent=picking
+       ?tr('现在点击中间预览，选取任意区域。按 Esc 取消。','Click an element in the preview. Press Esc to cancel.')
+       :tr('可直接选择下方组件，或点选预览里的文字、按钮与边框。','Choose a component below or pick text, buttons, or borders in the preview.');
+     $('.drop').textContent=section==='stickers'
+       ?tr('松开图片，添加为贴纸','Drop images to add stickers')
+       :tr('松开图片，在本地提取配色','Drop an image to extract colors locally');
+   }
    function pickMode(yes){
      picking=yes;mock.classList.toggle('picking',yes);
      $('#pick').setAttribute('aria-pressed',yes);
-     $('#pickTip').textContent=yes?'现在点击中间预览，选取任意区域。按 Esc 取消。':'可直接选择下方组件，或点选预览里的文字、按钮与边框。';
+     hints();
      if(yes&&innerWidth<=760)canvas.scrollIntoView({block:'center'});
    }
    function show(tab){
@@ -131,9 +160,8 @@
        $('#'+b.dataset.pane+'Pane').hidden=b.dataset.pane!==tab;
      }
      document.body.dataset.pane=tab;
-     $('.drop').textContent=tab==='stickers'?'松开图片，添加为贴纸':'松开图片，在本地提取配色';
      if(tab!=='parts')pickMode(false);
-     if(tab==='parts')fields();
+     else {hints();fields();}
      $('.editor').scrollTop=0;
    }
    $$('[data-pane]').forEach(b=>b.onclick=()=>show(b.dataset.pane));
@@ -155,7 +183,7 @@
      const style={...all[part]};
      if(value==null)delete style[key];else style[key]=value;
      if(Object.keys(style).length)all[part]=style;else delete all[part];
-     if(Object.keys(all).length>maxParts){toast('已调整 250 个组件，请先还原一项再添加。');if(!live)fields();return;}
+     if(Object.keys(all).length>maxParts){toast(tr('已调整 250 个组件，请先还原一项再添加。','You’ve styled 250 components. Reset one before adding another.'));if(!live)fields();return;}
      edit({parts:all},live);
    }
    $('#partReset').onclick=()=>{const all={...get().parts};delete all[part];edit({parts:all});fields();};
@@ -163,12 +191,12 @@
      const items=get().parts||{};
      if(!locate(part).length)part='frame';
      pane.replaceChildren();
-     const select=document.createElement('select');select.id='partChoice';select.setAttribute('aria-label','选择要美化的组件');
+     const select=document.createElement('select');select.id='partChoice';select.setAttribute('aria-label',tr('选择要美化的组件','Choose a component to style'));
      for(const [id,[label]] of Object.entries(groups)){
-       if(locate(id).length)select.add(new Option(label,id));
+       if(locate(id).length)select.add(new Option(local(label),id));
      }
      // Offer every independent layer, including tiny or obscured elements.
-     const layers=document.createElement('optgroup');layers.label='逐层选择 · 仅当前助手与场景';
+     const layers=document.createElement('optgroup');layers.label=tr('逐层选择 · 仅当前助手与场景','Select by layer · Current agent and scene');
      for(const el of mock.querySelectorAll('*')){
        if(el.parentElement.closest('svg,[data-typing]')||el.id==='effort'||(scene()==='log'&&el.closest('#simControls')))continue;
        const id=getKey(el);
@@ -177,7 +205,7 @@
        const text=(el.getAttribute('aria-label')||el.textContent).trim().replace(/\s+/g,' ').slice(0,16);
        const name=label||({svg:'图标',button:'按钮',span:'文字',pre:'代码',strong:'标题'}[el.localName])||'区域';
        const prefix='　'.repeat(Math.min(6,id.split('.').length-1));
-       layers.append(new Option(prefix+(items[id]?'● ':'')+name+(text?' · '+text:''),id));
+       layers.append(new Option(prefix+(items[id]?'● ':'')+local(name)+(text?' · '+text:''),id));
      }
      select.append(layers);
      select.value=part;
@@ -194,7 +222,7 @@
        input.oninput=()=>{output.textContent=input.value.toUpperCase();updatePart(id,input.value,true);};
        input.onchange=()=>updatePart(id,input.value);
        input.onblur=()=>{if(get().parts?.[part]?.[id])updatePart(id,input.value);};
-       row.append(input,label,output);pane.append(row);
+       row.append(input,local(label),output);pane.append(row);
      }
      for(const [id,[label,min,max,step]] of Object.entries(ranges)){
        if(part!=='slider'&&['thumbSize','trackSize'].includes(id))continue;
@@ -205,16 +233,16 @@
        const output=document.createElement('output');output.textContent=input.value;
        input.oninput=()=>{output.textContent=input.value;updatePart(id,+input.value,true);};
        input.onchange=()=>updatePart(id,+input.value);
-       row.append(label,input,output);pane.append(row);
+       row.append(local(label),input,output);pane.append(row);
      }
      for(const [id,[label,values]] of Object.entries(choices)){
        const row=document.createElement('label'),control=document.createElement('select');
-       control.dataset.part=id;control.add(new Option('跟随原样',''));
-       for(const [key,[title]] of Object.entries(values))control.add(new Option(title,key));
+       control.dataset.part=id;control.add(new Option(tr('跟随原样','Default'),''));
+       for(const [key,[title]] of Object.entries(values))control.add(new Option(local(title),key));
        control.value=style[id]||'';control.onchange=()=>updatePart(id,control.value||null);
-       row.append(label,control);pane.append(row);
+       row.append(local(label),control);pane.append(row);
      }
-     const reset=document.createElement('button');reset.textContent='还原所有组件';reset.className='btn';
+     const reset=document.createElement('button');reset.textContent=tr('还原所有组件','Reset all components');reset.className='btn';
      reset.onclick=()=>{edit({parts:{}});fields();};pane.append(reset);
    }
    function menu(visible){
@@ -230,7 +258,7 @@
      const s=get();
      range.value=s.effort??2;
      range.style.setProperty('--percent',(+range.value/3*100)+'%');
-     $('#effortText').textContent=['低','中','高','极高'][+range.value];
+     $('#effortText').textContent=tr(['低','中','高','极高'],['Low','Medium','High','Max'])[+range.value];
      range.setAttribute('aria-valuetext',$('#effortText').textContent);
      const policy=s.policy??0;
      const buttons=$$('[data-policy]');
@@ -281,8 +309,12 @@
    function sceneChanged(){
      menu(false);sync(true);stream();
    }
+   function relabel(){
+     controls();hints();stickers.relabel();
+     if(section==='parts')fields();
+   }
    show('palette');
-   return {sync,sceneChanged,play,bindings,isPlaying:()=>motion,stickerMode:()=>section==='stickers',importPictures:stickers.files};
+   return {sync,sceneChanged,play,bindings,relabel,isPlaying:()=>motion,stickerMode:()=>section==='stickers',importPictures:stickers.files};
  }
  globalThis.TintStudio={mount,cleanParts};
 })();

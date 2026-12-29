@@ -11,6 +11,8 @@ function bundle(readText) {
   const art = new Map();
   optional.add('codex-preview.js');
   optional.add('codex-preview.css');
+  optional.add('lang.js');
+  optional.add('lang.css');
   for(const file of ['zip.js','native-parts.js','vscode-pack.js','terminal-pack.js','motion-gif.js','layers.js','delivery.js','install.js','delivery.css'])optional.add(file);
 
   function inlineArt(source) {
@@ -54,11 +56,12 @@ function bundle(readText) {
   return output;
 }
 
-function render(root = __dirname, theme) {
+function render(root = __dirname, theme, language) {
   const html=bundle(file => fs.readFileSync(path.join(root, file), 'utf8')).replace(/'docs\/(pi|vscode)\.png'/g,(_,name)=>
     "'data:image/png;base64,"+fs.readFileSync(path.join(root,'docs',name+'.png')).toString('base64')+"'");
   const dir=path.join(root,'community');
   const attrs=[];
+  if(language==='en'||language==='zh')attrs.push(' data-locale="'+language+'"');
   const data=(name,value)=>attrs.push(' data-'+name+'="'+Buffer.from(JSON.stringify(value),'utf8').toString('base64')+'"');
   if(fs.existsSync(dir))data('community',require('./community.cjs').readCommunity(dir));
   if(theme)data('tint',{format:'tintshell-v1',theme});

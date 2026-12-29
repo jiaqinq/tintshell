@@ -2,6 +2,7 @@
 // sample is markup. No local project, extension or terminal is involved.
 (() => {
   'use strict';
+  const tr = (zh, en) => globalThis.TintLang?.en ? en : zh;
 
   const paths = {
     files: 'M6 2h6l3 3v10H6z M3 12H1V1h8 M11 2v4h4',
@@ -42,7 +43,7 @@
       return {kind:'jb', panel:target === 'jetbrains-ai' ? 'AI Chat' : name, author:target === 'copilot-jb' ? 'Copilot' : name, mode:target === 'jetbrains-ai' ? 'Junie' : 'Agent', mark:'chat', hint:'Ask a follow-up…'};
     }
     if (['copilot','vscode-agent'].includes(target)) return {kind:'vsc', panel:'Chat', author:'GitHub Copilot', mode:'Agent', mark:'chat', hint:'Describe what to build'};
-    return {kind:'generic', panel:name, author:name, mode:'Agent', mark:'star', hint:'继续提问…'};
+    return {kind:'generic', panel:name, author:name, mode:'Agent', mark:'star', hint:tr('继续提问…', 'Ask a follow-up…')};
   }
 
   function projectTree(kind, file) {

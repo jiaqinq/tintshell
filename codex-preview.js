@@ -24,7 +24,7 @@
   const icon = key => '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="' +
     (key === 'more' ? 3.2 : 1.75) + '" stroke-linecap="round" stroke-linejoin="round"><path d="' + paths[key] + '"/></svg>';
   const escape = value => String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-  const topics = { chat: '编写问候函数', code: '切换主题配色', diff: '修复空用户名' };
+  const tr = (zh, en) => globalThis.TintLang?.en ? en : zh;
 
   // Only the app's syntax and diff markers are markup. The rest stays text.
   function source(value) {
@@ -32,41 +32,47 @@
       .map((piece, i) => i % 2 ? piece : escape(piece)).join('');
   }
 
-  function navigation(scene) {
+  function navigation(scene, topics) {
     const recent = [scene, ...Object.keys(topics).filter(id => id !== scene)];
+    const times = [tr('刚刚', 'Now'), '1h', tr('昨天', '1d')];
     return '<div class="cx-nav">' +
-      '<div class="cx-item">' + icon('edit') + '新建会话</div>' +
-      '<div class="cx-item">' + icon('search') + '搜索</div>' +
-      '<div class="cx-item cx-extra">' + icon('clock') + '自动化</div>' +
-      '<div class="cx-item cx-extra">' + icon('grid') + '技能</div>' +
-      '<div class="cx-group">项目' + icon('plus') + '</div>' +
+      '<div class="cx-item">' + icon('edit') + tr('新建会话', 'New thread') + '</div>' +
+      '<div class="cx-item">' + icon('search') + tr('搜索', 'Search') + '</div>' +
+      '<div class="cx-item cx-extra">' + icon('clock') + tr('自动化', 'Automations') + '</div>' +
+      '<div class="cx-item cx-extra">' + icon('grid') + tr('技能', 'Skills') + '</div>' +
+      '<div class="cx-group">' + tr('项目', 'Projects') + icon('plus') + '</div>' +
       '<div class="cx-item cx-project">' + icon('folder') + 'TintShell</div>' +
       recent.map((id, i) => '<div class="cx-thread' + (i ? '' : ' cx-current') + '"><span>' +
-        topics[id] + '</span><small>' + ['刚刚', '1h', '昨天'][i] + '</small></div>').join('') +
+        topics[id] + '</span><small>' + times[i] + '</small></div>').join('') +
       '<div class="cx-item cx-other">' + icon('folder') + 'playground</div>' +
-      '<div class="cx-item cx-settings">' + icon('settings') + '设置</div></div>';
+      '<div class="cx-item cx-settings">' + icon('settings') + tr('设置', 'Settings') + '</div></div>';
   }
 
   function composer() {
-    return '<div class="cx-composer"><span class="cx-prompt">继续提问或描述下一步…</span>' +
+    return '<div class="cx-composer"><span class="cx-prompt">' + tr('继续提问或描述下一步…', 'Ask a follow-up or describe the next step…') + '</span>' +
       '<span class="cx-attach">' + icon('plus') + '</span>' +
-      '<span class="cx-model">自动选择' + icon('down') + '</span>' +
+      '<span class="cx-model">' + tr('自动选择', 'Auto') + icon('down') + '</span>' +
       '<span class="cx-mic">' + icon('mic') + '</span>' +
       '<span class="cx-send">' + icon('arrow') + '</span></div>';
   }
 
   function render({ scene, title, sample }) {
+    const topics = {
+      chat: tr('编写问候函数', 'Write a greeting'),
+      code: tr('切换主题配色', 'Switch themes'),
+      diff: tr('修复空用户名', 'Fix empty names')
+    };
     const current = Object.hasOwn(topics, scene) ? scene : 'chat';
     const [question, answer, file, code] = sample;
     const label = escape(title || 'Codex').replaceAll('"', '&quot;');
     const changes = /^(.+?)\s+(\+\d+)\s+([−-]\d+)$/.exec(file);
     const heading = changes ? escape(changes[1]) + '<span class="cx-added">' + changes[2] +
       '</span><span class="cx-removed">' + changes[3] + '</span>' : escape(file);
-    return navigation(current) + '<div class="cx-main" role="group" aria-label="' + label + '">' +
+    return navigation(current, topics) + '<div class="cx-main" role="group" aria-label="' + label + '">' +
       '<div class="cx-top"><strong>' + topics[current] + '</strong>' + icon('more') +
         '<span class="cx-tools">' + icon('terminal') + icon('panel') + '</span></div>' +
       '<div class="cx-body"><div class="cx-ask">' + escape(question) + '</div>' +
-        '<div class="cx-summary">' + icon('tick') + '已编辑 1 个文件' + icon('right') + '</div>' +
+        '<div class="cx-summary">' + icon('tick') + tr('已编辑 1 个文件', 'Edited 1 file') + icon('right') + '</div>' +
         '<div class="cx-reply" data-typing>' + escape(answer) + '</div>' +
         '<div class="cx-code" data-reveal><div class="cx-file"><span class="cx-ts">TS</span>' +
           heading + icon('copy') + '</div><pre>' + source(code) + '</pre></div>' +

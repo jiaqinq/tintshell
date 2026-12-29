@@ -160,3 +160,21 @@ test('make reports the actual saved role, omits source media and never applies a
   run(['make','codex'],JSON.stringify({...data,parts:{bar:{color:'blue'}}}),2);
   run(['make','unsupported'],JSON.stringify(palette()),2);
 });
+
+test('explicit language affects labels, built-in names and preview, never schema or custom names', () => {
+  const en = (...args) => ['--lang','en',...args];
+  const zh = (...args) => ['--lang','zh',...args];
+  const created = run(en('create','dusk'));
+  const original = JSON.parse(run(zh('create','dusk')));
+  assert.equal(original.theme.name,'暮色山岚');
+  original.theme.name='Dusk';
+  assert.deepEqual(JSON.parse(created), original);
+  assert.equal(JSON.parse(run(en('agents'))).targets['vscode-settings'],'VS Code settings');
+  assert.equal(JSON.parse(run(en('pick','tidal-night'))).theme.name,'Tidal Night');
+  assert.equal(JSON.parse(run(en('check'), created)).rows[0].label,'Text');
+  assert.equal(JSON.parse(run(en('edit','--name','背景'), created)).theme.name,'背景');
+  assert.match(JSON.parse(run(zh('--help'))).commands.create,/预设/);
+  assert.match(run(en('preview'),created),/<body [^>]*data-locale="en"/);
+  assert.equal(run(zh('schema')),run(en('schema')));
+  run(['--lang','fr','list'],'',2);
+});
