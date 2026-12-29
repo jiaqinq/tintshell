@@ -18,17 +18,17 @@ jobs:
         working-directory: ${{ runner.temp }}
         run: |
           set -euo pipefail
-          mkdir -p desktop-test/{home,proof,pkg,workspace}
+          mkdir -p desktop-test/{home,proof,workspace}
           cd desktop-test
           curl -fsSL --proto '=https' --proto-redir '=https' --retry 2 --max-time 145 \
-            'https://persistent.oaistatic.com/codex-app-prod/linux/deb/latest/chatgpt_amd64.deb' -o chatgpt.deb
+            'https://persistent.oaistatic.com/codex-app-prod/linux/deb/pool/main/c/chatgpt/chatgpt_26.1218.102019_amd64.deb' -o chatgpt.deb
+          echo '1b51bd484ca2c148fd7bee1f10254dce95750dc8c8853d6e8aa9c10072b6e90b  chatgpt.deb' | sha256sum --check
           test "$(dpkg-deb -f chatgpt.deb Package)" = chatgpt
           dpkg-deb -f chatgpt.deb Package Version Architecture | tee proof/version.txt
           sha256sum chatgpt.deb | tee -a proof/version.txt
-          dpkg-deb -x chatgpt.deb pkg
-          grep -h ^Exec= pkg/usr/share/applications/*.desktop
           sudo apt-get update -qq
           sudo apt-get install -y -qq xvfb xdotool openbox imagemagick libnss3 libasound2t64 libgtk-3-0t64 libgbm1 libnotify4 libsecret-1-0 xdg-utils fonts-noto-cjk
+          sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq ./chatgpt.deb
       - name: Start the official app offline and capture only its own window
         run: |
           sudo unshare --net -- bash -euc '

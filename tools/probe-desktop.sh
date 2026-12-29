@@ -11,12 +11,9 @@ mkdir -m700 -p "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME" "$XDG_RUNTIME_DIR" "$XDG_DAT
 export LIBGL_ALWAYS_SOFTWARE=1 NO_AT_BRIDGE=1
 openbox >"$root/wm.log" 2>&1 &
 sleep 1
-app=$(find "$root/pkg" -type f -iname 'chatgpt' -executable -printf '%s %p\n' | sort -nr | head -1 | cut -d' ' -f2-)
+app=/usr/bin/chatgpt
 echo "Desktop executable: $app"
-find "$root/pkg" -type f -executable -size +70M -printf '%s %p\n' | head -8
-test -n "$app"
-# Use the runner's trusted Chromium helper with its existing permissions if supplied.
-if [[ -x /opt/google/chrome/chrome-sandbox ]];then export CHROME_DEVEL_SANDBOX=/opt/google/chrome/chrome-sandbox;fi
+test -x "$app"
 "$app" --user-data-dir="$HOME/blank" --disable-background-networking --disable-gpu --disable-dev-shm-usage --no-first-run --window-size=1360,840 >"$root/app.log" 2>&1 &
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true' EXIT
