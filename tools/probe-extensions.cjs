@@ -38,7 +38,7 @@ if(mode==='report'){
     const file=path.join(proof,id+'.json');
     const row=fs.existsSync(file)?read(file):{result:'missing'};
     console.log(id,row.version||'-',row.result,'activation:',row.activationLog||false,'palette:',row.themePixels||0);
-    if(row.result==='panel-and-theme'||row.result==='native-chat-and-theme')count++;
+    if(['panel-and-theme','native-chat-and-theme','copilot-welcome-and-theme'].includes(row.result))count++;
     else console.warn('::warning::'+id+' — '+row.result);
   }
   console.log(count+'/'+rows.length+' profiles with a rendered view and theme evidence');
@@ -72,7 +72,8 @@ function fail(stage,err){
 function prepare(){
   for(const sub of [dir,ext,home,env.XDG_CONFIG_HOME,env.XDG_CACHE_HOME,env.XDG_DATA_HOME,env.XDG_RUNTIME_DIR,path.join(user,'User')])
     fs.mkdirSync(sub,{recursive:true,mode:0o700});
-  // No sample file is opened until all network interfaces except loopback are removed.
+  // No workspace, files or authorization prompts. Use an empty window and
+  // VS Code's own new Untitled editor for the synthetic TypeScript buffer.
   const cli=path.resolve(__dirname,'../cli.cjs');
   const doc=run(process.execPath,[cli,'--lang','en','create','dusk']);
   const theme=JSON.parse(execFileSync(process.execPath,[cli,'make','vsix'],{cwd:dir,env,input:doc,encoding:'utf8'}));
@@ -81,12 +82,12 @@ function prepare(){
   const chosen=JSON.parse(run('unzip',['-p',vsix,'extension/package.json'])).contributes.themes[0].id;
   write(path.join(user,'User/settings.json'),{
     'workbench.startupEditor':'none','workbench.tips.enabled':false,'workbench.welcomePage.walkthroughs.openOnInstall':false,
-    'window.title':'TintShell · sample.ts','window.menuBarVisibility':'hidden','editor.fontSize':18,
+    'window.title':'TintShell','window.menuBarVisibility':'hidden','editor.fontSize':18,
+    'files.defaultLanguage':'typescript','workbench.secondarySideBar.defaultVisibility':chat?'visible':'hidden',
     'editor.minimap.enabled':false,'editor.semanticHighlighting.enabled':false,'telemetry.telemetryLevel':'off',
     'update.mode':'none','extensions.autoCheckUpdates':false,'extensions.autoUpdate':false,'chat.disableAIFeatures':false,
     'workbench.colorTheme':chosen
   });
-  fs.writeFileSync(path.join(dir,'sample.ts'),'// TintShell · Dusk\n\nfunction greet(name: string) {\n  return "Hello, " + (name || "World") + "!";\n}\n\nconsole.log(greet("TintShell"));\n');
   try{
     result.editor=command(['--version']).trim().split('\n')[0];
     assert.equal(result.editor,'1.151.1');
@@ -149,7 +150,13 @@ function prepare(){
         open.push(view+'.focus');
     }
     result.actions=open.slice(0,5);
-    write(path.join(user,'User/keybindings.json'),result.actions.map((command,i)=>({key:'ctrl+shift+f'+(8+i),command})));
+    const sample='// TintShell - Dusk\n\nfunction greet(name: string) {\n  return "Hello, " + (name || "World") + "!";\n}\n\nconsole.log(greet("TintShell"));\n';
+    write(path.join(user,'User/keybindings.json'),[
+      {key:'ctrl+shift+f6',command:'workbench.action.files.newUntitledFile'},
+      {key:'ctrl+shift+f7',command:'editor.action.insertSnippet',args:{snippet:sample},
+        when:'editorTextFocus && resourceScheme == untitled && !editorReadonly'},
+      ...result.actions.map((command,i)=>({key:'ctrl+shift+f'+(8+i),command}))
+    ]);
     result.result='installed';write(out,result);
     fs.writeFileSync(path.join(dir,'prepared'),'');
     console.log(key,result.version,'installed',result.containers,result.views.slice(0,8));
@@ -166,7 +173,7 @@ async function render(){
   const manager=start('openbox',[]);
   await delay(500);
   const child=start(code,[...base,'--disable-gpu','--new-window','--skip-welcome','--skip-release-notes',
-    '--remote-debugging-address=127.0.0.1','--remote-debugging-port=9271',path.join(dir,'sample.ts')]);
+    '--remote-debugging-address=127.0.0.1','--remote-debugging-port=9271']);
   let browser;
   try{
     for(let i=0;i<45&&!browser;i++){
@@ -186,6 +193,10 @@ async function render(){
     await delay(1900);
     run('xdotool',['key','--clearmodifiers','alt+F10']);
     await delay(2600);
+    await page.keyboard.press('Control+Shift+F6');
+    await delay(800);
+    await page.keyboard.press('Control+Shift+F7');
+    await delay(850);
     result.result='editor-open';
     const inspect=()=>page.evaluate(({containers,views,chat})=>{
       const visible=node=>!!node&&node.getClientRects().length>0&&getComputedStyle(node).visibility!=='hidden';
@@ -197,7 +208,9 @@ async function render(){
         .filter(visible).map(n=>n.id).filter(value=>/^[\w.-]{1,110}$/.test(value));
       const chatPane=chat&&visibleIds.some(value=>/workbench\.(view|panel)\..*chat/i.test(value))&&
         [...document.querySelectorAll('.interactive-session,.chat-input-container,.chat-viewpane')].some(visible);
-      return {match,pane,chatPane,editorBackground:getComputedStyle(workbench).getPropertyValue('--vscode-editor-background').trim(),
+      const copilotWelcome=chatPane&&Array.from(document.querySelectorAll('.part.auxiliarybar,.part.panel,.part.sidebar'))
+        .some(el=>visible(el)&&/Choose how you want to use Copilot/i.test(el.innerText));
+      return {match,pane,chatPane,copilotWelcome,editorBackground:getComputedStyle(workbench).getPropertyValue('--vscode-editor-background').trim(),
         webviews:[...document.querySelectorAll('iframe.webview,iframe[title*="Webview"]')].filter(visible).length};
     },{containers:result.containers,views:result.views,chat});
     let ui=await inspect();
@@ -227,6 +240,7 @@ async function render(){
     const theme=result.themePixels>=500&&ui.editorBackground.toUpperCase()==='#201E32';
     const active=!result.activationError&&result.activationLog;
     result.result=opened()&&theme&&(native||active)?(native?'native-chat-and-theme':'panel-and-theme'):
+      key==='copilot'&&ui.copilotWelcome&&theme?'copilot-welcome-and-theme':
       opened()?'view-without-full-proof':active?'activated-view-unverified':'editor-only';
     write(out,result);
     console.log(key,result.version,result.result,ui);
