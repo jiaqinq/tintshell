@@ -34,7 +34,7 @@ const describe={
     check:'Read stdin. Report minimum contrast on solid background and surface (JSON)',
     fix:'Read stdin. Print an adjusted theme document',
     export:'export <target-or-agent-id> [--host <terminal>]. Read stdin, emit raw content. For terminal-only aliases the default is windows-terminal',
-    make:'make <target-or-agent-id|vsix|bundle>. Read a palette or scene (max 40 MiB). JSON result includes filename, encoding, content and mapping details. Never installs.',
+    make:'make <target-or-agent-id|vsix|bundle|web-skin|live-vsix|dsh>. Read a palette or scene from stdin (max 40 MiB). Output JSON with filename, encoding, content and applicable mappings. The last three packages may contain executable code and original media. Never installs.',
     preview:'Read stdin. Emit a single offline HTML designer with this theme preloaded'
   },
   presets:presetIds,fields:options,targets,stdin:'UTF-8 JSON, 32 KiB for palettes, up to 40 MiB with make',
@@ -52,7 +52,7 @@ function validate(t) {
   return palette.normalize(t);
 }
 
-async function readInput(scene=false) {
+async function readInput(scene=false,fullProject=false) {
   if(process.stdin.isTTY)throw new Error('Pipe a tintshell-v1 JSON document to stdin');
   const chunks=[];
   let bytes=0;
@@ -65,6 +65,17 @@ async function readInput(scene=false) {
   try {doc=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks)));}
   catch {throw new Error('Expected UTF-8 JSON on stdin');}
   if(scene&&doc?.format==='tintshell-scene-v1'){
+    // The dynamic packages carry media. Validate the complete document, including
+    // media containers, before passing it to any builder. Color exports ignore it.
+    if(fullProject){
+      try{
+        const {project}=require('./scene.cjs').prepareScene('local',doc);
+        project.origin=doc.origin;
+        return project;
+      }catch{
+        throw new Error('Invalid project. Check the scene fields, styles and embedded media.');
+      }
+    }
     const parts=TintStudio.cleanParts(doc.parts);
     const bindings={};
     for(const key of Object.keys(parts)){
@@ -74,8 +85,41 @@ async function readInput(scene=false) {
     return {theme:validate(doc.theme),parts,bindings};
   }
   if(doc?.format!=='tintshell-v1'||Object.keys(doc).length!==2)throw new Error('Expected a tintshell-v1 document');
+  if(fullProject)return {
+    format:'tintshell-scene-v1',theme:validate(doc.theme),target:'codex',scene:'chat',
+    origin:'',motion:true,shown:true,wall:null,wallPoster:null,parts:{},bindings:{},
+    stickers:[],effort:2,policy:0
+  };
   if(scene)return {theme:validate(doc.theme),parts:{},bindings:{}};
   return validate(doc.theme);
+}
+
+function dynamicPackage(format,project){
+  require('./stickers.js');
+  let builder;
+  if(format==='web-skin'){
+    require('./web-skin.js');builder=TintWebSkin;
+  }else if(format==='live-vsix'){
+    require('./live-vsix.js');builder=TintLiveVSIX;
+  }else{
+    require('./reaction.js');require('./dsh-pack.js');builder=TintDSH;
+  }
+  // Only read a fixed illustration from this repository. No caller-supplied path,
+  // URL, configuration, or installed client is resolved by the packagers.
+  // The DSH slider may switch to another built-in wallpaper at each step.
+  const assets=Object.entries(palette.art).filter(([id])=>
+    format==='dsh'||(project.shown&&!project.wall&&id===project.theme.id));
+  try{
+    for(const [id,asset] of assets){
+      if(!/^art\/[a-z0-9_-]+\.svg$/.test(asset))throw Error('Unknown illustration id');
+      const data=require('node:fs').readFileSync(require('node:path').join(__dirname,asset));
+      palette.art[id]='data:image/svg+xml;base64,'+data.toString('base64');
+    }
+    const file=builder.build(project);
+    return {format,filename:file.filename,mime:file.mime,encoding:'base64',content:Buffer.from(file.content).toString('base64')};
+  }finally{
+    for(const [id,asset] of assets)palette.art[id]=asset;
+  }
 }
 
 function edit(theme,args) {
@@ -111,7 +155,8 @@ function failure(message){
     'Expected unique --field value pairs. See node cli.cjs --help':'每个字段只能指定一次，请查看 node cli.cjs --lang zh --help',
     'Invalid opacity':'无效的不透明度','Unknown command. See node cli.cjs --help':'未知命令，请查看 node cli.cjs --lang zh --help',
     'Use --host only for terminal-hosted agents. See node cli.cjs agents':'仅终端映射入口可用 --host，请查看 node cli.cjs agents',
-    'Expected a theme format, Agent ID, or vsix':'请指定主题格式、助手 ID、vsix 或 bundle',
+    'Expected a theme format, Agent ID, or vsix':'请指定主题格式、助手 ID、vsix、bundle、web-skin、live-vsix 或 dsh',
+    'Invalid project. Check the scene fields, styles and embedded media.':'作品无效，请检查项目字段、组件样式和内嵌媒体。',
     'Unknown theme format':'未知主题格式','Expected a slug from gallery':'请输入已收录作品的标识',
     'Expected a gallery slug with a sceneFile':'请指定带 sceneFile 字段的完整社区主题标识',
     'Expected --author followed by a public nickname (1..32 characters)':'请在 --author 后提供 1 到 32 个字符的公开署名',
@@ -130,7 +175,7 @@ function localHelp(){
     schema:'输出配色的 JSON Schema',create:'create <预设> [--name <主题名>] [--accent "#RRGGBB"] 从预设创建配色',
     edit:'edit [--字段 值 ...] 修改标准输入中的配色',check:'检查文字与背景、面板的对比度',
     fix:'自动调整对比度偏低的配色',export:'export <格式或助手 ID> [--host <终端>] 输出文件内容',
-    make:'make <格式或助手 ID|vsix|bundle> 将配色或作品转换为带文件名和编码的 JSON',
+    make:'make <格式或助手 ID|vsix|bundle|web-skin|live-vsix|dsh> 从标准输入读取配色或作品（最大 40 MiB）并输出带文件名和编码的 JSON。后三种包可能含可执行代码和原始媒体，不会自动安装。',
     preview:'生成带有当前配色的离线设计器 HTML'
   },stdin:'UTF-8 JSON，配色上限 32 KiB，make 允许 40 MiB',exitCodes:{0:'成功',1:'对比度未达标',2:'输入或用法错误，见标准错误中的 JSON'}};
 }
@@ -156,6 +201,7 @@ async function main([cmd,...args]) {
   if(cmd==='make'){
     if(args.length!==1)throw Error('Expected a theme format, Agent ID, or vsix');
     require('./studio.js');require('./zip.js');require('./native-parts.js');require('./vscode-pack.js');require('./delivery.js');
+    if(['web-skin','live-vsix','dsh'].includes(args[0]))return dynamicPackage(args[0],await readInput(true,true));
     const {theme,parts,bindings}=await readInput(true);
     if(args[0]==='bundle'){
       const file=TintDelivery.bundle(theme,parts,bindings);

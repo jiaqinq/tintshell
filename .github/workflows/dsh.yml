@@ -1,0 +1,46 @@
+name: Verify TintShell in DeepSeek Harness Web
+on:
+  workflow_dispatch:
+  push:
+    branches: [dsh-validation]
+
+permissions:
+  contents: read
+
+jobs:
+  dsh-web:
+    if: github.repository == 'jiaqinq/tintshell'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24.22.3'
+      - name: Prepare public DSH 0.4.0-rc.2 and browser dependencies
+        working-directory: ${{ runner.temp }}
+        run: |
+          mkdir -p dsh-check/{home,work,proof}
+          npm install --prefix "$RUNNER_TEMP/dsh-check" --ignore-scripts --no-fund --no-audit --no-save \
+            @deepseek-ai/dsh@0.4.0-rc.2 playwright-core@1.56.1
+          command -v google-chrome
+          command -v unshare
+          command -v ip
+      - name: Exercise the packaged web plugin with only loopback networking
+        run: |
+          sudo unshare --net -- bash -euc '
+            ip link set lo up
+            exec runuser -u "$1" -- env -i PATH="$2" HOME="$3/dsh-check/home" LANG=C.UTF-8 \
+              RUNNER_TEMP="$3" RUNNER_OS="$4" RUNNER_ENVIRONMENT="$5" GITHUB_ACTIONS="$6" \
+              node "$7/tools/dsh-proof.cjs"
+          ' isolated "$(id -un)" "$PATH" "$RUNNER_TEMP" "$RUNNER_OS" "$RUNNER_ENVIRONMENT" \
+            "$GITHUB_ACTIONS" "$GITHUB_WORKSPACE"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: dsh-web-0.4.0-rc.2
+          path: ${{ runner.temp }}/dsh-check/proof/
+          retention-days: 7
+          if-no-files-found: warn

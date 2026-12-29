@@ -224,7 +224,7 @@ function prepareScene(slug, doc) {
   require('./formats.js');
   check(isSlug(slug), '作品标识');
   check(exactFields(doc, ['format','theme','wall','origin','stickers','parts','effort','policy','target',
-    'scene','shown','motion'], ['wallPoster','bindings']), '作品字段');
+    'scene','shown','motion'], ['wallPoster','bindings','reaction','surface']), '作品字段');
   const {format, wall, wallPoster = null, effort, policy, target, scene, shown, motion} = doc;
   check(format === 'tintshell-scene-v1' && (doc.origin === '' || isSlug(doc.origin)) &&
     typeof target === 'string' && Object.hasOwn(TintFormats.profiles,target) &&
@@ -242,6 +242,14 @@ function prepareScene(slug, doc) {
   const {parts, bindings} = components(doc);
   const project = {format, theme, wall, wallPoster, origin:slug, stickers, parts, bindings,
     effort, policy, target, scene, shown, motion};
+  if (Object.hasOwn(doc,'reaction')) {
+    require('./reaction.js');
+    project.reaction = TintReaction.clean(doc.reaction, image);
+  }
+  if (Object.hasOwn(doc,'surface')) {
+    check(target==='codex' && ['dsh','chatgpt'].includes(doc.surface),'界面');
+    project.surface = doc.surface;
+  }
   const content = JSON.stringify(project) + '\n';
   check(Buffer.byteLength(content) <= 40 * MiB, '作品大小，最大 40 MiB');
   const sha256 = createHash('sha256').update(content).digest('hex');
