@@ -86,7 +86,7 @@ def prepare():
         shutil.copy2(shutil.which("node"), KIT / "node")
     if CLIENT == "openclaw":
         stage("npm", "install", "--prefix", str(KIT), "--ignore-scripts", "--no-audit",
-              "--no-fund", "--omit=optional", SOURCE)
+              "--no-fund", SOURCE)
         return ["/kit/node", "/kit/node_modules/openclaw/openclaw.mjs"]
     if CLIENT in TAR:
         stage("curl", "-fsSL", "--proto", "=https", "--max-time", "90",
@@ -107,11 +107,27 @@ def prepare():
     return ["/kit/" + str(binary.relative_to(KIT))]
 
 
+class Viewport(pyte.Screen):
+    # Ignore private terminal queries unsupported by Ubuntu's pyte; never
+    # respond to device or clipboard requests with data from the runner.
+    def select_graphic_rendition(self, *args, private=False):
+        if not private:
+            super().select_graphic_rendition(*args)
+
+    def report_device_status(self, *args, **kwargs):
+        pass
+
+    def report_device_attributes(self, *args, **kwargs):
+        pass
+
+
 def isolated(command, seconds):
     env = dict(HOME="/tmp/home", USER="nobody", TERM="xterm-256color", COLORTERM="truecolor",
                PATH="/kit:/usr/bin:/bin", PYTHONPATH="/kit", LANG="C.UTF-8", SHELL="/bin/sh",
                DO_NOT_TRACK="1", DISABLE_TELEMETRY="1", CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1",
-               DISABLE_AUTOUPDATER="1", OPENCODE_DISABLE_AUTOUPDATE="1", OPENCODE_DISABLE_MODELS_FETCH="1")
+               DISABLE_AUTOUPDATER="1", OPENCODE_DISABLE_AUTOUPDATE="1", OPENCODE_DISABLE_MODELS_FETCH="1",
+               CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY="1", CLAUDE_CODE_DISABLE_TERMINAL_TITLE="1",
+               XDG_CONFIG_HOME="/tmp/home/config", XDG_CACHE_HOME="/tmp/home/cache")
     args = ["sudo", "-n", "timeout", "-k", "2s", f"{seconds}s", "bwrap", "--die-with-parent",
             "--unshare-all", "--uid", "65534", "--gid", "65534", "--cap-drop", "ALL",
             "--ro-bind", "/usr", "/usr", "--symlink", "usr/bin", "/bin", "--symlink", "usr/lib", "/lib",
@@ -121,10 +137,11 @@ def isolated(command, seconds):
     for k, v in env.items():
         args.extend(["--setenv", k, v])
     # Fail closed if the sandbox is unavailable. Do not attach a runner home, repo, agent socket or token.
-    args.extend(["--", "/bin/sh", "-ec", 'test "$(id -u)" = 65534 && test "$(ls /sys/class/net 2>/dev/null || :)" = "" || exit 71; '
-                 'test "$(wc -l < /proc/net/dev)" = 3 || exit 72; mkdir -m700 "$HOME" /tmp/demo; cd /tmp/demo; exec "$@"',
+    args.extend(["--", "/bin/sh", "-ec", 'test "$(id -u)" = 65534 || exit 71; '
+                 'test "$(wc -l < /proc/net/dev)" = 3 && grep -q "lo:" /proc/net/dev || exit 72; '
+                 'mkdir -m700 "$HOME" /tmp/demo; cd /tmp/demo; exec "$@"',
                  "probe", *command])
-    screen = pyte.Screen(118, 32)
+    screen = Viewport(118, 32)
     stream = pyte.ByteStream(screen)
     master, slave = pty.openpty()
     fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 32, 118, 0, 0))
@@ -146,7 +163,7 @@ def isolated(command, seconds):
         stream.feed(chunk)
         budget -= len(chunk)
     os.close(master)
-    return proc.wait(timeout=seconds + 4), screen.display
+    return proc.wait(timeout=seconds + 4), screen
 
 
 # Allowlisted text at actual PTY positions. No arbitrary text, paths, codes, QR blocks or URLs.
@@ -155,31 +172,51 @@ labels = re.compile(r"\b(?:welcome|start|login|log in|sign in|authentication|aut
                     r"permission|workspace|help|esc|ctrl|tab|shift|ready|chat|agent|tools|session|build|plan|"
                     r"claude|codex|openai|opencode|kimi|gemini|aider|hermes|cursor|copilot|github|qwen|"
                     r"openclaw|goose|droid|factory|amp|crush|error|failed|missing|not found|denied|"
-                    r"cannot find module|no module named|bwrap|traceback|offline|disconnected|configure|setup)\b", re.I)
+                    r"cannot find module|no module named|bwrap|traceback|offline|disconnected|configure|setup|"
+                    r"commands|shortcuts|allow|trust|safety|load|managed|tool|repository|server|requires|node|"
+                    r"update|http|network|connection|unable|connect|service|cache|file|directory|read|write|"
+                    r"policy|save|config|configuration|EACCES|EROFS|ENOENT|spawn|package|install|binary|"
+                    r"mode|auto|default|switch|ask|anything|models|agents|permissions|local|remote|status|"
+                    r"approve|changes|toggle|settings|gateway|main|free|open|auth|oauth|account|language|"
+                    r"help|back|next|cancel|quit|code|terminal|cli|email|editor|select|dark|light|prompt|"
+                    r"chat|type|send|message|describe|login|signed|connect|choose|enable|disabled|device|"
+                    r"plan|review|context|tokens|features|workspace|demo|new|project|files|yes|no|accept|"
+                    r"finish|analytics|telemetry|restart|retry|blocked|unsupported|available|unavailable)\b", re.I)
 
 
-def evidence(rows):
+def evidence(screen):
     image = Image.new("RGB", (1200, 680), "#13171f")
     draw = ImageDraw.Draw(image)
     font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 16)
     draw.text((10, 5), f"{CLIENT}   {info['version']}   |   118 x 32 PTY, allowlisted labels only", "#95d6ef", font)
-    hits = set()
-    for y, line in enumerate(rows):
+    hits, positions = set(), []
+    colors = {"default": "#ecedff", "red": "#fb7185", "green": "#a3e635", "cyan": "#5eead4",
+              "yellow": "#fde047", "magenta": "#e879f9", "blue": "#60a5fa"}
+    for y, line in enumerate(screen.display):
+        # Retain only UI geometry, no QR blocks or arbitrary Unicode.
+        for box in re.finditer(r"[\u2500-\u257f›❯→•✦]+", line):
+            draw.text((10 + 10 * box.start(), 30 + 20 * y), box[0], "#8395af", font)
         for match in labels.finditer(line):
-            draw.text((10 + 10 * match.start(), 30 + 20 * y), match[0], "#ecedff", font)
+            fg = screen.buffer[y][match.start()].fg
+            color = "#" + fg if re.fullmatch("[0-9a-fA-F]{6}", fg) else colors.get(fg, "#ecedff")
+            draw.text((10 + 10 * match.start(), 30 + 20 * y), match[0], color, font)
             hits.add(match[0].lower())
+            positions.append([y+1, match.start()+1, match[0]])
     image.save(PROOF / "startup.png")
+    (PROOF / "positions.json").write_text(json.dumps(positions) + "\n")
     return sorted(hits)
 
 
 try:
     cmd = prepare()
     stage("chmod", "-R", "a+rX", str(KIT))
-    info["version_exit"], version = isolated([*cmd, "--version"], 12)
-    m = re.search(r"\b[vV]?(\d{1,4}\.\d{1,3}\.\d{1,12})\b", " ".join(version))
+    info["version_exit"], screen = isolated([*cmd, "--version"], 12)
+    version = screen.display
+    m = re.search(r"\b[vV]?(\d{1,4}\.\d{1,3}\.\d{1,12}(?:-g?[a-f0-9]{6,9})?)\b", " ".join(version))
     info["version"] = m[1] if m and info["version_exit"] == 0 else None
     info["version_labels"] = sorted(set(labels.findall(" ".join(version))))
     options = {"goose": ["session"], "openclaw": ["tui"], "claude": ["--tools", ""],
+               "terminal": ["--sandbox", "read-only"],
                "aider": ["--no-git", "--no-check-update", "--no-analytics"]}
     info["exit"], rows = isolated(cmd + options.get(CLIENT, []), 14)
     info["labels"] = evidence(rows)
