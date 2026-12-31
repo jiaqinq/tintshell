@@ -18,7 +18,8 @@ const tests = [
   'web-skin-browser.cjs',
   'accessibility-browser.cjs',
   'i18n-browser.cjs',
-  'keyboard-browser.cjs'
+  'keyboard-browser.cjs',
+  'performance-browser.cjs'
 ];
 
 const root = path.resolve(__dirname, '..');

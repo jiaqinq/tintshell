@@ -4,6 +4,17 @@
 
 Release notes and downloadable assets live on [GitHub Releases](https://github.com/jiaqinq/tintshell/releases). Versions follow Semantic Versioning; the CLI reads its version from `package.json`.
 
+## [0.19.0] - 2027-01-01 · 离线加载性能冒烟预算 / Offline load performance smoke budgets
+
+### 新增 / Added
+
+- 新增 [tests/performance-browser.cjs](tests/performance-browser.cjs)：在离线临时 Chrome 中测量设计器与展厅的就绪时间、`DOMContentLoaded`、`load`、DOM 节点数、未完成图片数与 JS 堆用量，并设置宽松预算以捕获明显回归；浏览器测试增至 14 组。 / Added `tests/performance-browser.cjs`, which measures designer and gallery ready time, `DOMContentLoaded`, `load`, DOM node counts, pending images, and JS heap usage in offline temporary Chrome, with generous budgets to catch major regressions; the browser suite now has 14 files.
+- 性能冒烟检查同时断言离线页面无 HTTP 请求、无页面错误且所有图片加载完成。 / The performance smoke test also asserts that offline pages make no HTTP requests, raise no page errors, and finish loading every image.
+
+### 改进 / Changed
+
+- 浏览器测试运行器、README 与 CONTRIBUTING 纳入性能冒烟检查说明。 / Documented and included the performance smoke check in the browser runner, READMEs, and CONTRIBUTING.
+
 ## [0.18.0] - 2027-01-01 · Live Chat 宿主行为测试与覆盖率提升 / Live Chat host behaviour tests and coverage
 
 ### 新增 / Added
