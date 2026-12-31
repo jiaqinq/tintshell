@@ -4,6 +4,17 @@
 
 Release notes and downloadable assets live on [GitHub Releases](https://github.com/jiaqinq/tintshell/releases). Versions follow Semantic Versioning; the CLI reads its version from `package.json`.
 
+## [0.18.0] - 2027-01-01 · Live Chat 宿主行为测试与覆盖率提升 / Live Chat host behaviour tests and coverage
+
+### 新增 / Added
+
+- 新增 [tests/live-vsix-host.test.cjs](tests/live-vsix-host.test.cjs)：在模拟 VS Code 扩展宿主中执行生成的 `extension.js`，覆盖命令注册、Webview 配置与 nonce CSP、初始化消息、双语状态、输入校验、模型选择/快速选择、流式回复、错误码脱敏映射、取消、并发保护与面板销毁/重开。 / Added `tests/live-vsix-host.test.cjs`, which runs the generated `extension.js` in a simulated VS Code extension host and covers command registration, webview options and nonce CSP, the init message, bilingual state, input validation, model selection and quick pick, streamed replies, sanitised error mapping, cancellation, concurrency protection, and panel disposal/reopen.
+- 同一测试还验证完整项目外观打包、隐藏壁纸、贴纸过滤、组件角色白名单与无效媒体拒绝。 / The same test also verifies full-project appearance packaging, hidden wallpapers, sticker filtering, component role allow-listing, and invalid media rejection.
+
+### 改进 / Changed
+
+- 覆盖率阈值提高至行 ≥85%、分支 ≥94%、函数 ≥92%。 / Raised coverage thresholds to lines ≥85%, branches ≥94%, and functions ≥92%.
+
 ## [0.17.0] - 2027-01-01 · 站点可发现性与元数据国际化 / Site discoverability and localized metadata
 
 ### 新增 / Added

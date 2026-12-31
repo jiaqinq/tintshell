@@ -1,6 +1,6 @@
 {
   "name": "tintshell",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "private": true,
   "description": "TintShell 彩壳 · A local-first theme designer and community gallery for AI coding assistants.",
   "license": "MIT",
@@ -29,7 +29,7 @@
   },
   "scripts": {
     "test": "node --test",
-    "test:coverage": "node --test --experimental-test-coverage --test-coverage-lines=84 --test-coverage-branches=94 --test-coverage-functions=92",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-lines=85 --test-coverage-branches=94 --test-coverage-functions=92",
     "test:browser": "node tests/run-browser-tests.cjs",
     "lint": "node tools/check-source.cjs",
     "check:budget": "node tools/check-budget.cjs",
