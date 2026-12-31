@@ -1,0 +1,54 @@
+# 参与贡献 / Contributing
+
+感谢你愿意改进 TintShell。开始之前请阅读 [AGENTS.md](AGENTS.md)、[COMMUNITY.md](COMMUNITY.md) 和 [SECURITY.md](SECURITY.md)。
+
+Thanks for helping improve TintShell. Please read [AGENTS.md](AGENTS.md), [COMMUNITY.md](COMMUNITY.md), and [SECURITY.md](SECURITY.md) first.
+
+## 基本原则 / Ground rules
+
+- **不要触碰已安装的 Agent 软件。** 开发、测试和演示只使用仓库样例、临时目录和明确提供的输入；不要探测、启动、安装或修改本机的 Agent、编辑器、终端、插件、配置、凭据或会话。
+- **零运行时依赖。** 标准构建、CLI 和单元测试只需要 Node.js 22+，不引入打包器或第三方运行时库。浏览器与 Node 共用的文件保持经典脚本写法（`globalThis.Tint*`）。
+- **只生成文件。** 不自动应用主题、安装扩展、发送消息、上传或发布投稿。动态包必须由用户审阅后手动安装。
+- **保护隐私。** 不要提交 `.qa/`、`dist/`、`public/`、令牌、本机路径、个人媒体或真实客户端配置。它们已在 `.gitignore` 中忽略。
+- **Never touch installed agent software.** Use repository samples, temporary directories, and explicit inputs only. Do not probe, launch, install, or modify installed agents, editors, terminals, plugins, settings, credentials, or sessions.
+- **Zero runtime dependencies.** Node.js 22+ is enough for the standard build, CLI, and unit tests. Browser and Node share classic scripts.
+
+## 开发环境 / Development setup
+
+```sh
+git clone https://github.com/jiaqinq/tintshell.git
+cd tintshell
+node --version   # Node.js 22 or newer
+node --test
+node tools/check-source.cjs
+node build.cjs
+node site.cjs
+```
+
+`build.cjs` 生成单文件版 `dist/TintShell.html`；`site.cjs` 生成 `public/` 静态站。也可以用 `npm test`、`npm run lint`、`npm run build`、`npm run site`、`npm run test:coverage`。
+
+## 浏览器回归测试 / Browser regression tests
+
+浏览器测试使用本机 Chrome 的临时离线配置，不读取已有用户资料，也不会访问已安装的 Agent。先构建 `dist/TintShell.html`，再按 [README](README.md) 安装 `.qa` 中的 `playwright-core` 并运行 `tests/*-browser.cjs` 与 `tests/browser.cjs`。真实窗口的取证只在 GitHub 托管的临时环境中进行。
+
+Browser tests launch local Chrome with a temporary offline profile and never inspect installed agents. Build `dist/TintShell.html` first, then follow the [README](README.en.md) to install `playwright-core` under `.qa` and run the browser test files.
+
+## 修改约定 / Guidelines
+
+- 每个 PR 尽量聚焦一个主题，并说明行为变化、验证方式和可能的影响。
+- 行为变更需要补充或更新测试；`tests/` 中的单元测试在三个操作系统上运行，路径相关逻辑请使用 `node:path` 和 `os.tmpdir()`。
+- 面向用户的文本、帮助信息和文档请同步更新中文与英文（`README.md` / `README.en.md`、`lang.js`）。
+- 保持格式与现有代码一致（2 空格缩进、LF 换行、UTF-8、无分号省略风格按文件现状）。提交前运行 `npm run lint` 和 `npm test`。
+- 社区主题投稿请遵循 [COMMUNITY.md](COMMUNITY.md) 的文件规则和授权确认，使用 `.github/PULL_REQUEST_TEMPLATE.md` 中的核对项。投稿目录只接受普通文件，不接受子目录、符号链接或 Windows 目录联接。
+
+## 发布流程 / Releasing
+
+维护者发布新版本时：
+
+1. 更新 `package.json` 的 `version`（CLI 版本自动读取该字段）和 [CHANGELOG.md](CHANGELOG.md)。
+2. 运行 `npm run lint && npm test && npm run build && npm run site`。
+3. 运行 `npm run release:prepare`。脚本会重新构建 `dist/TintShell.html`，生成动态示例包、五目标示例和 `SHA256SUMS-<version>.txt`，写入 `dist/release-<version>/`；如本地已有 `.qa/nova09.zip` 可一并包含宠物示例（也可传 `--pet-zip <file>`）。
+4. 提交版本变更，创建并推送标签 `vX.Y.Z`；推送 `main` 会触发 [pages.yml](.github/workflows/pages.yml) 的三平台单元测试、覆盖率、静态检查、构建和 GitHub Pages 部署。
+5. 使用 `dist/release-<version>/` 中的文件创建 GitHub Release，并附上中英文更新说明与校验值。发布后 [health.yml](.github/workflows/health.yml) 会定期核对线上站点与仓库是否一致。
+
+Maintainers: update the version and changelog, run lint/tests/build/site, run `npm run release:prepare`, commit and tag `vX.Y.Z`, push `main` and the tag, then create the GitHub Release from `dist/release-<version>/`. Pushing `main` runs the cross-platform test matrix, coverage, static checks, build, and Pages deployment.

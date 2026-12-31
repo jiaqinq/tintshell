@@ -1,12 +1,27 @@
-## 这次提交的内容 · Summary
+## 变更说明 · Summary
 
-<!-- 简述作品或变更。非社区投稿可删除下方内容。Describe your change. Remove the rest for non-gallery PRs. -->
+<!-- 简述改动与原因。社区投稿请完成下方投稿部分。Describe your change and why. Gallery submissions should complete the section below. -->
+
+## 类型 · Type
+
+- [ ] 问题修复 · Bug fix
+- [ ] 功能或体验改进 · Feature or UX improvement
+- [ ] 文档、测试或工程配置 · Documentation, tests, or tooling
+- [ ] 社区主题投稿 · Gallery submission
+
+## 验证 · Verification
+
+- [ ] `node --test` 通过 · passes
+- [ ] `node tools/check-source.cjs` 通过 · passes
+- [ ] 如涉及界面，已构建并运行相关浏览器测试 · Built and ran relevant browser tests if UI changed
+- [ ] 如涉及用户可见文本，已同步中文与英文 · Updated both Chinese and English for user-facing text
+- [ ] 未包含 `.qa/`、`dist/`、`public/`、令牌、本机配置或私人媒体 · No `.qa/`, `dist/`, `public/`, tokens, local configuration, or private media
 
 ## 社区主题投稿 · Gallery submission
 
 请先阅读[投稿指南与撤回说明](https://github.com/jiaqinq/tintshell/blob/main/COMMUNITY.md)。署名可用昵称。文件、PR、账号信息和提交历史可能在审核前公开，下架后仍可能留有副本。
 
-Read the [submission guide](https://github.com/jiaqinq/tintshell/blob/main/README.en.md#share-a-palette-with-the-community). You can use a nickname. Files, PRs, account details, and commit history may be public before review. Copies may remain after removal.
+Read the [submission guide](https://github.com/jiaqinq/tintshell/blob/main/COMMUNITY.md). You can use a nickname. Files, PRs, account details, and commit history may be public before review. Copies may remain after removal.
 
 - 主题名与公开署名 · Theme and public credit
 - 新文件路径 · New file path

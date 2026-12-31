@@ -11,8 +11,8 @@ permissions:
   contents: read
 
 jobs:
-  windows-paths:
-    runs-on: windows-latest
+  static-checks:
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
@@ -21,8 +21,36 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - name: Verify Windows path handling
-        run: node --test tests/community.test.cjs tests/build.test.cjs tests/gallery.test.cjs tests/gallery-counts.test.cjs tests/scene.test.cjs
+      - name: Check source syntax, JSON, versions, and local links
+        run: node tools/check-source.cjs
+  unit-tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Run unit tests
+        run: node --test
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Run unit tests with coverage thresholds
+        run: node --test --experimental-test-coverage --test-coverage-lines=80 --test-coverage-branches=90 --test-coverage-functions=90
   publish-palettes:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'jiaqinq/tintshell'
     permissions:

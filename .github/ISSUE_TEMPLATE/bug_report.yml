@@ -1,0 +1,71 @@
+name: Bug report / 问题报告
+description: Report a reproducible defect in the designer, CLI, gallery, exports, or documentation. / 报告设计器、CLI、展厅、导出或文档中的可复现问题。
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。请勿粘贴令牌、本机配置、个人媒体或已安装 Agent 的数据。安全问题请按 [SECURITY.md](https://github.com/jiaqinq/tintshell/blob/main/SECURITY.md) 私下报告。
+
+        Thanks for reporting. Do not paste tokens, local configuration, personal media, or data from installed agents. Report security issues privately as described in [SECURITY.md](https://github.com/jiaqinq/tintshell/blob/main/SECURITY.md).
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 问题描述 / What happened
+      description: 实际结果与期望结果。 / What happened and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤 / Steps to reproduce
+      description: 请使用仓库样例或最小输入，不要包含真实账号或私人素材。 / Use repository samples or minimal inputs without private data.
+      placeholder: |
+        1. Open ...
+        2. Select ...
+        3. See ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 版本 / Version
+      description: 发行版本、提交哈希或在线站点地址。 / Release tag, commit SHA, or site URL.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 环境 / Environment
+      description: 操作系统、浏览器（含版本）与 Node.js 版本。 / OS, browser and version, Node.js version.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: 涉及部分 / Area
+      options:
+        - Designer / 设计器
+        - CLI
+        - Gallery / 社区展厅
+        - Export or package / 导出或动态包
+        - Documentation / 文档
+        - CI or release / CI 或发布
+        - Other / 其他
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: 补充信息 / Additional context
+      description: 截图、控制台错误、示例 JSON 等。请先移除私人信息。 / Screenshots, console errors, sample JSON, etc. Remove private information first.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 确认 / Checks
+      options:
+        - label: 我已搜索现有 issue，未找到重复报告。 / I searched existing issues and found no duplicate.
+          required: true
+        - label: 我使用的是仓库样例、合成数据或已获授权的素材。 / I used repository samples, synthetic data, or authorized media.
+          required: true

@@ -8,6 +8,8 @@ TintShell is an offline theme designer for coding agents. Start with an image or
 
 [![GitHub release file downloads](https://jiaqinq.github.io/tintshell/deliveries-en.svg)](https://github.com/jiaqinq/tintshell/releases)
 
+[![Test and publish TintShell](https://github.com/jiaqinq/tintshell/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/jiaqinq/tintshell/actions/workflows/pages.yml)
+
 The badge counts downloads of HTML, JSON, ZIP, and VSIX files from published GitHub releases. It refreshes about every six hours. [See the total and timestamp](https://jiaqinq.github.io/tintshell/deliveries.json). Repeat and automated downloads can count, so the total cannot tell you how many people use TintShell. The designer assigns no visitor IDs and sends no telemetry about visits, edits, exports, or project contents.
 
 [![TintShell with the gallery on the left, a coding assistant preview in the center, and color and contrast controls on the right](docs/preview-en.png)](https://jiaqinq.github.io/tintshell/?lang=en)
@@ -177,3 +179,7 @@ node tests/web-skin-browser.cjs
 The second suite tests element selection, undo and redo, simulated sliders and permissions, animated images, layers, reopening projects, and the data included in submissions. The third checks component mappings, verified screenshots, VSIX packages, and WezTerm layers.
 
 The layouts draw on public documentation for [Claude Code](https://code.claude.com/docs/en/interactive-mode), [Cursor](https://cursor.com/changelog/2-0), [VS Code Chat](https://code.visualstudio.com/docs/agents/run/chat-view), [JetBrains AI Chat](https://www.jetbrains.com/help/ai-assistant/ai-chat.html), and the [Zed Agent Panel](https://zed.dev/docs/ai/agent-panel). The previews adapt to the window size and can differ from a particular client version.
+
+## Contributing
+
+Issues, documentation fixes, and community themes are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for development, tests, and releases, [SECURITY.md](SECURITY.md) for private vulnerability reports, and [CHANGELOG.md](CHANGELOG.md) for version history. TintShell is released under the [MIT License](LICENSE).

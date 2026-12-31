@@ -1,0 +1,64 @@
+# 更新记录 / Changelog
+
+本项目的正式版本与完整发行说明见 [GitHub Releases](https://github.com/jiaqinq/tintshell/releases)。版本号遵循语义化版本，CLI 版本读取自 `package.json`。
+
+Release notes and downloadable assets live on [GitHub Releases](https://github.com/jiaqinq/tintshell/releases). Versions follow Semantic Versioning; the CLI reads its version from `package.json`.
+
+## [0.11.0] - 2027-01-01
+
+### 新增 / Added
+
+- 跨平台单元测试矩阵：GitHub Actions 在 Ubuntu、Windows、macOS 上运行全部单元测试，并在 Ubuntu 上检查行/分支/函数覆盖率阈值。
+- 静态检查工具 `tools/check-source.cjs`：校验全部 JavaScript 语法、JSON 文档、npm 脚本目标、CLI 与包版本一致性以及 Markdown 本地链接。
+- 可复现的发布准备脚本 `tools/make-release.cjs`（`npm run release:prepare`），生成离线设计器、动态示例包、五目标示例与 SHA-256 校验文件。
+- 开源与协作文档：MIT [LICENSE](LICENSE)、[SECURITY.md](SECURITY.md)、[CONTRIBUTING.md](CONTRIBUTING.md)、[CHANGELOG.md](CHANGELOG.md)、Issue 表单，以及 `.editorconfig` 和 `.gitattributes`。
+- `package.json` 补充许可证、仓库、主页、问题跟踪、关键词和测试覆盖率脚本。
+
+### 改进 / Changed
+
+- README 增加 CI 状态徽章与贡献、安全、更新记录入口；投稿指南补充 Windows 目录联接说明。
+
+### 修复 / Fixed
+
+- 修复 Windows 目录联接可绕过社区目录符号链接检查的问题（自 0.10.0 起）。
+
+## [0.10.0] - 2026-12-31
+
+### 新增 / Added
+
+- `package.json` 作为版本号单一来源，提供 `npm test`、`npm run build`、`npm run site` 脚本。
+- CI 增加 Windows 路径检查。
+
+### 修复 / Fixed
+
+- Windows 目录联接（junction）不再绕过 `community/` 与 `scenes/` 的符号链接检查；非普通文件条目会被拒绝。
+
+## [0.9.0] - 2026-12-29
+
+- 40 个界面入口的隔离实测对照，Zed、Cursor、Antigravity 提供同版本配色对照。
+- 多目标导出与 `node cli.cjs make selected ...`，共 45 项选择。
+- 模型选择控件样式、宠物动作表与九组动作预览。
+
+## [0.8.0] - 2026-12-29
+
+- 输入区滑动换装与 2–31 档位编辑。
+
+## [0.7.0] - 2026-12-29
+
+- 完整主题与视频图层。
+
+## [0.6.0] - 2026-12-29
+
+- 社区展厅与下载统计。
+
+## [0.5.0] - 2026-12-29
+
+- 简体中文 / English 双语界面与 CLI。
+
+## [0.4.0] - 2026-12-29
+
+- 可安装主题与终端动图。
+
+## [0.3.0] - 2026-12-29
+
+- 逐层美化与动态贴纸。

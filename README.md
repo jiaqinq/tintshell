@@ -10,6 +10,8 @@ TintShell is an offline theme designer for coding agents. Preview a palette in c
 
 [![GitHub 成品文件下载次数](https://jiaqinq.github.io/tintshell/deliveries.svg)](https://github.com/jiaqinq/tintshell/releases)
 
+[![Test and publish TintShell](https://github.com/jiaqinq/tintshell/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/jiaqinq/tintshell/actions/workflows/pages.yml)
+
 徽章仅合计 GitHub 正式发行版的 HTML、JSON、ZIP 和 VSIX 下载次数，约每六小时更新。[查看总数与统计时间](https://jiaqinq.github.io/tintshell/deliveries.json)。重复和自动下载可能计入，不能据此推算人数。彩壳不设置访客标识，不上报访问、编辑、导出或作品内容。
 
 [![彩壳设计器，左侧选择主题，中间预览编程助手，右侧编辑颜色并检查对比度](docs/preview.png)](https://jiaqinq.github.io/tintshell/?lang=zh)
@@ -177,3 +179,7 @@ node tests/web-skin-browser.cjs
 第二组浏览器测试覆盖组件点选、撤销与重做、滑条和权限模拟、动图与图层、完整作品回读及投稿数据范围。第三组检查组件映射、实测截图、VSIX 和 WezTerm 图层包。
 
 预览布局参考了 [Claude Code 交互说明](https://code.claude.com/docs/en/interactive-mode)、[Cursor 编辑器](https://cursor.com/changelog/2-0)、[VS Code 助手面板](https://code.visualstudio.com/docs/agents/run/chat-view)、[JetBrains AI Chat](https://www.jetbrains.com/help/ai-assistant/ai-chat.html) 和 [Zed Agent Panel](https://zed.dev/docs/ai/agent-panel) 的公开资料。预览会根据窗口尺寸调整，不保证与某个客户端版本逐像素一致。
+
+## 参与贡献
+
+欢迎报告问题、改进文档或提交社区主题。开发、测试与发布流程见 [CONTRIBUTING.md](CONTRIBUTING.md)，安全问题请按 [SECURITY.md](SECURITY.md) 私下报告，版本记录见 [CHANGELOG.md](CHANGELOG.md)。项目采用 [MIT 许可证](LICENSE)。

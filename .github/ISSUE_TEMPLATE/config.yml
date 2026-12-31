@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 社区主题投稿指南 / Gallery submission guide
+    url: https://github.com/jiaqinq/tintshell/blob/main/COMMUNITY.md
+    about: 了解投稿格式、授权与撤回流程。/ File format, permissions, and removal process for theme submissions.
+  - name: 安全问题 / Security reports
+    url: https://github.com/jiaqinq/tintshell/security/advisories/new
+    about: 请私下报告漏洞，不要在公开 issue 中披露细节。/ Report vulnerabilities privately instead of posting details publicly.
+  - name: 参与贡献 / Contributing
+    url: https://github.com/jiaqinq/tintshell/blob/main/CONTRIBUTING.md
+    about: 开发环境、测试与发布流程。/ Development setup, tests, and release process.

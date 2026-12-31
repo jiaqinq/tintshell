@@ -47,10 +47,10 @@
 <button id="insertMedia"><i data-icon="plus"></i>插入图片、动图或视频</button>
 <button id="newWall"><i data-icon="landscape"></i>更换壁纸</button>
 <button id="upload"><i data-icon="photo"></i>从图片取色</button>
-<input type="file" id="imageFile" accept="image/png,image/webp,image/jpeg,image/gif" hidden>
-<input type="file" id="wallFile" accept="image/png,image/webp,image/jpeg,image/gif,video/mp4,video/webm" hidden>
+<input type="file" id="imageFile" accept="image/png,image/webp,image/jpeg,image/gif" aria-label="从图片取色" hidden>
+<input type="file" id="wallFile" accept="image/png,image/webp,image/jpeg,image/gif,video/mp4,video/webm" aria-label="更换壁纸" hidden>
 <button id="import"><i data-icon="upload"></i>导入配色</button>
-<input type="file" id="jsonFile" accept="application/json,.json" hidden>
+<input type="file" id="jsonFile" accept="application/json,.json" aria-label="导入配色" hidden>
 </div>
 </aside>
 <section class="stage" aria-label="主题预览">
@@ -140,7 +140,7 @@
 <button class="btn" id="projectShow">导出独立演示 · HTML</button>
 <button class="btn" id="projectLoad">导入作品 · JSON</button>
 <button class="btn" id="projectShare">完整主题投稿</button>
-<input type="file" id="projectFile" accept=".json" hidden>
+<input type="file" id="projectFile" accept=".json" aria-label="导入作品 · JSON" hidden>
 </div>
 <p id="projectPrivacy"></p>
 </dialog>

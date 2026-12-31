@@ -1,14 +1,38 @@
 {
   "name": "tintshell",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "private": true,
   "description": "TintShell 彩壳 · A local-first theme designer and community gallery for AI coding assistants.",
+  "license": "MIT",
+  "author": "jiaqinq",
+  "homepage": "https://jiaqinq.github.io/tintshell/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jiaqinq/tintshell.git"
+  },
+  "bugs": {
+    "url": "https://github.com/jiaqinq/tintshell/issues"
+  },
+  "keywords": [
+    "agent",
+    "ai-coding-assistant",
+    "claude-code",
+    "codex",
+    "color-palette",
+    "developer-tools",
+    "gemini-cli",
+    "opencode",
+    "theme-editor"
+  ],
   "engines": {
     "node": ">=22"
   },
   "scripts": {
     "test": "node --test",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-lines=80 --test-coverage-branches=90 --test-coverage-functions=90",
+    "lint": "node tools/check-source.cjs",
     "build": "node build.cjs",
-    "site": "node site.cjs"
+    "site": "node site.cjs",
+    "release:prepare": "node tools/make-release.cjs"
   }
 }
