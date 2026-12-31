@@ -154,6 +154,8 @@ node build.cjs
 node site.cjs
 ```
 
+也可以用 `npm test`、`npm run build`、`npm run site` 运行以上三条命令；无需安装依赖。
+
 `build.cjs` 生成单文件版 `dist/TintShell.html`。`site.cjs` 生成静态站目录 `public/`，其中含设计器 `index.html`、社区展厅 `gallery.html`、`catalog.json` 和 `theme.schema.json`。直接打开源码中的 `index.html` 也能编辑，社区数据在构建时嵌入。
 
 可选的[浏览器回归测试](tests/browser.cjs)使用本机 Chrome 和临时离线浏览器环境，覆盖 12 种窗口尺寸、五类预览、四个场景、取色、下载回读与改编来源。窗口模拟无法验证手机实机表现。先构建单文件版，再运行以下命令。

@@ -14,12 +14,13 @@ require('./more-agents.js');
 require('./card.js');
 require('./formats.js');
 const {render}=require('./build.cjs');
+const {version}=require('./package.json');
 const formats=globalThis.TintFormats;
 const targets=Object.keys(formats.labels);
 const presetIds=palette.presets.map(t=>t.id);
 const options=['name','opacity',...palette.keys];
 const describe={
-  name:'TintShell',version:'0.9.0',format:'tintshell-v1',offline:true,
+  name:'TintShell',version,format:'tintshell-v1',offline:true,
   usage:'node cli.cjs [--lang en|zh] <command>',
   commands:{
     list:'List all built-in palettes as JSON',

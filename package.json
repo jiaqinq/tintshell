@@ -1,0 +1,14 @@
+{
+  "name": "tintshell",
+  "version": "0.10.0",
+  "private": true,
+  "description": "TintShell 彩壳 · A local-first theme designer and community gallery for AI coding assistants.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test",
+    "build": "node build.cjs",
+    "site": "node site.cjs"
+  }
+}

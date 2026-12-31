@@ -91,16 +91,38 @@ function checkSources(items) {
   }
 }
 
+// Windows junctions are directory reparse points. libuv reports them as plain
+// directories from lstatSync, so resolve the path natively and compare it with
+// the canonical parent. This rejects a linked community or scenes folder.
+function isLinkedPath(file, info) {
+  if (info.isSymbolicLink()) return true;
+  if (process.platform !== 'win32') return false;
+  const resolve = fs.realpathSync.native || fs.realpathSync;
+  try {
+    const resolved = path.resolve(file);
+    const actual = resolve(resolved);
+    const expected = path.join(resolve(path.dirname(resolved)), path.basename(resolved));
+    return actual.toLowerCase() !== expected.toLowerCase();
+  } catch {
+    return true;
+  }
+}
+
 function readDirectory(dir, scene) {
   const root = path.resolve(dir);
   const info = fs.lstatSync(root);
-  if (info.isSymbolicLink() || !info.isDirectory()) throw new Error('社区目录必须是普通目录，禁止符号链接');
-  return fs.readdirSync(root).sort().map(filename => {
+  if (isLinkedPath(root, info) || !info.isDirectory()) throw new Error('社区目录必须是普通目录，禁止符号链接');
+  return fs.readdirSync(root, {withFileTypes: true}).sort((a, b) =>
+    a.name < b.name ? -1 : a.name > b.name ? 1 : 0).map(entry => {
+    const filename = entry.name;
     const slug = filename.slice(0, -5);
     if (!filename.endsWith('.json') || !isSlug(slug)) {
       throw new Error('文件名须为小写英文字母、数字与短横线组成的标识加 .json，标识最长 48 字符');
     }
     try {
+      // readdir marks Windows junctions and other reparse points as links even
+      // where lstat reports an ordinary directory.
+      if (entry.isSymbolicLink() || !entry.isFile()) throw new Error('仅允许普通文件，禁止符号链接');
       return validate(readSubmission(path.join(root, filename), scene), slug, scene);
     } catch (error) {
       throw new Error(filename + '：' + error.message);

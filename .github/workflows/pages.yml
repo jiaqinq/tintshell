@@ -11,6 +11,18 @@ permissions:
   contents: read
 
 jobs:
+  windows-paths:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Verify Windows path handling
+        run: node --test tests/community.test.cjs tests/build.test.cjs tests/gallery.test.cjs tests/gallery-counts.test.cjs tests/scene.test.cjs
   publish-palettes:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'jiaqinq/tintshell'
     permissions:

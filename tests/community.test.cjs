@@ -162,13 +162,13 @@ test('only flat ordinary files with canonical slug filenames are accepted', t =>
 test('refuses symlinks at the community root and inside it', t => {
   const { dir, read } = scratch(t);
   const target = scratch(t);
+  target.write('file.json', submission());
   const link = join(dir, 'entry.json');
   fs.symlinkSync(target.dir, link, process.platform === 'win32' ? 'junction' : 'dir');
   assert.throws(() => readCommunity(link), /符号链接/);
   assert.throws(read, /符号链接/);
   if (process.platform !== 'win32') {
     fs.unlinkSync(link);
-    target.write('file.json', submission());
     fs.symlinkSync(join(target.dir, 'file.json'), link);
     assert.throws(read, /符号链接/);
   }

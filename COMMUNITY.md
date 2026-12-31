@@ -64,4 +64,4 @@
 | 仅配色 | `format` 为 `"tintshell-v1"`，`theme` 按[配色格式](theme.schema.json)填写插画标识、1 至 28 字符的主题名、40 至 100 的整数不透明度和八个 `#RRGGBB` 色值。 |
 | 完整主题 | `format` 为 `"tintshell-community-scene-v1"`，`project` 为「作品存取」导出的完整作品对象，`project.format` 为 `"tintshell-scene-v1"`。 |
 
-两种稿件均有四个必填的顶层字段。共有字段是 `author`、`remixOf` 和 `format`，第四项按类型填写 `theme` 或 `project`。请勿添加其他字段、重复键、子目录或符号链接。开发者可在仓库根目录运行 `node cli.cjs gallery` 查看社区配色，或运行 `node cli.cjs pick tidal-sunrise | node cli.cjs check` 检查示例配色的对比度。
+两种稿件均有四个必填的顶层字段。共有字段是 `author`、`remixOf` 和 `format`，第四项按类型填写 `theme` 或 `project`。请勿添加其他字段、重复键、子目录或符号链接（包括 Windows 目录联接）。开发者可在仓库根目录运行 `node cli.cjs gallery` 查看社区配色，或运行 `node cli.cjs pick tidal-sunrise | node cli.cjs check` 检查示例配色的对比度。

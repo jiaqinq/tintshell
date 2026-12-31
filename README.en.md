@@ -154,6 +154,8 @@ node build.cjs
 node site.cjs
 ```
 
+`npm test`, `npm run build`, and `npm run site` run the same three commands; no dependencies need to be installed.
+
 `build.cjs` creates the standalone `dist/TintShell.html`. `site.cjs` writes the designer (`index.html`), community gallery (`gallery.html`), `catalog.json`, and `theme.schema.json` to `public/`. You can also open the source `index.html` directly. The build step embeds the community data.
 
 The optional [browser tests](tests/browser.cjs) run Chrome in a temporary offline profile. They cover 12 viewport sizes, five preview types, four scenes, image-based color extraction, download and reimport, and remix attribution. Viewport tests cannot verify behavior on a physical phone. Build the standalone file before running them.
