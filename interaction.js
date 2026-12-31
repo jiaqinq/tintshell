@@ -13,7 +13,9 @@
   function dialog(id,title) {
     const box=node('dialog'),row=node('div',null,'line'),close=node('button','×','square close');
     box.id=id;close.ariaLabel=tr('关闭','Close');close.onclick=()=>box.close();
-    row.append(node('h2',title),close);box.append(row);
+    const heading=node('h2',title);heading.id=id+'Title';
+    box.setAttribute('aria-labelledby',heading.id);
+    row.append(heading,close);box.append(row);
     box.onclose=()=>{if(box.contains($('#toast')))document.body.append($('#toast'));box.remove();};
     document.body.append(box);
     return box;

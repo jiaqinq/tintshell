@@ -4,6 +4,16 @@
 
 Release notes and downloadable assets live on [GitHub Releases](https://github.com/jiaqinq/tintshell/releases). Versions follow Semantic Versioning; the CLI reads its version from `package.json`.
 
+## [0.21.0] - 2027-01-01 · 动态对话框无障碍覆盖 / Accessible dynamic dialogs
+
+### 修复 / Fixed
+
+- 为动态创建的对话框（滑动换装、核对依据、动态外观包、宠物工作台）补充 `aria-labelledby` 可访问名称。 / Added `aria-labelledby` accessible names to dynamically created dialogs (reactive slider, sources, motion packages, and pet studio).
+
+### 改进 / Changed
+
+- 无障碍浏览器测试扩展到核对依据、对比度检查、宠物工作台、滑动换装与动态包对话框，均通过 axe WCAG A/AA 扫描。 / Expanded the accessibility browser test to the sources, contrast check, pet studio, reactive slider, and motion package dialogs; all pass axe WCAG A/AA scans.
+
 ## [0.20.0] - 2027-01-01 · 工作台端到端回归纳入 CI / Workbench end-to-end regression in CI
 
 ### 新增 / Added

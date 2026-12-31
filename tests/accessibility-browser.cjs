@@ -96,7 +96,11 @@ async function check(browser) {
     ['use theme', '#useTheme'],
     ['screenshots', '#proofOpen'],
     ['agent chooser', '#allAgents'],
-    ['community hall', '#community']
+    ['community hall', '#community'],
+    ['sources', '#evidence'],
+    ['contrast check', '#check'],
+    ['pet studio', '#petOpen'],
+    ['reaction studio', '#reactionOpen']
   ];
   for (const [label, selector] of steps) {
     await page.click(selector);
@@ -105,6 +109,12 @@ async function check(browser) {
     assert.equal(result.openDialogs.length, 1, label + ' should open one dialog');
     await page.keyboard.press('Escape');
   }
+  await page.click('#useTheme');
+  await page.locator('#install[open]').waitFor();
+  await page.click('#dynamicOpen');
+  await page.locator('#dynamicPacks[open]').waitFor();
+  await checkPage(page, 'designer / motion packages');
+  await page.keyboard.press('Escape');
   await page.click('[data-pane=stickers]');
   await checkPage(page, 'designer / stickers');
   await page.click('[data-pane=parts]');

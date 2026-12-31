@@ -103,6 +103,7 @@
     let p={...api.get().pet||defaults()},img,job,index=0,version=0,busy=true;
     d.innerHTML='<div class="line"><h2></h2><button class="square close">×</button></div><div class="petStage"></div><div class="petFields"></div><p></p><div class="faceTools"></div><div class="buttons"></div>';
     const q=s=>d.querySelector(s),fields=q('.petFields'),c=canvas(),ctx=c.getContext('2d');
+    q('h2').id='petStudioTitle';d.setAttribute('aria-labelledby','petStudioTitle');
     q('h2').textContent=tr('宠物工作台','Pet studio');q('.close').ariaLabel=tr('关闭','Close');q('.close').onclick=()=>d.close();
     q('.petStage').append(c);
     const field=(title,prop,type)=>{
