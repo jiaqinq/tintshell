@@ -1,0 +1,33 @@
+#!/usr/bin/env node
+'use strict';
+// Runs the optional Chrome regression suite sequentially. Build dist/ and public/
+// first, and install playwright-core under .qa as described in the README.
+const {spawnSync} = require('node:child_process');
+const path = require('node:path');
+
+const tests = [
+  'browser.cjs',
+  'studio-browser.cjs',
+  'delivery-browser.cjs',
+  'language-browser.cjs',
+  'gallery-browser.cjs',
+  'media-browser.cjs',
+  'profile-browser.cjs',
+  'terminal-motion-browser.cjs',
+  'live-vsix-browser.cjs',
+  'web-skin-browser.cjs',
+  'accessibility-browser.cjs',
+  'i18n-browser.cjs'
+];
+
+const root = path.resolve(__dirname, '..');
+for (const name of tests) {
+  console.log('\n=== ' + name + ' ===');
+  const result = spawnSync(process.execPath, [path.join(root, 'tests', name)], {cwd: root, stdio: 'inherit', windowsHide: true});
+  if (result.error) throw result.error;
+  if (result.status !== 0) {
+    console.error(`Browser test failed: ${name} (exit ${result.status})`);
+    process.exit(result.status || 1);
+  }
+}
+console.log(`\nBrowser tests OK: ${tests.length} files`);

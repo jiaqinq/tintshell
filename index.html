@@ -132,8 +132,8 @@
 <button class="btn" id="projectOpen"><i data-icon="bookmark"></i>作品存取</button>
 </aside>
 </main>
-<dialog id="projectDialog">
-<div class="line"><h2>完整作品</h2><button class="square close" aria-label="关闭"><i data-icon="close"></i></button></div>
+<dialog id="projectDialog" aria-labelledby="projectDialogTitle">
+<div class="line"><h2 id="projectDialogTitle">完整作品</h2><button class="square close" aria-label="关闭"><i data-icon="close"></i></button></div>
 <p>作品包含配色、组件设置、选中的助手、动态效果、贴纸和当前背景。上传的图像或动图也会包含在文件中，请在分享前检查隐私。</p>
 <div class="projectActions">
 <button class="btn primary" id="projectSave">保存可编辑作品 · JSON</button>
@@ -144,7 +144,7 @@
 </div>
 <p id="projectPrivacy"></p>
 </dialog>
-<dialog id="naming">
+<dialog id="naming" aria-labelledby="renameTitle">
 <div class="line"><h2 id="renameTitle">主题名称</h2><button class="square close" aria-label="关闭"><i data-icon="close"></i></button></div>
 <form id="namingForm">
 <input id="nameInput" type="text" maxlength="28" aria-label="主题名称" placeholder="为配色起个名字" required autocomplete="off">
@@ -152,13 +152,13 @@
 <div class="buttons"><button type="button" class="btn close">取消</button><button id="confirmName" class="btn primary">确定</button></div>
 </form>
 </dialog>
-<dialog id="checks">
-<div class="line"><h2>对比度检查</h2><button class="square close" aria-label="关闭"><i data-icon="close"></i></button></div>
+<dialog id="checks" aria-labelledby="checksTitle">
+<div class="line"><h2 id="checksTitle">对比度检查</h2><button class="square close" aria-label="关闭"><i data-icon="close"></i></button></div>
 <p>每种文字分别与纯色背景和面板比较，取较低值。正文目标为 4.5∶1，次要文字参考 3∶1。壁纸和透明效果会影响实际阅读。</p>
 <div id="ratios"></div>
 <div class="buttons"><button class="btn close">关闭</button><button id="repair" class="btn primary">自动调整</button></div>
 </dialog>
-<dialog id="install">
+<dialog id="install" aria-labelledby="installTitle">
 <div class="line"><h2 id="installTitle">应用外观</h2><button class="square close" aria-label="关闭"><i data-icon="close"></i></button></div>
 <button class="btn" id="dynamicOpen"></button>
 <div id="applyChoices" class="seg"></div>
@@ -170,15 +170,15 @@
 <button id="bundleSave">下载跨软件配色包（不含图片）</button>
 <div class="buttons"><button class="btn" id="checkView">查看导出预览</button><button class="btn primary" id="packageSave">下载</button></div>
 </dialog>
-<dialog id="proof">
-<div class="line"><h2>真实环境实测</h2><button class="square close" aria-label="关闭"><i data-icon="close"></i></button></div>
+<dialog id="proof" aria-labelledby="proofTitle">
+<div class="line"><h2 id="proofTitle">真实环境实测</h2><button class="square close" aria-label="关闭"><i data-icon="close"></i></button></div>
 <div class="line proofLinks"><select id="proofPick" aria-label="Agent"></select><a target="_blank" rel="noopener noreferrer" id="proofRun"></a></div>
 <div class="seg"><button data-proof="dsh">DSH ①</button><button data-proof="dsh2">DSH ②</button><button data-proof="vscode">VS Code</button><button data-proof="live">Live Chat</button><button data-proof="pi">Pi + WezTerm</button></div>
 <p id="proofText"></p><img id="proofImage" alt="隔离环境中的真实窗口截图">
 <p>实测使用固定的示例主题。主画布为模拟排版，导出预览按目标格式显示能映射的样式。</p>
 </dialog>
-<dialog id="delivery">
-<div class="line"><h2>导出主题</h2><button class="square close" aria-label="关闭"><i data-icon="close"></i></button></div>
+<dialog id="delivery" aria-labelledby="deliveryTitle">
+<div class="line"><h2 id="deliveryTitle">导出主题</h2><button class="square close" aria-label="关闭"><i data-icon="close"></i></button></div>
 <div id="destHeader"><button class="btn" id="routeOpen"></button><button id="togglePack" class="btn"></button></div>
 <p id="routeNote"></p>
 <div id="multiOutput" hidden>
@@ -201,15 +201,15 @@
 <button id="fullWork">保存带动效、组件和贴纸的完整作品 →</button>
 <div class="buttons"><button class="btn close">关闭</button><button class="btn primary" id="saveBatch" hidden></button><button class="btn primary" id="download"><i data-icon="download"></i>下载文件</button></div>
 </dialog>
-<dialog id="chooser">
-<div class="line"><h2>选择 Agent</h2><button class="square close" aria-label="关闭"><i data-icon="close"></i></button></div>
+<dialog id="chooser" aria-labelledby="chooserTitle">
+<div class="line"><h2 id="chooserTitle">选择 Agent</h2><button class="square close" aria-label="关闭"><i data-icon="close"></i></button></div>
 <p>预览使用模拟内容。编辑器或终端配色仅影响宿主支持的区域，助手自绘界面可能保持原样。</p>
 <div class="specialClients"><button data-surface="dsh" class="btn">DeepSeek Harness</button><button data-surface="chatgpt" class="btn">ChatGPT</button></div>
 <input type="search" id="agentSearch" aria-label="搜索 Agent" placeholder="搜索名称，例如 Cursor、Kimi、OpenCode">
 <div id="choices"></div>
 </dialog>
-<dialog id="hall">
-<div class="line"><h2>社区主题</h2><a class="exhibit" href="https://jiaqinq.github.io/tintshell/gallery.html" target="_blank" rel="noopener noreferrer">浏览全部作品 ↗</a><button class="square close" aria-label="关闭"><i data-icon="close"></i></button></div>
+<dialog id="hall" aria-labelledby="hallTitle">
+<div class="line"><h2 id="hallTitle">社区主题</h2><a class="exhibit" href="https://jiaqinq.github.io/tintshell/gallery.html" target="_blank" rel="noopener noreferrer">浏览全部作品 ↗</a><button class="square close" aria-label="关闭"><i data-icon="close"></i></button></div>
 <p>点击作品即可改色或另存。打开原作链接可以分享该版本。<a href="https://github.com/jiaqinq/tintshell/blob/main/COMMUNITY.md" target="_blank" rel="noopener noreferrer">投稿指南 ↗</a></p>
 <input id="search" type="search" aria-label="搜索主题或作者" placeholder="搜索主题或作者">
 <div id="collection"></div>

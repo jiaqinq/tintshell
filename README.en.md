@@ -160,7 +160,7 @@ node site.cjs
 
 `build.cjs` creates the standalone `dist/TintShell.html`. `site.cjs` writes the designer (`index.html`), community gallery (`gallery.html`), `catalog.json`, and `theme.schema.json` to `public/`. You can also open the source `index.html` directly. The build step embeds the community data.
 
-The optional [browser tests](tests/browser.cjs) run Chrome in a temporary offline profile. They cover 12 viewport sizes, five preview types, four scenes, image-based color extraction, download and reimport, and remix attribution. Viewport tests cannot verify behavior on a physical phone. Build the standalone file before running them.
+The [browser tests](tests/browser.cjs) run Chrome in a temporary offline profile. They cover 12 viewport sizes, five preview types, four scenes, image-based color extraction, download and reimport, and remix attribution. CI runs the same suite on Ubuntu, including the [accessibility check](tests/accessibility-browser.cjs); running them locally is optional. Viewport tests cannot verify behavior on a physical phone. Build the standalone file and static site first, then run `npm run test:browser` or the individual files below.
 
 ```sh
 npm install --prefix .qa --no-save --no-package-lock --ignore-scripts playwright-core@1.56.1
@@ -174,12 +174,14 @@ node tests/profile-browser.cjs
 node tests/terminal-motion-browser.cjs
 node tests/live-vsix-browser.cjs
 node tests/web-skin-browser.cjs
+node tests/accessibility-browser.cjs
+node tests/i18n-browser.cjs
 ```
 
-The second suite tests element selection, undo and redo, simulated sliders and permissions, animated images, layers, reopening projects, and the data included in submissions. The third checks component mappings, verified screenshots, VSIX packages, and WezTerm layers.
+The second suite tests element selection, undo and redo, simulated sliders and permissions, animated images, layers, reopening projects, and the data included in submissions. The third checks component mappings, verified screenshots, VSIX packages, and WezTerm layers. The accessibility check verifies accessible names, image alternatives, heading order, landmarks, dialog labels, and duplicate ids in the designer, gallery, and main dialogs. The internationalisation check confirms the English interface has no leftover Chinese outside the language switch.
 
 The layouts draw on public documentation for [Claude Code](https://code.claude.com/docs/en/interactive-mode), [Cursor](https://cursor.com/changelog/2-0), [VS Code Chat](https://code.visualstudio.com/docs/agents/run/chat-view), [JetBrains AI Chat](https://www.jetbrains.com/help/ai-assistant/ai-chat.html), and the [Zed Agent Panel](https://zed.dev/docs/ai/agent-panel). The previews adapt to the window size and can differ from a particular client version.
 
 ## Contributing
 
-Issues, documentation fixes, and community themes are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for development, tests, and releases, [SECURITY.md](SECURITY.md) for private vulnerability reports, and [CHANGELOG.md](CHANGELOG.md) for version history. TintShell is released under the [MIT License](LICENSE).
+Issues, documentation fixes, and community themes are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for development, tests, and releases, [ARCHITECTURE.md](ARCHITECTURE.md) for module boundaries and data flow, [SECURITY.md](SECURITY.md) for private vulnerability reports, and [CHANGELOG.md](CHANGELOG.md) for version history. TintShell is released under the [MIT License](LICENSE).

@@ -160,7 +160,7 @@ node site.cjs
 
 `build.cjs` 生成单文件版 `dist/TintShell.html`。`site.cjs` 生成静态站目录 `public/`，其中含设计器 `index.html`、社区展厅 `gallery.html`、`catalog.json` 和 `theme.schema.json`。直接打开源码中的 `index.html` 也能编辑，社区数据在构建时嵌入。
 
-可选的[浏览器回归测试](tests/browser.cjs)使用本机 Chrome 和临时离线浏览器环境，覆盖 12 种窗口尺寸、五类预览、四个场景、取色、下载回读与改编来源。窗口模拟无法验证手机实机表现。先构建单文件版，再运行以下命令。
+[浏览器回归测试](tests/browser.cjs)使用本机 Chrome 和临时离线浏览器环境，覆盖 12 种窗口尺寸、五类预览、四个场景、取色、下载回读与改编来源。CI 在 Ubuntu 上运行同一组测试与[无障碍检查](tests/accessibility-browser.cjs)；本地可选运行。窗口模拟无法验证手机实机表现。先构建单文件版与静态站，再运行 `npm run test:browser`（或逐个运行以下文件）。
 
 ```sh
 npm install --prefix .qa --no-save --no-package-lock --ignore-scripts playwright-core@1.56.1
@@ -174,12 +174,14 @@ node tests/profile-browser.cjs
 node tests/terminal-motion-browser.cjs
 node tests/live-vsix-browser.cjs
 node tests/web-skin-browser.cjs
+node tests/accessibility-browser.cjs
+node tests/i18n-browser.cjs
 ```
 
-第二组浏览器测试覆盖组件点选、撤销与重做、滑条和权限模拟、动图与图层、完整作品回读及投稿数据范围。第三组检查组件映射、实测截图、VSIX 和 WezTerm 图层包。
+第二组浏览器测试覆盖组件点选、撤销与重做、滑条和权限模拟、动图与图层、完整作品回读及投稿数据范围。第三组检查组件映射、实测截图、VSIX 和 WezTerm 图层包。无障碍检查验证设计器、展厅与主要对话框的可访问名称、图片替代文本、标题层级、地标、对话框标签和重复 ID；国际化检查确认英文界面除语言切换按钮外没有残留中文。
 
 预览布局参考了 [Claude Code 交互说明](https://code.claude.com/docs/en/interactive-mode)、[Cursor 编辑器](https://cursor.com/changelog/2-0)、[VS Code 助手面板](https://code.visualstudio.com/docs/agents/run/chat-view)、[JetBrains AI Chat](https://www.jetbrains.com/help/ai-assistant/ai-chat.html) 和 [Zed Agent Panel](https://zed.dev/docs/ai/agent-panel) 的公开资料。预览会根据窗口尺寸调整，不保证与某个客户端版本逐像素一致。
 
 ## 参与贡献
 
-欢迎报告问题、改进文档或提交社区主题。开发、测试与发布流程见 [CONTRIBUTING.md](CONTRIBUTING.md)，安全问题请按 [SECURITY.md](SECURITY.md) 私下报告，版本记录见 [CHANGELOG.md](CHANGELOG.md)。项目采用 [MIT 许可证](LICENSE)。
+欢迎报告问题、改进文档或提交社区主题。开发、测试与发布流程见 [CONTRIBUTING.md](CONTRIBUTING.md)，模块边界与数据流见 [ARCHITECTURE.md](ARCHITECTURE.md)，安全问题请按 [SECURITY.md](SECURITY.md) 私下报告，版本记录见 [CHANGELOG.md](CHANGELOG.md)。项目采用 [MIT 许可证](LICENSE)。

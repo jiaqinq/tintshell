@@ -4,6 +4,21 @@
 
 Release notes and downloadable assets live on [GitHub Releases](https://github.com/jiaqinq/tintshell/releases). Versions follow Semantic Versioning; the CLI reads its version from `package.json`.
 
+## [0.12.0] - 2027-01-01
+
+### 新增 / Added
+
+- CI 新增 `browser-tests` 任务：在 Ubuntu 上构建并运行全部 Chrome 回归测试（含无障碍与国际化检查）。
+- 新增 [tests/accessibility-browser.cjs](tests/accessibility-browser.cjs)：检查设计器、展厅与主要对话框的可访问名称、图片替代文本、标题层级、地标、对话框标签和重复 ID。
+- 新增 [tests/i18n-browser.cjs](tests/i18n-browser.cjs)：确认英文界面除语言切换控件外没有残留中文。
+- 新增跨平台浏览器测试运行器 `npm run test:browser`（[tests/run-browser-tests.cjs](tests/run-browser-tests.cjs)）。
+- 新增 [ARCHITECTURE.md](ARCHITECTURE.md)，说明模块边界、数据流、安全约束与扩展指南。
+- 为设计器主要对话框补充 `aria-labelledby` 可访问名称。
+
+### 改进 / Changed
+
+- README、README.en.md 与 CONTRIBUTING 补充浏览器测试、无障碍与国际化检查说明。
+
 ## [0.11.0] - 2027-01-01
 
 ### 新增 / Added
