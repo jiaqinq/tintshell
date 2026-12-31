@@ -188,6 +188,7 @@ async function main([cmd,...args]) {
   if(language&&!['en','zh'].includes(language))throw new Error('Expected --lang en or --lang zh');
   TintLang.set(language);
   if(!cmd||['help','--help','-h','describe'].includes(cmd))return localHelp();
+  if(['--version','-v','version'].includes(cmd))return {name:'TintShell',version};
   if(!Object.hasOwn(describe.commands,cmd))throw new Error('Unknown command. See node cli.cjs --help');
   if(cmd==='create') {
     const preset=palette.presets.find(t=>t.id===args[0]);

@@ -135,6 +135,7 @@ The [JSON catalog](https://jiaqinq.github.io/tintshell/catalog.json) lists prese
 Run these commands from the repository root with Node.js 22. Place `--lang en` or `--lang zh` before each command to localize help, built-in preset names, and previews. IDs and JSON keys stay the same.
 
 ```sh
+node cli.cjs --version
 node cli.cjs --lang en agents
 node cli.cjs --lang zh --help
 node cli.cjs pick tidal-night | node cli.cjs edit --name "Tide" --accent "#8ECFFF" | node cli.cjs check
@@ -142,7 +143,7 @@ node cli.cjs create ink | node cli.cjs fix | node cli.cjs export css
 node cli.cjs create dusk | node cli.cjs make vsix
 ```
 
-The CLI reads standard input and writes to standard output. `export` emits raw file contents. `make` returns JSON. For a VSIX or cross-app bundle, decode its `content` field from Base64 before saving the bytes. Use `preview` to create offline HTML with a palette preloaded, or `draft` to prepare a gallery submission. See [AGENTS.md](AGENTS.md) or run `node cli.cjs --help` for arguments, exit codes, and examples.
+The CLI reads standard input and writes to standard output. `--version` (or `-v`) returns JSON with `name` and `version`; `export` emits raw file contents. `make` returns JSON. For a VSIX or cross-app bundle, decode its `content` field from Base64 before saving the bytes. Use `preview` to create offline HTML with a palette preloaded, or `draft` to prepare a gallery submission. See [AGENTS.md](AGENTS.md) or run `node cli.cjs --help` for arguments, exit codes, and examples.
 
 ## Work offline, build, and test
 

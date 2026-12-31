@@ -135,6 +135,7 @@ TintShell is an offline theme designer for coding agents. Preview a palette in c
 在仓库根目录使用 Node.js 22。在每条命令前加 `--lang zh` 或 `--lang en`，可切换帮助、内置主题显示名及预览语言，ID 和 JSON 字段名保持不变。
 
 ```sh
+node cli.cjs --version
 node cli.cjs --lang en agents
 node cli.cjs --lang zh --help
 node cli.cjs pick tidal-night | node cli.cjs edit --name "Tide" --accent "#8ECFFF" | node cli.cjs check
@@ -142,7 +143,7 @@ node cli.cjs create ink | node cli.cjs fix | node cli.cjs export css
 node cli.cjs create dusk | node cli.cjs make vsix
 ```
 
-CLI 通过标准输入和输出交换数据。`export` 输出文件内容，`make` 返回 JSON。生成 VSIX 或跨软件配色包时，需将 JSON 中的 `content` 按 Base64 解码后保存。`preview` 可生成预载配色的离线 HTML，`draft` 可生成投稿草稿。参见 [AGENTS.md](AGENTS.md) 或运行 `node cli.cjs --help` 查看参数、退出码和示例。
+CLI 通过标准输入和输出交换数据。`--version`（或 `-v`）返回包含 `name` 与 `version` 的 JSON；`export` 输出文件内容，`make` 返回 JSON。生成 VSIX 或跨软件配色包时，需将 JSON 中的 `content` 按 Base64 解码后保存。`preview` 可生成预载配色的离线 HTML，`draft` 可生成投稿草稿。参见 [AGENTS.md](AGENTS.md) 或运行 `node cli.cjs --help` 查看参数、退出码和示例。
 
 ## 离线使用、构建与验证
 

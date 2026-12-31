@@ -77,6 +77,14 @@ test('list reports available presets as JSON and create returns an editable enve
   assert.equal(check.failed, 0);
 });
 
+test('version flags report the package version as JSON', () => {
+  const pkg = require('../package.json');
+  for (const flag of ['--version', '-v', 'version']) {
+    assert.deepEqual(JSON.parse(run([flag])), {name: 'TintShell', version: pkg.version});
+  }
+  assert.deepEqual(JSON.parse(run(['--lang', 'en', '--version'])), {name: 'TintShell', version: pkg.version});
+});
+
 test('check distinguishes contrast failures from input errors and fix can be piped back', () => {
   const low = palette({ text: '#000000', accent: '#121212' });
   const raw = '\uFEFF' + JSON.stringify(low) + '\r\n';

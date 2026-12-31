@@ -4,6 +4,13 @@
 
 Release notes and downloadable assets live on [GitHub Releases](https://github.com/jiaqinq/tintshell/releases). Versions follow Semantic Versioning; the CLI reads its version from `package.json`.
 
+## [0.22.0] - 2027-01-01 · CLI 版本查询与 Node 24 兼容性检查 / CLI version flag and Node 24 compatibility
+
+### 新增 / Added
+
+- `cli.cjs` 支持 `--version`、`-v` 与 `version`，以 JSON 返回 `{name, version}`，并补充 CLI 单元测试与中英文文档示例。 / `cli.cjs` now supports `--version`, `-v`, and `version`, returning `{name, version}` as JSON, with CLI unit tests and bilingual documentation examples.
+- CI 新增 Node.js 24 单元测试任务，在继续覆盖 Node.js 22 三平台矩阵的同时验证新版本运行时兼容性。 / Added a Node.js 24 unit-test job to CI, verifying the newer runtime alongside the existing Node.js 22 three-platform matrix.
+
 ## [0.21.0] - 2027-01-01 · 动态对话框无障碍覆盖 / Accessible dynamic dialogs
 
 ### 修复 / Fixed
