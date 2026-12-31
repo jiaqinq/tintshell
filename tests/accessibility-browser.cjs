@@ -89,6 +89,7 @@ async function check(browser) {
   ];
   for (const [label, selector] of steps) {
     await page.click(selector);
+    await page.locator('dialog[open]').waitFor();
     const result = await checkPage(page, 'designer / ' + label);
     assert.equal(result.openDialogs.length, 1, label + ' should open one dialog');
     await page.keyboard.press('Escape');
@@ -105,6 +106,7 @@ async function check(browser) {
   await gallery.goto(pathToFileURL(path.resolve(__dirname, '../public/gallery.html')).href);
   await checkPage(gallery, 'gallery');
   await gallery.locator('.card .art').first().click();
+  await gallery.locator('#viewer[open]').waitFor();
   const detail = await checkPage(gallery, 'gallery detail');
   assert.equal(detail.openDialogs.length, 1, 'gallery detail should open the viewer dialog');
   await gallery.close();

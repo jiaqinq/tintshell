@@ -17,6 +17,10 @@ Release notes and downloadable assets live on [GitHub Releases](https://github.c
 - CONTRIBUTING 与 ARCHITECTURE 更新自动化发布流程说明；README 浏览器测试列表加入键盘检查。 / Updated CONTRIBUTING and ARCHITECTURE for the automated release flow, and listed the keyboard check in both READMEs.
 - 发布说明工具支持标题提取与相对链接到标签页的转换，并补充对应单元测试。 / The release notes tool extracts titles and converts relative links to tagged URLs, with unit tests.
 
+### 修复 / Fixed
+
+- 无障碍与键盘浏览器测试在点击展厅卡片后等待详情对话框打开，避免异步哈希导航造成的偶发失败。 / Accessibility and keyboard browser tests now wait for the gallery viewer dialog after clicking a card, avoiding a race with asynchronous hash navigation.
+
 ## [0.12.0] - 2027-01-01
 
 ### 新增 / Added

@@ -16,14 +16,17 @@ async function check(browser) {
 
   // A modal dialog focuses its first input and restores focus to its trigger on Escape.
   await page.click('#rename');
+  await page.locator('#naming[open]').waitFor();
   assert.deepEqual(await active(), {tag: 'INPUT', id: 'nameInput'});
   await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.getElementById('naming').open);
   assert.equal(await page.locator('#naming').evaluate(dialog => dialog.open), false);
   assert.deepEqual(await active(), {tag: 'BUTTON', id: 'rename'});
 
   // Ctrl+S opens the save dialog; Escape closes it.
   await page.locator('body').click({position: {x: 5, y: 5}});
   await page.keyboard.press('Control+s');
+  await page.locator('#naming[open]').waitFor();
   assert.equal(await page.locator('#naming').evaluate(dialog => dialog.open), true);
   assert.equal(await page.locator('#renameTitle').textContent(), '保存到我的主题');
   assert.deepEqual(await active(), {tag: 'INPUT', id: 'nameInput'});
@@ -74,8 +77,10 @@ async function check(browser) {
   await gallery.keyboard.press('/');
   assert.equal(await gallery.evaluate(() => document.activeElement.id), 'search');
   await gallery.locator('.card .art').first().click();
+  await gallery.locator('#viewer[open]').waitFor();
   assert.equal(await gallery.locator('#viewer').evaluate(dialog => dialog.open), true);
   await gallery.keyboard.press('Escape');
+  await gallery.waitForFunction(() => !document.getElementById('viewer').open);
   assert.equal(await gallery.locator('#viewer').evaluate(dialog => dialog.open), false);
   await gallery.close();
 
