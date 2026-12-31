@@ -59,12 +59,12 @@ async function run(browser){
   await g('#upload-portrait').setInputFiles({name:'star.png',buffer:png,mimeType:'image/png'});
   await g('#sliderStudio .skinDock img').waitFor();
   await click('#applyReaction');
-  assert.equal(await g('.skinDock strong').innerText(),'My 星轨');
+  assert.equal(await g('.cx-main .skinDock strong').innerText(),'My 星轨');
   const prior=await g('.wall').getAttribute('src');
   await g('#skinSlider').fill('3');
   assert.notEqual(prior,await g('.wall').getAttribute('src'));
   await g('#skinSlider').fill('1');
-  assert.equal(await g('.skinDock img').count(),1);
+  assert.equal(await g('.cx-main .skinDock img').count(),1);
   await click('#projectOpen');
   const download=async selector=>{
     const [d]=await Promise.all([p.waitForEvent('download'),click(selector)]);
@@ -80,7 +80,7 @@ async function run(browser){
   await click('#projectOpen');
   await g('#projectFile').setInputFiles({name:'sky.json',buffer:filedata,mimeType:'application/json'});
   await g('#skinSlider').waitFor();
-  assert.equal(await g('.skinDock strong').innerText(),'My 星轨');
+  assert.equal(await g('.cx-main .skinDock strong').innerText(),'My 星轨');
   await click('#useTheme');
   for(const [key,expected] of [['dsh','tintshell-dsh.zip'],['web','TintShell-Web-Skin.zip'],['live','tintshell-live-chat.vsix']]){
     await g('#dynamicPacks select').selectOption(key);

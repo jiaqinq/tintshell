@@ -18,6 +18,7 @@ Release notes and downloadable assets live on [GitHub Releases](https://github.c
 ### 改进 / Changed
 
 - README、README.en.md 与 CONTRIBUTING 补充浏览器测试、无障碍与国际化检查说明。
+- 浏览器测试运行器改为执行完全部文件并汇总失败项；修正个人资料测试在 Linux 上对滑动条节点的过宽定位。
 
 ## [0.11.0] - 2027-01-01
 
