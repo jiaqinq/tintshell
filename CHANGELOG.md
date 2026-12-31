@@ -4,6 +4,12 @@
 
 Release notes and downloadable assets live on [GitHub Releases](https://github.com/jiaqinq/tintshell/releases). Versions follow Semantic Versioning; the CLI reads its version from `package.json`.
 
+## [0.16.1] - 2027-01-01 · 发布预演产物修复 / Release dry-run artifact fix
+
+### 修复 / Fixed
+
+- 修复发布工作流 `dry_run` 上传路径使用带 `v` 标签导致找不到资产的问题；现在使用去掉前缀的版本目录，并设置 `if-no-files-found: error`，预演会真正上传校验后的发布资产。 / Fixed the release workflow dry-run artifact path, which used the v-prefixed tag and matched no files; it now uses the unprefixed version directory with `if-no-files-found: error`, so dry runs upload the verified release assets.
+
 ## [0.16.0] - 2027-01-01 · 社区治理、测试深化与发布预演 / Community governance, deeper tests, and release dry runs
 
 ### 新增 / Added
