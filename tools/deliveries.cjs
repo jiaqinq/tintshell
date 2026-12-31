@@ -11,6 +11,7 @@ function total(rows){
     if(!Number.isSafeInteger(asset.download_count)||asset.download_count<0)throw Error('Invalid asset count');
     count+=asset.download_count;
   }
+  if(!Number.isSafeInteger(count))throw Error('Invalid download total');
   return count;
 }
 async function read(fetchPage){
@@ -49,10 +50,11 @@ async function main(){
       return response.json();
     });
   }catch(e){console.warn('::warning::Could not update release counters: '+e.message);}
-  fs.writeFileSync(path.join(dir,'deliveries.svg'),badge(count));
-  fs.writeFileSync(path.join(dir,'deliveries-en.svg'),badge(count,'en'));
-  fs.writeFileSync(path.join(dir,'deliveries.json'),JSON.stringify({githubReleaseFileDownloads:count,asOfUTC:new Date().toISOString()})+'\n');
-  console.log('Published asset downloads:',count);
+  const safe=Number.isSafeInteger(count)&&count>=0?count:null;
+  fs.writeFileSync(path.join(dir,'deliveries.svg'),badge(safe));
+  fs.writeFileSync(path.join(dir,'deliveries-en.svg'),badge(safe,'en'));
+  fs.writeFileSync(path.join(dir,'deliveries.json'),JSON.stringify({githubReleaseFileDownloads:safe,asOfUTC:new Date().toISOString()})+'\n');
+  console.log('Published asset downloads:',safe);
 }
 module.exports={total,read,badge};
 if(require.main===module)main().catch(e=>{console.error(e.message);process.exitCode=1;});

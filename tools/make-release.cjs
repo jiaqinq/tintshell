@@ -46,10 +46,11 @@ function writeRelease(files, version, outDir) {
   fs.mkdirSync(outDir, {recursive: true});
   for (const [name, body] of Object.entries(release)) {
     const filename = path.join(outDir, name);
-    if (fs.existsSync(filename)) {
-      if (!fs.readFileSync(filename).equals(body)) throw Error('Existing release file differs: ' + name);
-    } else {
+    try {
       fs.writeFileSync(filename, body, {flag: 'wx'});
+    } catch (error) {
+      if (error.code !== 'EEXIST') throw error;
+      if (!fs.readFileSync(filename).equals(body)) throw Error('Existing release file differs: ' + name);
     }
     console.log(name, body.length, digest(body).slice(0, 12));
   }

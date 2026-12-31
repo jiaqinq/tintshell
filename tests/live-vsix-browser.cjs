@@ -68,7 +68,7 @@ async function check(browser){
       {kind:'text',value:untrusted,size:3,x:85,y:20,fx:'float',opacity:90,ink:'#ffeedd'}]
   });
   const g=s=>page.locator(s),click=s=>g(s).click();
-  const emit=msg=>page.evaluate(msg=>window.dispatchEvent(new MessageEvent('message',{data:msg})),msg);
+  const emit=msg=>page.evaluate(msg=>window.dispatchEvent(new MessageEvent('message',{data:msg,origin:location.origin,source:window})),msg);
   const sent=()=>page.evaluate(()=>window.sent);
   await page.evaluate(()=>{
     window.sent=[];

@@ -326,9 +326,16 @@ for (const [index,key] of keys.entries()) {
 }
 $('#opacity').oninput=e=>change({opacity:+e.target.value},true);
 $('#opacity').onchange=()=>commit(state);
+function imageUrl(value){
+  if(typeof value!=='string')return '';
+  try{
+    const url=new URL(value);
+    return url.protocol==='data:'&&/^image\/(?:png|jpeg|gif|webp|svg\+xml);base64,/.test(url.pathname)?url.href:'';
+  }catch{return '';}
+}
 function render() {
   const {theme:t,wall}=state;
-  const bg=(!studio?.isPlaying()&&state.wallPoster)||wall||art[t.id];
+  const bg=imageUrl((!studio?.isPlaying()&&state.wallPoster)||wall||art[t.id]);
   const img=$('.wall');
   $('#canvas').classList.toggle('noWall',!shown);
   if(bg && img.getAttribute('src')!==bg)img.src=bg;

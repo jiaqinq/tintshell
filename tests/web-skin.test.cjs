@@ -26,7 +26,10 @@ test('MV3 manifest scopes decorative shell to four origins and has no automatic 
   }
   assert.deepEqual(manifest.web_accessible_resources,[{resources:['layer.html'],matches:sites.map(s=>s+'/*')}]);
   assert.match(manifest.content_security_policy.extension_pages,/connect-src 'self'/);
-  assert.doesNotMatch(files['layer.html'].toString(),/data:|<script>|https?:|media\/|onload=/);
+  const layer=files['layer.html'].toString();
+  assert.doesNotMatch(layer,/data:|https?:|media\/|onload=/i);
+  assert.equal(layer.match(/<script\b/gi).length,1);
+  assert.match(layer,/<script src="layer\.js" defer><\/script>/);
   assert.ok(files[manifest.background.service_worker]);
 });
 

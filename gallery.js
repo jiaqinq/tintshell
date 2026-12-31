@@ -18,7 +18,10 @@
   const designer=()=> (online?'./':host)+language();
   const name=work=>work.sample?ui(work.theme.name):work.theme.name;
   const number=value=>value==null?'—':value.toLocaleString(TintLang.code);
-  const hash=work=>'#theme/'+work.slug;
+  const safeSlug=value=>typeof value==='string'&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)?value:'';
+  const safeFile=value=>typeof value==='string'&&/^[a-z0-9]+(?:-[a-z0-9]+)*--[a-f0-9]{16}\.(?:scene\.json|tint\.json)$/.test(value)?value:'';
+  const hash=work=>'#theme/'+safeSlug(work.slug);
+  const linkTo=value=>new URL(value,location.href).href;
   const iconPaths={
     globe:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M3 12h18M12 3C6 9 6 15 12 21 18 15 18 9 12 3',
     plus:'M12 5v14M5 12h14',search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',
@@ -66,7 +69,7 @@
       return frame;
     }
     const photo=el(detail?'div':'a','art');
-    if(!detail){photo.href=hash(item);title(photo,tr('查看 ','View ')+name(item));}
+    if(!detail){photo.href=linkTo(hash(item));title(photo,tr('查看 ','View ')+name(item));}
     for(const key of fields)photo.style.setProperty('--'+(key==='muted'?'mutedTheme':key),t[key]);
     photo.style.backgroundImage=artwork[t.id]?'url("'+artwork[t.id]+'")':'linear-gradient(140deg,var(--surface),var(--accent) 80%,var(--syntax))';
     if(item.sceneFile){
@@ -79,9 +82,15 @@
       photo.append(el('span','pieces',summary.steps?tr('滑动换装 · '+summary.steps+' 档','Reactive slider · '+summary.steps+' steps'):tr(summary.stickers+' 个元素 · '+summary.parts+' 项组件样式',summary.stickers+' layers · '+summary.parts+' styled parts')));
       return photo;
     }
-    photo.innerHTML='<div class="mock" aria-hidden="true"><div class="mockHead"><i></i><i></i><i></i><span>theme.ts</span></div>'+
-      '<div class="code"><b>const</b> palette = {\n  accent: <em>"'+t.accent+'"</em>,\n  syntax: <em>"'+t.syntax+'"</em>\n};\n<s>✓</s> '+tr('配色已就绪','Palette ready')+'</div></div>';
-    photo.firstElementChild.style.backgroundColor='color-mix(in srgb, '+t.bg+' '+t.opacity+'%, transparent)';
+    const mock=el('div','mock');mock.setAttribute('aria-hidden','true');
+    const head=el('div','mockHead');head.append(el('i'),el('i'),el('i'),el('span','','theme.ts'));
+    const code=el('div','code');
+    code.append(el('b','','const'),document.createTextNode(' palette = {\n  accent: '),el('em','','"'+t.accent+'"'),
+      document.createTextNode(',\n  syntax: '),el('em','','"'+t.syntax+'"'),document.createTextNode('\n};\n'),
+      el('s','','✓'),document.createTextNode(' '+tr('配色已就绪','Palette ready')));
+    mock.append(head,code);
+    mock.style.backgroundColor='color-mix(in srgb, '+t.bg+' '+t.opacity+'%, transparent)';
+    photo.append(mock);
     return photo;
   }
   function card(item,detail=false){
@@ -91,7 +100,7 @@
     const info=el('div','info'),line=el('div','line'),caption=el('h2');
     if(detail){caption.id='workTitle';caption.textContent=name(item);}
     else {
-      const open=el('a','',name(item));open.href=hash(item);caption.append(open);
+      const open=el('a','',name(item));open.href=linkTo(hash(item));caption.append(open);
     }
     const dots=el('div','dots');
     for(const key of ['bg','accent','syntax','success','danger']){
@@ -104,7 +113,7 @@
     const parent=works.get(item.remixOf);
     if(parent){
       const source=el('span','source',tr('改编自 ','Remix of '));
-      const link=el('a','',name(parent));link.href=hash(parent);source.append(link);by.append(source);
+      const link=el('a','',name(parent));link.href=linkTo(hash(parent));source.append(link);by.append(source);
     }
     info.append(line,by);
     if(detail){
@@ -123,7 +132,7 @@
       info.append(tiles);
     }
     const actions=el('div','actions');
-    const remix=el('a','try');remix.href=designer()+hash(item);
+    const remix=el('a','try');remix.href=linkTo(designer()+hash(item));
     remix.innerHTML=icon('edit')+tr('打开改编','Remix');
     const dl=el('a','dl');dl.rel='noreferrer';
     dl.innerHTML=icon('download')+tr('下载','Download')+'<strong></strong>';
@@ -142,12 +151,14 @@
       link.querySelector('strong').textContent=number(count);
       const label=count==null?tr('暂无下载统计','Downloads unavailable'):tr('下载 '+number(count)+' 次',number(count)+' downloads');
       title(link,(item.sceneFile?tr('下载完整主题 .scene.json','Download full theme .scene.json'):tr('下载配色文件','Download palette'))+' · '+label);
-      if(stats?.available){
-        link.href=downloads+item.filename;link.removeAttribute('download');
+      const filename=safeFile(item.filename);
+      if(stats?.available&&filename){
+        link.href=linkTo(downloads+filename);link.removeAttribute('download');
       }else{
         // The gallery remains usable if GitHub is unavailable or the file is still being published.
-        link.href=item.sceneFile?'./'+item.sceneFile:'data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify({format:'tintshell-v1',theme:item.theme},null,2)+'\n');
-        link.download=item.filename;
+        const local=safeFile(item.sceneFile);
+        link.href=local?'./'+local:'data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify({format:'tintshell-v1',theme:item.theme},null,2)+'\n');
+        link.download=filename||item.filename;
         title(link,tr('保存本地副本，不计入下载次数','Save local copy (uncounted)')+' · '+label);
       }
     }

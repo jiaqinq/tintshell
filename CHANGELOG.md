@@ -11,6 +11,7 @@ Release notes and downloadable assets live on [GitHub Releases](https://github.c
 - 跨平台单元测试矩阵：GitHub Actions 在 Ubuntu、Windows、macOS 上运行全部单元测试，并在 Ubuntu 上检查行/分支/函数覆盖率阈值。
 - 静态检查工具 `tools/check-source.cjs`：校验全部 JavaScript 语法、JSON 文档、npm 脚本目标、CLI 与包版本一致性以及 Markdown 本地链接。
 - 可复现的发布准备脚本 `tools/make-release.cjs`（`npm run release:prepare`），生成离线设计器、动态示例包、五目标示例与 SHA-256 校验文件。
+- CodeQL 代码扫描（`security-extended`）、Dependabot 工作流依赖更新，以及 GitHub 私下漏洞报告。
 - 开源与协作文档：MIT [LICENSE](LICENSE)、[SECURITY.md](SECURITY.md)、[CONTRIBUTING.md](CONTRIBUTING.md)、[CHANGELOG.md](CHANGELOG.md)、Issue 表单，以及 `.editorconfig` 和 `.gitattributes`。
 - `package.json` 补充许可证、仓库、主页、问题跟踪、关键词和测试覆盖率脚本。
 
@@ -21,6 +22,10 @@ Release notes and downloadable assets live on [GitHub Releases](https://github.c
 ### 修复 / Fixed
 
 - 修复 Windows 目录联接可绕过社区目录符号链接检查的问题（自 0.10.0 起）。
+- 社区投稿改为对已打开的文件描述符执行类型、大小检查与读取，消除检查与读取之间的文件替换窗口。
+- Live Chat 面板校验消息来源与来源域，并再次限制媒体 URL 只能为内嵌的图片/视频 data URL。
+- 社区展厅使用 DOM 节点构造模拟卡片，并对作品标识、文件名和链接进行白名单校验。
+- 修复发布准备脚本与统计快照脚本中的文件检查竞态，以及构建标签匹配正则的边界问题。
 
 ## [0.10.0] - 2026-12-31
 

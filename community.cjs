@@ -58,10 +58,24 @@ function checkKeys(text) {
 function readSubmission(file, scene) {
   const maxBytes = scene ? 40 * 1024 * 1024 : 8 * 1024;
   const limit = scene ? '单份作品不能超过 40 MiB' : '单份稿件不能超过 8 KiB';
-  const info = fs.lstatSync(file);
-  if (info.isSymbolicLink() || !info.isFile()) throw new Error('仅允许普通文件，禁止符号链接');
-  if (info.size > maxBytes) throw new Error(limit);
-  const bytes = fs.readFileSync(file, { flag: fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0) });
+  let fd;
+  try {
+    fd = fs.openSync(file, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+  } catch (error) {
+    if (error.code === 'ELOOP') throw new Error('仅允许普通文件，禁止符号链接');
+    throw error;
+  }
+  let bytes;
+  try {
+    // Check and read the opened descriptor, so the file cannot be swapped
+    // between the type/size check and the read.
+    const info = fs.fstatSync(fd);
+    if (!info.isFile()) throw new Error('仅允许普通文件，禁止符号链接');
+    if (info.size > maxBytes) throw new Error(limit);
+    bytes = fs.readFileSync(fd);
+  } finally {
+    fs.closeSync(fd);
+  }
   if (bytes.length > maxBytes) throw new Error(limit);
   let text, data;
   try {

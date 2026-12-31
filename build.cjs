@@ -35,7 +35,7 @@ function bundle(readText) {
 
   // Match only original tags, never new tags or "$&" etc. inside inserted code.
   // The entry point uses a stylesheet and ordinary, synchronous classic scripts.
-  const tags = /<link\b[^>]*>|<script\b[^>]*>\s*<\/script\s*>/gi;
+  const tags = /<link\b[^>]*>|<script\b[^>]*>\s*<\/script[^>]*>/gi;
   const output = readText('index.html').replace(tags, tag => {
     const css = /^<link\b/i.test(tag);
     if (css && !/\srel\s*=\s*["']stylesheet["']/i.test(tag)) return tag;

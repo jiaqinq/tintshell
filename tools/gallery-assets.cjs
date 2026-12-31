@@ -67,8 +67,14 @@ async function snapshot(){
   if(plan(entries,assets).length)throw Error('Some gallery files have not been published');
   const data={counts,releaseId,asOfUTC:new Date().toISOString()};
   const output=path.join(__dirname,'..','public','gallery.html');
-  if(!fs.lstatSync(output).isFile())throw Error('Build the site first.');
-  fs.writeFileSync(output,renderGallery(entries,data));
+  let fd;
+  try{fd=fs.openSync(output,fs.constants.O_RDWR|(fs.constants.O_NOFOLLOW||0));}
+  catch(error){if(error.code==='ENOENT'||error.code==='ELOOP')throw Error('Build the site first.');throw error;}
+  try{
+    if(!fs.fstatSync(fd).isFile())throw Error('Build the site first.');
+    fs.ftruncateSync(fd,0);
+    fs.writeSync(fd,renderGallery(entries,data));
+  }finally{fs.closeSync(fd);}
   console.log('Checked '+entries.length+' gallery files. Snapshot '+data.asOfUTC);
 }
 module.exports={plan};

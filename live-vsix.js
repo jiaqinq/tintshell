@@ -231,6 +231,17 @@ option{background:var(--surface);color:var(--text)}
     const input=el('input'),model=el('model'),send=el('send'),feed=el('feed');
     let data,zh,moving,busy=false,question,reply;
     const tr=(cn,en)=>zh?cn:en;
+    // Appearance data is validated before packaging, and checked again here so
+    // only embedded image/video data URLs can reach media elements.
+    function mediaUrl(value,type){
+      if(typeof value!=='string'||value.length>16*1024*1024+64)return '';
+      const allowed=type==='video'?/^video\/(?:mp4|webm);base64,/:/^image\/(?:png|jpeg|gif|webp);base64,/;
+      if(!/^data:(?:image\/(?:png|jpeg|gif|webp)|video\/(?:mp4|webm));base64,[A-Za-z0-9+/]+={0,2}$/.test(value))return '';
+      try{
+        const url=new URL(value);
+        return url.protocol==='data:'&&allowed.test(url.pathname)?url.href:'';
+      }catch{return '';}
+    }
     function paint(node,role,base){
       const p=data.parts[role];
       if(!p)return;
@@ -279,20 +290,26 @@ option{background:var(--surface);color:var(--text)}
         if(item.kind==='text'){media.textContent=item.value;continue;}
         const fallback=()=>{
           if(!media.isConnected)return;
-          const poster=document.createElement('img');
-          poster.alt='';poster.src=item.poster;poster.style.scale=media.style.scale;
-          media.replaceWith(poster);
+          const posterUrl=mediaUrl(item.poster,'image');
+          if(posterUrl){
+            const poster=document.createElement('img');
+            poster.alt='';poster.src=posterUrl;poster.style.scale=media.style.scale;
+            media.replaceWith(poster);
+          }else media.remove();
           el('warning').textContent=tr('视频无法播放，已显示封面。','Video unavailable. Showing the poster.');
         };
         if(video){
+          const videoUrl=mediaUrl(item.value,'video');
+          if(!videoUrl){fallback();continue;}
           media.muted=true;media.defaultMuted=true;media.playsInline=true;media.loop=true;media.autoplay=true;
-          media.poster=item.poster;media.onerror=fallback;media.src=item.value;
+          media.poster=mediaUrl(item.poster,'image');media.onerror=fallback;media.src=videoUrl;
           media.play().catch(fallback);
         }else{
+          const imageUrl=mediaUrl(item.value,'image'),posterUrl=mediaUrl(item.poster,'image');
           media.alt='';
-          if(moving)media.src=item.value;
-          else if(item.poster)media.src=item.poster;
-          else if(/^data:image\/(?:gif|webp|png);/i.test(item.value)){
+          if(moving&&imageUrl)media.src=imageUrl;
+          else if(posterUrl)media.src=posterUrl;
+          else if(imageUrl&&/^data:image\/(?:gif|webp|png);/i.test(imageUrl)){
             // Old scenes may have no poster. Freeze a frame locally on pause.
             const image=new Image();
             image.onload=()=>{
@@ -304,8 +321,8 @@ option{background:var(--surface);color:var(--text)}
               canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
               media.src=canvas.toDataURL();
             };
-            image.src=item.value;
-          }else media.src=item.value;
+            image.src=imageUrl;
+          }else if(imageUrl)media.src=imageUrl;
         }
       }
     }
@@ -372,6 +389,9 @@ option{background:var(--surface);color:var(--text)}
       })[reason]||tr('请求失败。请检查 Copilot 登录、授权、额度和网络连接，再重试。','Request failed. Check Copilot sign-in, access, quota and connection, then retry.');
     }
     window.addEventListener('message',event=>{
+      const fromHost=event.source===window.parent||event.source===window;
+      const trustedOrigin=event.origin===location.origin||event.origin==='null'||/^vscode-webview:\/\//.test(event.origin);
+      if(!fromHost||!trustedOrigin)return;
       const msg=event.data;
       if(!msg||typeof msg!=='object')return;
       if(!data){if(msg.type==='init')setup(msg);return;}
