@@ -99,8 +99,6 @@
       '<div class="layerButtons">'+['cover','flipX','flipY','raise','lower','front','behind','duplicate','deleteSticker'].map(key=>
         '<button id="'+key+'" data-caption="'+key+'"></button>').join('')+'</div></div>'+
       '<p class="tip" data-caption="tip"></p>';
-    $('#pics').setAttribute('aria-label',tr('插入图片、动图或视频','Insert media'));
-    $('#replacement').setAttribute('aria-label',tr('替换素材','Replace media'));
     const list=$('#stickerList'),controls=$('#stickerControls');
     function select(index){
       selected=index;
@@ -269,6 +267,8 @@
       }
       input.setAttribute('aria-label',tr('贴纸文字','Sticker text'));
       input.placeholder=tr('文字或表情','Text or emoji');
+      $('#pics').setAttribute('aria-label',tr('插入图片、动图或视频','Insert media'));
+      $('#replacement').setAttribute('aria-label',tr('替换素材','Replace media'));
       items.forEach((item,i)=>caption(item,i,layer.children[i]));
       if(items[selected])select(selected);
     }

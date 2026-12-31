@@ -18,6 +18,7 @@ Release notes and downloadable assets live on [GitHub Releases](https://github.c
 ### 改进 / Changed
 
 - README 增加 CI 状态徽章与贡献、安全、更新记录入口；投稿指南补充 Windows 目录联接说明。
+- 为设计器与贴纸面板的主要文件输入补充可访问名称（`aria-label`），并随界面语言切换。
 
 ### 修复 / Fixed
 
