@@ -2,9 +2,11 @@
 // Checks accessible names, labels, landmarks, headings, dialogs, and duplicate ids.
 'use strict';
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const path = require('node:path');
 const {pathToFileURL} = require('node:url');
 const {chromium} = require(require.resolve('playwright-core', {paths: [path.resolve(__dirname, '../.qa'), __dirname]}));
+const axeSource = fs.readFileSync(require.resolve('axe-core/axe.min.js', {paths: [path.resolve(__dirname, '../.qa'), __dirname]}), 'utf8');
 
 function audit() {
   const nameOf = el => {
@@ -67,6 +69,15 @@ async function checkPage(page, label) {
   assert.deepEqual(result.positiveTabindex, [], label + ' has positive tabindex values');
   assert.deepEqual(result.skips, [], label + ' skips heading levels');
   for (const dialog of result.openDialogs) assert.ok(dialog.name, label + ' dialog #' + dialog.id + ' has no accessible name');
+  if (!(await page.evaluate(() => typeof window.axe !== 'undefined'))) await page.addScriptTag({content: axeSource});
+  const violations = await page.evaluate(async () => {
+    const report = await axe.run(document, {
+      runOnly: {type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']},
+      resultTypes: ['violations']
+    });
+    return report.violations.map(item => ({id: item.id, impact: item.impact, nodes: item.nodes.map(node => node.target.join(' '))}));
+  });
+  assert.deepEqual(violations, [], label + ' has axe WCAG A/AA violations');
   return result;
 }
 
@@ -111,7 +122,7 @@ async function check(browser) {
   assert.equal(detail.openDialogs.length, 1, 'gallery detail should open the viewer dialog');
   await gallery.close();
   assert.deepEqual(errors, []);
-  console.log('OK: accessible names, dialog labels, images, landmarks, headings and ids in designer and gallery');
+  console.log('OK: accessible names, dialog labels, images, landmarks, headings, ids, and axe WCAG A/AA checks in designer and gallery');
 }
 
 (async () => {

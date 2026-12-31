@@ -43,6 +43,7 @@ This document explains module boundaries, data flow, and security invariants for
 - 动态包包含可执行扩展代码和原始媒体，必须由用户审阅后手动安装；生成过程不会安装或上传任何内容。
 - Live Chat 面板校验 `postMessage` 来源，并再次限制媒体 URL 只能为内嵌图片/视频 data URL。
 - 不读取或修改本机已安装的 Agent、编辑器、终端或浏览器配置；测试只使用临时目录、隔离的离线浏览器配置和仓库样例。
+- CI 与发布工作流中的第三方 GitHub Action 固定到完整提交 SHA；Dependabot 负责定期更新。构建与发布流程强制执行 `tools/check-budget.cjs` 的体积预算，浏览器回归包含 `axe-core` WCAG A/AA 自动扫描。
 
 ## 扩展指南 / Extending
 

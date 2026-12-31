@@ -19,10 +19,10 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
       - name: Verify tag matches package version
@@ -40,13 +40,14 @@ jobs:
             sudo env DEBIAN_FRONTEND=noninteractive timeout 180 apt-get -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 install -y -qq fonts-noto-cjk || true
           fi
       - name: Install browser test driver in ignored QA folder
-        run: npm install --prefix .qa --no-save --no-package-lock --ignore-scripts playwright-core@1.56.1
+        run: npm install --prefix .qa --no-save --no-package-lock --ignore-scripts playwright-core@1.56.1 axe-core@4.10.3
       - name: Run static checks, tests, coverage, build, and browser suite
         run: |
           node tools/check-source.cjs
           node --test --experimental-test-coverage --test-coverage-lines=80 --test-coverage-branches=90 --test-coverage-functions=90
           node build.cjs
           node site.cjs
+          node tools/check-budget.cjs
           node tests/run-browser-tests.cjs
       - name: Prepare release assets and notes
         env:

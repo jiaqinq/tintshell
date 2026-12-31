@@ -160,10 +160,12 @@ node site.cjs
 
 `build.cjs` creates the standalone `dist/TintShell.html`. `site.cjs` writes the designer (`index.html`), community gallery (`gallery.html`), `catalog.json`, and `theme.schema.json` to `public/`. You can also open the source `index.html` directly. The build step embeds the community data.
 
+After building, run `npm run check:budget` to verify the size budgets for the standalone file, site pages, catalog, and scene files.
+
 The [browser tests](tests/browser.cjs) run Chrome in a temporary offline profile. They cover 12 viewport sizes, five preview types, four scenes, image-based color extraction, download and reimport, and remix attribution. CI runs the same suite on Ubuntu, including the [accessibility check](tests/accessibility-browser.cjs); running them locally is optional. Viewport tests cannot verify behavior on a physical phone. Build the standalone file and static site first, then run `npm run test:browser` or the individual files below.
 
 ```sh
-npm install --prefix .qa --no-save --no-package-lock --ignore-scripts playwright-core@1.56.1
+npm install --prefix .qa --no-save --no-package-lock --ignore-scripts playwright-core@1.56.1 axe-core@4.10.3
 node tests/browser.cjs
 node tests/studio-browser.cjs
 node tests/delivery-browser.cjs

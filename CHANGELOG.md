@@ -4,6 +4,19 @@
 
 Release notes and downloadable assets live on [GitHub Releases](https://github.com/jiaqinq/tintshell/releases). Versions follow Semantic Versioning; the CLI reads its version from `package.json`.
 
+## [0.15.0] - 2027-01-01 · 无障碍对比度、体积预算与供应链加固 / Accessibility contrast, size budgets, and supply-chain hardening
+
+### 新增 / Added
+
+- 无障碍浏览器测试集成 `axe-core`，对设计器、主要对话框与展厅执行 WCAG 2.0/2.1 A/AA 自动扫描。 / Integrated `axe-core` into the accessibility browser test to run automated WCAG 2.0/2.1 A/AA scans on the designer, main dialogs, and gallery.
+- 新增 `tools/check-budget.cjs`（`npm run check:budget`），为 `dist/TintShell.html`、静态站页面、目录 JSON 与场景文件设置确定性体积预算，并纳入构建与发布工作流。 / Added `tools/check-budget.cjs` (`npm run check:budget`) with deterministic size budgets for the standalone designer, site pages, catalog JSON, and scene files, enforced in the build and release workflows.
+- 所有 GitHub Actions 第三方 Action 固定到完整提交 SHA，并保留版本注释供 Dependabot 更新。 / Pinned every third-party GitHub Action to a full commit SHA with version comments for Dependabot updates.
+
+### 修复 / Fixed
+
+- 加深设计器浅色界面的次要文字颜色（`--dim` 与分段按钮文字），使目标标签与布局说明达到 WCAG AA 4.5:1 对比度。 / Darkened secondary text in the light designer (`--dim` and segmented-button labels) so target tabs and layout captions meet WCAG AA 4.5:1 contrast.
+- 为体积预算检查补充单元测试，覆盖缺失输出与超限场景。 / Added unit tests for the size budget checker covering missing and oversized outputs.
+
 ## [0.14.1] - 2027-01-01 · 构建标签扫描与代码扫描清理 / Build tag scanner and code scanning cleanup
 
 ### 修复 / Fixed

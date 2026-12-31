@@ -160,10 +160,12 @@ node site.cjs
 
 `build.cjs` 生成单文件版 `dist/TintShell.html`。`site.cjs` 生成静态站目录 `public/`，其中含设计器 `index.html`、社区展厅 `gallery.html`、`catalog.json` 和 `theme.schema.json`。直接打开源码中的 `index.html` 也能编辑，社区数据在构建时嵌入。
 
+构建后可运行 `npm run check:budget` 核对单文件版、静态站页面、目录与场景文件的体积预算。
+
 [浏览器回归测试](tests/browser.cjs)使用本机 Chrome 和临时离线浏览器环境，覆盖 12 种窗口尺寸、五类预览、四个场景、取色、下载回读与改编来源。CI 在 Ubuntu 上运行同一组测试与[无障碍检查](tests/accessibility-browser.cjs)；本地可选运行。窗口模拟无法验证手机实机表现。先构建单文件版与静态站，再运行 `npm run test:browser`（或逐个运行以下文件）。
 
 ```sh
-npm install --prefix .qa --no-save --no-package-lock --ignore-scripts playwright-core@1.56.1
+npm install --prefix .qa --no-save --no-package-lock --ignore-scripts playwright-core@1.56.1 axe-core@4.10.3
 node tests/browser.cjs
 node tests/studio-browser.cjs
 node tests/delivery-browser.cjs

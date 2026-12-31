@@ -8,6 +8,7 @@ const test = require('node:test');
 const { writeRelease, digest } = require('../tools/make-release.cjs');
 const { checkScripts, checkVersion } = require('../tools/check-source.cjs');
 const { extractSection, notes } = require('../tools/release-notes.cjs');
+const { checkBudget } = require('../tools/check-budget.cjs');
 
 test('release preparation writes checksums and refuses conflicting files', t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tintshell-release-'));
@@ -52,4 +53,20 @@ test('release notes come from the matching changelog section with tag-safe links
   assert.match(result.body, /SHA256SUMS-9\.9\.9\.txt/);
   assert.equal(notes('9.9.8', changelog).title, 'TintShell 9.9.8');
   assert.throws(() => notes('9.9.7', changelog), /no section/);
+});
+
+test('size budget checker reports missing and oversized outputs', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tintshell-budget-'));
+  t.after(() => fs.rmSync(dir, {recursive: true, force: true}));
+  const missing = checkBudget(dir);
+  assert.ok(missing.errors.some(error => /missing/.test(error)));
+  fs.mkdirSync(path.join(dir, 'dist'));
+  fs.mkdirSync(path.join(dir, 'public'));
+  for (const name of ['dist/TintShell.html', 'public/index.html', 'public/gallery.html', 'public/catalog.json', 'public/theme.schema.json']) {
+    fs.writeFileSync(path.join(dir, name), 'x');
+  }
+  fs.writeFileSync(path.join(dir, 'public', 'demo.scene.json'), Buffer.alloc(3 * 1024 * 1024));
+  const oversized = checkBudget(dir);
+  assert.ok(oversized.errors.some(error => /scene budget/.test(error)));
+  assert.ok(oversized.report.some(line => line.startsWith('public/:')));
 });
