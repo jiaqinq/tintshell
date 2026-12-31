@@ -19,7 +19,7 @@ function assetFor({slug,theme,sceneFile,project}){
   return {filename:slug+'--'+sha256.slice(0,16)+'.tint.json',content,sha256};
 }
 function renderGallery(entries,snapshot=null){
-  const read=file=>fs.readFileSync(path.join(__dirname,file),'utf8');
+  const read=file=>fs.readFileSync(path.join(__dirname,file),'utf8').replace(/\r\n?/g,'\n');
   const artwork={};
   const items=entries.map(item=>{
     const {theme}=item;

@@ -10,6 +10,7 @@ This document explains module boundaries, data flow, and security invariants for
 - **离线优先**：设计器与单文件版不发起网络请求；在线展厅只向 GitHub 公开 API 查询下载统计。
 - **只生成文件**：不探测、启动、安装或修改已安装的 Agent、编辑器、终端、插件、凭据或会话。
 - **共享经典脚本**：浏览器与 Node 共用的模块以经典脚本编写，通过 `globalThis.Tint*` 暴露纯函数，必要时同时支持 `module.exports`。
+- **可复现构建**：读取文本资源时统一把 CRLF 规范化为 LF，使 Windows 与 Linux 检出生成相同的单文件版与确定性动态包；宠物示例由浏览器画布与系统字体生成，字节可能随平台略有差异，其校验值以同次发布生成的 `SHA256SUMS` 为准。
 
 ## 目录结构 / Layout
 

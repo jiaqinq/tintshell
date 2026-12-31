@@ -4,6 +4,14 @@
 
 Release notes and downloadable assets live on [GitHub Releases](https://github.com/jiaqinq/tintshell/releases). Versions follow Semantic Versioning; the CLI reads its version from `package.json`.
 
+## [0.14.0] - 2027-01-01 · 跨平台可复现构建 / Cross-platform reproducible builds
+
+### 改进 / Changed
+
+- `build.cjs`、`cli.cjs` 与 `gallery.cjs` 在读取文本资源时统一把 CRLF 规范化为 LF；Windows 与 Linux 检出生成的 `TintShell.html`、DSH 插件、Live Chat VSIX、Web Skin 与五目标 ZIP 现可得到相同 SHA-256（宠物示例因浏览器字体渲染差异除外）。 / Normalised CRLF to LF when reading text assets in build, CLI, and gallery code; Windows and Linux checkouts now produce identical SHA-256 values for `TintShell.html`, the DSH plugin, Live Chat VSIX, Web Skin, and the five-target ZIP (the pet example still varies with browser font rendering).
+- 新增单元测试验证打包输出与检出换行符无关。 / Added a unit test proving bundled output is independent of checkout line endings.
+- ARCHITECTURE 说明构建可复现性边界。 / Documented the reproducibility boundary in ARCHITECTURE.
+
 ## [0.13.0] - 2027-01-01 · 自动化发布与键盘可访问性 / Automated releases and keyboard accessibility
 
 ### 新增 / Added

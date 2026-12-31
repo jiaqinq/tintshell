@@ -117,8 +117,8 @@ function dynamicPackage(format,project,selection,includeScene=false){
   try{
     for(const [id,asset] of assets){
       if(!/^art\/[a-z0-9_-]+\.svg$/.test(asset))throw Error('Unknown illustration id');
-      const data=require('node:fs').readFileSync(require('node:path').join(__dirname,asset));
-      palette.art[id]='data:image/svg+xml;base64,'+data.toString('base64');
+      const data=require('node:fs').readFileSync(require('node:path').join(__dirname,asset),'utf8').replace(/\r\n?/g,'\n');
+      palette.art[id]='data:image/svg+xml;base64,'+Buffer.from(data,'utf8').toString('base64');
     }
     const file=builder.build(project);
     return {format,filename:file.filename,mime:file.mime,encoding:'base64',content:Buffer.from(file.content).toString('base64')};

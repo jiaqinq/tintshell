@@ -72,6 +72,13 @@ test('unexpected resources and missing references fail the build', () => {
   assert.throws(() => bundle(read), /无法内嵌资源/);
 });
 
+test('bundled output is independent of checkout line endings', () => {
+  const files = fixture();
+  const unix = bundle(name => files[name]);
+  const windows = Object.fromEntries(Object.entries(files).map(([name, source]) => [name, source.replace(/\n/g, '\r\n')]));
+  assert.equal(bundle(name => windows[name]), unix);
+});
+
 test('build writes a reproducible file and preserves it if an input disappears', t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tintshell-build-'));
   const files = fixture();

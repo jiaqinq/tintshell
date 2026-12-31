@@ -5,6 +5,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 function bundle(readText) {
+  // Normalise text inputs so builds are identical across Windows and Unix checkouts.
+  const read = file => readText(file).replace(/\r\n?/g, '\n');
   const remaining = new Set(['styles.css', 'color.js', 'exports.js', 'palette.js', 'app.js']);
   const optional = new Set(['host-exports.js','card.js','formats.js','editor-exports.js','cn-agents.js','opencode.js','terminal-hosts.js','more-agents.js']);
   for(const name of ['terminal-preview.js','editor-preview.js','ambience.js','stickers.js','studio.js','studio.css','terminal-preview.css','editor-preview.css']) optional.add(name);
@@ -24,7 +26,7 @@ function bundle(readText) {
     const result = source.replace(/(['"`])(?:\.\/)?(art\/[^'"`\r\n]*)\1/g, (_, quote, file) => {
       if (!/^art\/[a-z0-9_-]+\.svg$/i.test(file)) throw new Error('无效插画路径 ' + file);
       if (!art.has(file)) {
-        const data = Buffer.from(readText(file), 'utf8').toString('base64');
+        const data = Buffer.from(readText(file).replace(/\r\n?/g, '\n'), 'utf8').toString('base64');
         art.set(file, 'data:image/svg+xml;base64,' + data);
       }
       return quote + art.get(file) + quote;
@@ -36,7 +38,7 @@ function bundle(readText) {
   // Match only original tags, never new tags or "$&" etc. inside inserted code.
   // The entry point uses a stylesheet and ordinary, synchronous classic scripts.
   const tags = /<link\b[^>]*>|<script\b[^>]*>\s*<\/script[^>]*>/gi;
-  const output = readText('index.html').replace(tags, tag => {
+  const output = read('index.html').replace(tags, tag => {
     const css = /^<link\b/i.test(tag);
     if (css && !/\srel\s*=\s*["']stylesheet["']/i.test(tag)) return tag;
     const src = css ? /\shref\s*=\s*(["'])(.*?)\1/i : /\ssrc\s*=\s*(["'])(.*?)\1/i;
@@ -44,7 +46,7 @@ function bundle(readText) {
     if (!file || css !== file.endsWith('.css') || !(remaining.delete(file) || optional.delete(file))) {
       throw new Error('无法内嵌资源或资源重复 ' + tag);
     }
-    let source = readText(file);
+    let source = read(file);
     if (css) {
       source = source.replace(/<(?=\/style\b)/gi, '\\3c ');
       return '<style>\n' + source + '\n</style>';
