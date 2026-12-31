@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: actions/setup-node@v7
@@ -37,7 +37,7 @@ jobs:
               node "$7/tools/dsh-proof.cjs"
           ' isolated "$(id -un)" "$PATH" "$RUNNER_TEMP" "$RUNNER_OS" "$RUNNER_ENVIRONMENT" \
             "$GITHUB_ACTIONS" "$GITHUB_WORKSPACE"
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: dsh-web-0.4.0-rc.2

@@ -16,7 +16,7 @@ jobs:
       matrix:
         client: [vscode, pi]
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: actions/setup-node@v7
@@ -63,7 +63,7 @@ jobs:
               xvfb-run -a -s "-screen 0 1280x820x24" bash "$7/tools/render-client.sh" "$8"
           ' isolated "$(id -un)" "$PATH" "$RUNNER_TEMP" "$RUNNER_OS" "$RUNNER_ENVIRONMENT" \
             "$GITHUB_ACTIONS" "$GITHUB_WORKSPACE" "${{ matrix.client }}"
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: sample-${{ matrix.client }}
