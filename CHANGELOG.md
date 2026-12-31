@@ -4,6 +4,16 @@
 
 Release notes and downloadable assets live on [GitHub Releases](https://github.com/jiaqinq/tintshell/releases). Versions follow Semantic Versioning; the CLI reads its version from `package.json`.
 
+## [0.20.0] - 2027-01-01 · 工作台端到端回归纳入 CI / Workbench end-to-end regression in CI
+
+### 新增 / Added
+
+- 将现有的 [tests/workbench-browser.cjs](tests/workbench-browser.cjs) 纳入 `npm run test:browser` 与 CI 浏览器任务：覆盖 40 个实测页面、模型菜单、宠物动作表与 ZIP、45 项目标、多目标打包、作品回读与窄屏对话框；浏览器测试套件增至 15 组。 / Promoted `tests/workbench-browser.cjs` into `npm run test:browser` and the CI browser job, covering 40 evidence pages, model menus, pet motion sheets and ZIPs, 45 destinations, multi-target packaging, project round trips, and narrow dialogs; the browser suite now has 15 files.
+
+### 改进 / Changed
+
+- README、README.en.md 与 CONTRIBUTING 同步工作台端到端检查说明。 / Updated the READMEs and CONTRIBUTING for the workbench end-to-end check.
+
 ## [0.19.0] - 2027-01-01 · 离线加载性能冒烟预算 / Offline load performance smoke budgets
 
 ### 新增 / Added

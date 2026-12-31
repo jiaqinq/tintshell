@@ -31,7 +31,7 @@ node site.cjs
 
 ## 浏览器回归测试 / Browser regression tests
 
-浏览器测试使用本机 Chrome 的临时离线配置，不读取已有用户资料，也不会访问已安装的 Agent。先构建 `dist/TintShell.html` 与 `public/`，再按 [README](README.md) 在 `.qa` 中安装 `playwright-core` 与 `axe-core`，然后运行 `npm run test:browser`（包含 `tests/accessibility-browser.cjs` 的 WCAG A/AA 自动检查与 `tests/performance-browser.cjs` 的离线加载/DOM/堆预算冒烟检查）。CI 在 Ubuntu 上运行同一组浏览器测试；真实窗口的取证只在 GitHub 托管的临时环境中进行。
+浏览器测试使用本机 Chrome 的临时离线配置，不读取已有用户资料，也不会访问已安装的 Agent。先构建 `dist/TintShell.html` 与 `public/`，再按 [README](README.md) 在 `.qa` 中安装 `playwright-core` 与 `axe-core`，然后运行 `npm run test:browser`（包含 `tests/accessibility-browser.cjs` 的 WCAG A/AA 自动检查、`tests/performance-browser.cjs` 的离线加载/DOM/堆预算冒烟检查，以及 `tests/workbench-browser.cjs` 的 40 页面与多目标打包端到端检查）。CI 在 Ubuntu 上运行同一组浏览器测试；真实窗口的取证只在 GitHub 托管的临时环境中进行。
 
 Browser tests launch local Chrome with a temporary offline profile and never inspect installed agents. Build `dist/TintShell.html` first, then follow the [README](README.en.md) to install `playwright-core` under `.qa` and run the browser test files.
 

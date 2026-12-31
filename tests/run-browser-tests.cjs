@@ -19,7 +19,8 @@ const tests = [
   'accessibility-browser.cjs',
   'i18n-browser.cjs',
   'keyboard-browser.cjs',
-  'performance-browser.cjs'
+  'performance-browser.cjs',
+  'workbench-browser.cjs'
 ];
 
 const root = path.resolve(__dirname, '..');
