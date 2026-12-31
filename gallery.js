@@ -198,7 +198,11 @@
   }
   function translate(){
     document.documentElement.lang=tr('zh-CN','en');
-    document.title=tr('社区展厅 · 彩壳 TintShell','Theme gallery · TintShell');
+    const pageTitle=tr('社区展厅 · 彩壳 TintShell','Theme gallery · TintShell');
+    const description=tr('浏览彩壳 TintShell 社区展厅的编程助手主题与配色，在线预览完整主题并打开设计器改编。','Browse community themes and palettes for coding agents in TintShell, preview full themes, and remix them in the designer.');
+    document.title=pageTitle;
+    $('#ogTitle').content=$('#twitterTitle').content=pageTitle;
+    $('#metaDescription').content=$('#ogDescription').content=$('#twitterDescription').content=description;
     for(const [node,zh] of labels)node.textContent=tr(zh,node.dataset.en);
     $('#language span').textContent=tr('EN','中文');
     title($('#language'),tr('Switch to English','切换至简体中文'));

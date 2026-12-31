@@ -27,7 +27,13 @@ function site(output=path.join(__dirname,'public')){
     'index.html':index,
     'gallery.html':renderGallery(entries),
     'catalog.json':JSON.stringify(catalogue,null,2)+'\n',
-    'theme.schema.json':JSON.stringify(schema,null,2)+'\n'
+    'theme.schema.json':JSON.stringify(schema,null,2)+'\n',
+    'robots.txt':'User-agent: *\nAllow: /\n\nSitemap: https://jiaqinq.github.io/tintshell/sitemap.xml\n',
+    'sitemap.xml':'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+
+      '  <url><loc>https://jiaqinq.github.io/tintshell/</loc></url>\n'+
+      '  <url><loc>https://jiaqinq.github.io/tintshell/gallery.html</loc></url>\n'+
+      '</urlset>\n',
+    'preview.png':fs.readFileSync(path.join(__dirname,'docs','preview.png'))
   };
   for(const item of entries)if(item.sceneFile){
     const file=assetFor(item);

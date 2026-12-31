@@ -13,13 +13,20 @@ async function read(file){
   return response.text();
 }
 async function check(){
-  const [html,raw,schema,gallery]=await Promise.all(['','catalog.json','theme.schema.json','gallery.html'].map(read));
+  const [html,raw,schema,gallery,robots,sitemap]=await Promise.all(['','catalog.json','theme.schema.json','gallery.html','robots.txt','sitemap.xml'].map(read));
   const catalog=JSON.parse(raw);
   for (const [name,actual] of [['catalog.json',catalog],['theme.schema.json',JSON.parse(schema)]]) {
     const expected=JSON.parse(fs.readFileSync(path.join(__dirname,'public',name),'utf8'));
     assert.deepEqual(actual,expected,name+' differs from this revision');
   }
   assert.ok(html.includes('<title>TintShell')&&html.includes('id="allAgents"'));
+  assert.match(html,/<link rel="canonical" href="https:\/\/jiaqinq\.github\.io\/tintshell\/">/);
+  assert.match(robots,/Sitemap: https:\/\/jiaqinq\.github\.io\/tintshell\/sitemap\.xml/);
+  assert.match(sitemap,/<loc>https:\/\/jiaqinq\.github\.io\/tintshell\/gallery\.html<\/loc>/);
+  const preview=await fetch(new URL('preview.png',base),{signal:AbortSignal.timeout(20000),redirect:'error'});
+  assert.ok(preview.ok,'preview.png HTTP '+preview.status);
+  assert.match(preview.headers.get('content-type')||'',/image\/png/);
+  assert.ok((await preview.arrayBuffer()).byteLength>10000,'preview.png is unexpectedly small');
   const match=html.match(/data-community="([A-Za-z0-9+/=]+)"/);
   assert.ok(match,'missing embedded gallery');
   assert.deepEqual(JSON.parse(Buffer.from(match[1],'base64').toString('utf8')),catalog.community);

@@ -41,6 +41,9 @@ async function check(browser) {
     assert.equal(await page.locator('html').getAttribute('lang'), 'en', label + ' should start in English');
     const leftover = await page.evaluate(scan);
     assert.deepEqual(leftover, [], label + ' has untranslated Chinese outside the language switch');
+    const meta = await page.evaluate(() => ['meta[name="description"]', 'meta[property="og:title"]', 'meta[property="og:description"]', 'meta[name="twitter:title"]', 'meta[name="twitter:description"]']
+      .map(selector => document.querySelector(selector)?.getAttribute('content') || ''));
+    assert.ok(meta.every(value => value && !/\p{Script=Han}/u.test(value)), label + ' metadata has untranslated Chinese');
     await page.close();
   }
   assert.deepEqual(errors, []);

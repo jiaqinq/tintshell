@@ -80,14 +80,26 @@ test('site contains only the designer, gallery, approved JSON and reviewed captu
   const assets=readCommunity().filter(i=>i.sceneFile).map(i=>i.sceneFile);
   assets.push(...new Set(Object.values(TintVerified).flatMap(r=>r.baseline?[r,r.baseline]:[r]).filter(r=>r.file?.startsWith('docs/proofs/')).map(r=>'verified-'+r.hash+'.png')));
   t.after(()=>{
-    for(const file of ['index.html','gallery.html','catalog.json','theme.schema.json','private.txt',...assets])fs.rmSync(path.join(dir,file),{force:true});
+    for(const file of ['index.html','gallery.html','catalog.json','theme.schema.json','robots.txt','sitemap.xml','preview.png','private.txt',...assets])fs.rmSync(path.join(dir,file),{force:true});
     fs.rmdirSync(dir);
   });
   const result=site(dir);
-  assert.deepEqual(fs.readdirSync(dir).sort(),['catalog.json','gallery.html','index.html','theme.schema.json',...assets].sort());
+  assert.deepEqual(fs.readdirSync(dir).sort(),['catalog.json','gallery.html','index.html','preview.png','robots.txt','sitemap.xml','theme.schema.json',...assets].sort());
   const html=fs.readFileSync(path.join(dir,'index.html'),'utf8');
   assert.equal(html,render());
   assert.doesNotMatch(html,/<script\b[^>]*\bsrc=|<link\b[^>]*\bstylesheet/);
+  assert.match(html,/<link rel="canonical" href="https:\/\/jiaqinq\.github\.io\/tintshell\/">/);
+  assert.match(html,/<meta property="og:image" content="https:\/\/jiaqinq\.github\.io\/tintshell\/preview\.png">/);
+  assert.match(html,/<link rel="icon" type="image\/svg\+xml" href="data:image\/svg\+xml;base64,/);
+  const galleryHtml=fs.readFileSync(path.join(dir,'gallery.html'),'utf8');
+  assert.match(galleryHtml,/<link rel="canonical" href="https:\/\/jiaqinq\.github\.io\/tintshell\/gallery\.html">/);
+  assert.match(galleryHtml,/<meta property="og:title" id="ogTitle"/);
+  assert.match(galleryHtml,/<meta name="description" id="metaDescription"/);
+  assert.match(fs.readFileSync(path.join(dir,'robots.txt'),'utf8'),/Sitemap: https:\/\/jiaqinq\.github\.io\/tintshell\/sitemap\.xml/);
+  const sitemap=fs.readFileSync(path.join(dir,'sitemap.xml'),'utf8');
+  assert.match(sitemap,/<loc>https:\/\/jiaqinq\.github\.io\/tintshell\/<\/loc>/);
+  assert.match(sitemap,/<loc>https:\/\/jiaqinq\.github\.io\/tintshell\/gallery\.html<\/loc>/);
+  assert.ok(fs.readFileSync(path.join(dir,'preview.png')).equals(fs.readFileSync(path.join(__dirname,'..','docs','preview.png'))));
   const raw=html.match(/data-community="([^"]+)"/)[1];
   assert.deepEqual(JSON.parse(Buffer.from(raw,'base64').toString()),readCommunity());
   assert.deepEqual(result,JSON.parse(fs.readFileSync(path.join(dir,'catalog.json'),'utf8')));

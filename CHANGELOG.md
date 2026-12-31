@@ -4,6 +4,19 @@
 
 Release notes and downloadable assets live on [GitHub Releases](https://github.com/jiaqinq/tintshell/releases). Versions follow Semantic Versioning; the CLI reads its version from `package.json`.
 
+## [0.17.0] - 2027-01-01 · 站点可发现性与元数据国际化 / Site discoverability and localized metadata
+
+### 新增 / Added
+
+- 设计器与展厅新增 canonical、Open Graph 与 Twitter Card 元数据、内联 SVG favicon；展厅的标题与描述随中英文界面切换。 / Added canonical URLs, Open Graph and Twitter Card metadata, and an inline SVG favicon to the designer and gallery; the gallery title and description now follow the interface language.
+- 静态站新增 `robots.txt`、`sitemap.xml` 与社交预览图 `preview.png`；[check-pages.cjs](check-pages.cjs) 线上健康检查会验证这些文件及 canonical 元数据。 / The static site now publishes `robots.txt`, `sitemap.xml`, and the social preview image `preview.png`; the online health check in `check-pages.cjs` verifies them along with the canonical metadata.
+- 站点集成测试覆盖新增文件、元数据标签与预览图字节一致性；国际化浏览器测试增加元数据残留中文检查。 / Site integration tests cover the new files, metadata tags, and preview bytes; the i18n browser test now checks metadata for leftover Chinese.
+- 仓库启用 Dependabot 安全更新（Secret Scanning 与推送保护此前已启用）。 / Enabled Dependabot security updates on the repository (Secret Scanning and push protection were already enabled).
+
+### 修复 / Fixed
+
+- 修复展厅 `translate()` 中局部变量遮蔽 `title()` 辅助函数导致语言切换报错的问题；该问题由新增的元数据国际化检查捕获。 / Fixed the gallery `translate()` local variable shadowing the `title()` helper, which broke language switching; the new metadata i18n check caught it.
+
 ## [0.16.1] - 2027-01-01 · 发布预演产物修复 / Release dry-run artifact fix
 
 ### 修复 / Fixed
