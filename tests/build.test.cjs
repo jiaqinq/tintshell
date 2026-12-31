@@ -79,6 +79,19 @@ test('bundled output is independent of checkout line endings', () => {
   assert.equal(bundle(name => windows[name]), unix);
 });
 
+test('asset scanning ignores comments and accepts spaced closing tags', () => {
+  const files = fixture();
+  files['index.html'] = files['index.html'].replace('<script src="app.js"></script>',
+    '<!-- <script src="missing.js"></script> -->\n<script src="app.js"></script >');
+  const html = bundle(name => files[name]);
+  assert.ok(html.includes('<!-- <script src="missing.js"></script> -->'));
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)];
+  assert.equal(scripts.length, 4);
+  const context = vm.createContext({});
+  for (const [, source] of scripts) vm.runInContext(source, context);
+  assert.equal(context.first, context.urls[0]);
+});
+
 test('build writes a reproducible file and preserves it if an input disappears', t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tintshell-build-'));
   const files = fixture();

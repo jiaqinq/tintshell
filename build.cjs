@@ -4,6 +4,64 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
+function tagEnd(html, from) {
+  let quote = '';
+  for (let i = from; i < html.length; i++) {
+    const char = html[i];
+    if (quote) {
+      if (char === quote) quote = '';
+    } else if (char === '"' || char === "'") quote = char;
+    else if (char === '>') return i;
+  }
+  return -1;
+}
+
+function assetElement(html, start) {
+  if (html.slice(start + 1, start + 5).toLowerCase() === 'link' && /[\s/>]/.test(html[start + 5] || '')) {
+    const end = tagEnd(html, start + 5);
+    return end < 0 ? null : {end: end + 1, tag: html.slice(start, end + 1)};
+  }
+  if (html.slice(start + 1, start + 7).toLowerCase() === 'script' && /[\s/>]/.test(html[start + 7] || '')) {
+    const openEnd = tagEnd(html, start + 7);
+    if (openEnd < 0) return null;
+    let cursor = openEnd + 1;
+    while (cursor < html.length) {
+      const close = html.toLowerCase().indexOf('</script', cursor);
+      if (close < 0) return null;
+      if (/[\s>]/.test(html[close + 8] || '')) {
+        const closeEnd = tagEnd(html, close + 8);
+        if (closeEnd >= 0) return {end: closeEnd + 1, tag: html.slice(start, closeEnd + 1)};
+      }
+      cursor = close + 8;
+    }
+  }
+  return null;
+}
+
+function replaceAssetTags(html, replace) {
+  let output = '', cursor = 0;
+  while (cursor < html.length) {
+    const start = html.indexOf('<', cursor);
+    if (start < 0) break;
+    if (html.startsWith('<!--', start)) {
+      const end = html.indexOf('-->', start + 4);
+      const next = end < 0 ? html.length : end + 3;
+      output += html.slice(cursor, next);
+      cursor = next;
+      continue;
+    }
+    const element = assetElement(html, start);
+    if (!element) {
+      output += html.slice(cursor, start + 1);
+      cursor = start + 1;
+      continue;
+    }
+    output += html.slice(cursor, start) + replace(element.tag);
+    cursor = element.end;
+  }
+  return output + html.slice(cursor);
+}
+
 function bundle(readText) {
   // Normalise text inputs so builds are identical across Windows and Unix checkouts.
   const read = file => readText(file).replace(/\r\n?/g, '\n');
@@ -35,10 +93,9 @@ function bundle(readText) {
     return result;
   }
 
-  // Match only original tags, never new tags or "$&" etc. inside inserted code.
-  // The entry point uses a stylesheet and ordinary, synchronous classic scripts.
-  const tags = /<link\b[^>]*>|<script\b[^>]*>\s*<\/script[^>]*>/gi;
-  const output = read('index.html').replace(tags, tag => {
+  // Inline only the original stylesheet and empty script elements. A small
+  // scanner ignores comments and inserted code, including "$&" and tags in strings.
+  const output = replaceAssetTags(read('index.html'), tag => {
     const css = /^<link\b/i.test(tag);
     if (css && !/\srel\s*=\s*["']stylesheet["']/i.test(tag)) return tag;
     const src = css ? /\shref\s*=\s*(["'])(.*?)\1/i : /\ssrc\s*=\s*(["'])(.*?)\1/i;

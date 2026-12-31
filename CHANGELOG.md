@@ -4,6 +4,13 @@
 
 Release notes and downloadable assets live on [GitHub Releases](https://github.com/jiaqinq/tintshell/releases). Versions follow Semantic Versioning; the CLI reads its version from `package.json`.
 
+## [0.14.1] - 2027-01-01 · 构建标签扫描与代码扫描清理 / Build tag scanner and code scanning cleanup
+
+### 修复 / Fixed
+
+- `build.cjs` 用显式标签扫描器替换用于内联脚本与样式的正则，支持注释、引号内属性与 `</script >` 等闭合形式，并消除 CodeQL `js/bad-tag-filter` 告警。 / Replaced the inline-tag regular expression in `build.cjs` with an explicit tag scanner that handles comments, quoted attributes, and closing forms such as `</script >`, clearing the CodeQL `js/bad-tag-filter` alert.
+- 新增构建测试覆盖带注释与空格闭合标签的入口解析。 / Added a build test for entry tags with comments and spaced closing tags.
+
 ## [0.14.0] - 2027-01-01 · 跨平台可复现构建 / Cross-platform reproducible builds
 
 ### 改进 / Changed
