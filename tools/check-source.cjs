@@ -31,14 +31,14 @@ function trackedFiles() {
   }
 }
 
-function read(rel) {
-  return fs.readFileSync(path.join(root, rel), 'utf8');
+function read(rel, base = root) {
+  return fs.readFileSync(path.join(base, rel), 'utf8');
 }
 
-function checkSyntax(files, errors) {
+function checkSyntax(files, errors, base = root) {
   let checked = 0;
   for (const rel of files.filter(file => /\.(?:c?js)$/.test(file))) {
-    const source = read(rel).replace(/^#![^\n]*\n/, '');
+    const source = read(rel, base).replace(/^#![^\n]*\n/, '');
     try {
       new vm.Script(source, {filename: rel});
       checked++;
@@ -49,11 +49,11 @@ function checkSyntax(files, errors) {
   return checked;
 }
 
-function checkJson(files, errors) {
+function checkJson(files, errors, base = root) {
   let checked = 0;
   for (const rel of files.filter(file => file.endsWith('.json'))) {
     try {
-      JSON.parse(read(rel).replace(/^\uFEFF/, ''));
+      JSON.parse(read(rel, base).replace(/^\uFEFF/, ''));
       checked++;
     } catch (error) {
       errors.push(`Invalid JSON in ${rel}: ${error.message}`);
@@ -62,20 +62,20 @@ function checkJson(files, errors) {
   return checked;
 }
 
-function checkVersion(files, errors) {
+function checkVersion(files, errors, base = root) {
   if (!files.includes('package.json')) {
     errors.push('package.json is missing');
     return null;
   }
-  const pkg = JSON.parse(read('package.json'));
+  const pkg = JSON.parse(read('package.json', base));
   if (typeof pkg.version !== 'string' || !/^\d+\.\d+\.\d+$/.test(pkg.version)) {
     errors.push('package.json version must be a semantic version');
     return pkg.version;
   }
   let cliVersion;
   try {
-    const help = execFileSync(process.execPath, [path.join(root, 'cli.cjs'), '--lang', 'en', '--help'], {
-      cwd: root, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024, windowsHide: true
+    const help = execFileSync(process.execPath, [path.join(base, 'cli.cjs'), '--lang', 'en', '--help'], {
+      cwd: base, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024, windowsHide: true
     });
     cliVersion = JSON.parse(help).version;
   } catch (error) {
@@ -88,16 +88,16 @@ function checkVersion(files, errors) {
   return pkg.version;
 }
 
-function checkScripts(files, errors) {
+function checkScripts(files, errors, base = root) {
   if (!files.includes('package.json')) return 0;
-  const pkg = JSON.parse(read('package.json'));
+  const pkg = JSON.parse(read('package.json', base));
   let checked = 0;
   for (const [name, command] of Object.entries(pkg.scripts || {})) {
     const match = /^node\s+([^\s]+)/.exec(command);
     if (!match) continue;
     const target = match[1];
     if (target.startsWith('-')) continue;
-    if (!fs.existsSync(path.join(root, target))) errors.push(`npm script ${name} points to missing file ${target}`);
+    if (!fs.existsSync(path.join(base, target))) errors.push(`npm script ${name} points to missing file ${target}`);
     checked++;
   }
   return checked;
@@ -109,10 +109,10 @@ function markdownWithoutCode(source) {
     .replace(/`[^`\n]+`/g, '');
 }
 
-function checkLinks(files, errors) {
+function checkLinks(files, errors, base = root) {
   let checked = 0;
   for (const rel of files.filter(file => file.endsWith('.md'))) {
-    const text = markdownWithoutCode(read(rel));
+    const text = markdownWithoutCode(read(rel, base));
     for (const match of text.matchAll(/!?\[[^\]]*\]\(\s*(<[^>]+>|[^)\s]+)(?:\s+["'][^)]*["'])?\s*\)/g)) {
       let target = match[1].replace(/^<|>$/g, '').trim();
       if (!target || /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(target)) continue;
@@ -120,7 +120,7 @@ function checkLinks(files, errors) {
       if (!target) continue;
       let decoded;
       try { decoded = decodeURIComponent(target); } catch { decoded = target; }
-      const resolved = decoded.startsWith('/') ? path.join(root, decoded) : path.resolve(root, path.dirname(rel), decoded);
+      const resolved = decoded.startsWith('/') ? path.join(base, decoded) : path.resolve(base, path.dirname(rel), decoded);
       checked++;
       if (!fs.existsSync(resolved)) errors.push(`Broken local link in ${rel}: ${match[1]}`);
     }

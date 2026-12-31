@@ -1,8 +1,8 @@
 # 参与贡献 / Contributing
 
-感谢你愿意改进 TintShell。开始之前请阅读 [AGENTS.md](AGENTS.md)、[ARCHITECTURE.md](ARCHITECTURE.md)、[COMMUNITY.md](COMMUNITY.md) 和 [SECURITY.md](SECURITY.md)。
+感谢你愿意改进 TintShell。开始之前请阅读 [AGENTS.md](AGENTS.md)、[ARCHITECTURE.md](ARCHITECTURE.md)、[COMMUNITY.md](COMMUNITY.md)、[SECURITY.md](SECURITY.md) 和 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)。
 
-Thanks for helping improve TintShell. Please read [AGENTS.md](AGENTS.md), [ARCHITECTURE.md](ARCHITECTURE.md), [COMMUNITY.md](COMMUNITY.md), and [SECURITY.md](SECURITY.md) first.
+Thanks for helping improve TintShell. Please read [AGENTS.md](AGENTS.md), [ARCHITECTURE.md](ARCHITECTURE.md), [COMMUNITY.md](COMMUNITY.md), [SECURITY.md](SECURITY.md), and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) first.
 
 ## 基本原则 / Ground rules
 
@@ -50,7 +50,7 @@ Browser tests launch local Chrome with a temporary offline profile and never ins
 1. 更新 `package.json` 的 `version`（CLI 版本自动读取该字段）和 [CHANGELOG.md](CHANGELOG.md)。新版本的小节标题可写成 `## [x.y.z] - 日期 · 中英文标题`，发布说明会从该小节生成。
 2. 运行 `npm run lint && npm test && npm run build && npm run site`；涉及界面的变更再运行 `npm run test:browser`。
 3. 提交版本变更并推送到 `main`，等待 [pages.yml](.github/workflows/pages.yml) 的三平台单元测试、覆盖率、静态检查、浏览器测试、构建和 GitHub Pages 部署通过。
-4. 创建并推送标签 `vX.Y.Z`。[release.yml](.github/workflows/release.yml) 会核对标签与 `package.json` 版本，重新运行全部检查，生成宠物示例与 `dist/release-<version>/` 资产，从 CHANGELOG 生成发布说明并创建 GitHub Release。
+4. 创建并推送标签 `vX.Y.Z`。[release.yml](.github/workflows/release.yml) 会核对标签与 `package.json` 版本，重新运行全部检查，生成宠物示例与 `dist/release-<version>/` 资产，从 CHANGELOG 生成发布说明并创建 GitHub Release。也可以在 Actions → Release TintShell 中手动输入已有标签并勾选 `dry_run`，只构建、校验并上传 Actions artifact 而不创建 Release；发布失败时可用同一入口对原标签重试。
 5. 如需在本地预演，可运行 `node tools/make-pet-example.cjs .qa/nova09.zip`、`npm run release:prepare -- --pet-zip .qa/nova09.zip` 和 `node tools/release-notes.cjs --version X.Y.Z`。发布后 [health.yml](.github/workflows/health.yml) 会定期核对线上站点与仓库是否一致。
 
-Maintainers: update the version and changelog, run lint/tests/build/site (and `npm run test:browser` for UI changes), commit and push `main`, then create and push tag `vX.Y.Z`. [release.yml](.github/workflows/release.yml) verifies the tag against `package.json`, runs all checks, builds the pet example and release assets, generates release notes from the changelog, and creates the GitHub Release. Pushing `main` runs the cross-platform test matrix, coverage, static checks, browser tests, build, and Pages deployment.
+Maintainers: update the version and changelog, run lint/tests/build/site (and `npm run test:browser` for UI changes), commit and push `main`, then create and push tag `vX.Y.Z`. [release.yml](.github/workflows/release.yml) verifies the tag against `package.json`, runs all checks, builds the pet example and release assets, generates release notes from the changelog, and creates the GitHub Release. It can also be dispatched manually with an existing tag and `dry_run` to verify assets without publishing, or to retry a failed release. Pushing `main` runs the cross-platform test matrix, coverage, static checks, browser tests, build, and Pages deployment.

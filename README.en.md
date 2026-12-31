@@ -187,4 +187,4 @@ The layouts draw on public documentation for [Claude Code](https://code.claude.c
 
 ## Contributing
 
-Issues, documentation fixes, and community themes are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for development, tests, and releases, [ARCHITECTURE.md](ARCHITECTURE.md) for module boundaries and data flow, [SECURITY.md](SECURITY.md) for private vulnerability reports, and [CHANGELOG.md](CHANGELOG.md) for version history. TintShell is released under the [MIT License](LICENSE).
+Issues, documentation fixes, and community themes are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for development, tests, and releases, [ARCHITECTURE.md](ARCHITECTURE.md) for module boundaries and data flow, [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for community expectations, [SECURITY.md](SECURITY.md) for private vulnerability reports, and [CHANGELOG.md](CHANGELOG.md) for version history. TintShell is released under the [MIT License](LICENSE).

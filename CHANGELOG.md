@@ -4,6 +4,20 @@
 
 Release notes and downloadable assets live on [GitHub Releases](https://github.com/jiaqinq/tintshell/releases). Versions follow Semantic Versioning; the CLI reads its version from `package.json`.
 
+## [0.16.0] - 2027-01-01 · 社区治理、测试深化与发布预演 / Community governance, deeper tests, and release dry runs
+
+### 新增 / Added
+
+- 新增 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)（参考 Contributor Covenant 2.1），并链接到 README、CONTRIBUTING 与 Issue 模板。 / Added `CODE_OF_CONDUCT.md` based on Contributor Covenant 2.1 and linked it from the READMEs, CONTRIBUTING, and issue templates.
+- 发布工作流支持 `workflow_dispatch`：可输入已有标签并设置 `dry_run` 只构建、校验并上传 Actions artifact 而不创建 Release，也可用于重试失败的发布。 / The release workflow now supports `workflow_dispatch` with an existing tag: `dry_run` builds, verifies, and uploads an Actions artifact without publishing, and the same entry can retry a failed release.
+- 新增 [tests/dsh-pack.test.cjs](tests/dsh-pack.test.cjs)：验证 DSH 插件清单、转义载荷、壁纸与嵌入插画校验，并用模拟 React 渲染器执行生成的客户端代码，覆盖滑条、贴纸、动效、中英文标签与无 portal 回退。 / Added `tests/dsh-pack.test.cjs`, which checks the DSH manifest, escaped payload, wallpaper and embedded art validation, and runs the generated client with a mock React renderer to cover the slider, stickers, motion, bilingual labels, and the no-portal fallback.
+- 静态检查工具支持自定义根目录，并新增语法、JSON、版本、脚本目标与本地链接失败场景的单元测试。 / The static checker now accepts a custom root and has unit tests for syntax, JSON, version, script-target, and local-link failures.
+
+### 改进 / Changed
+
+- 覆盖率阈值提高至行 ≥84%、分支 ≥94%、函数 ≥92%。 / Raised coverage thresholds to lines ≥84%, branches ≥94%, and functions ≥92%.
+- README、CONTRIBUTING 与 CHANGELOG 同步社区治理、发布预演与测试说明。 / Updated the READMEs, CONTRIBUTING, and CHANGELOG for governance, release dry runs, and test documentation.
+
 ## [0.15.0] - 2027-01-01 · 无障碍对比度、体积预算与供应链加固 / Accessibility contrast, size budgets, and supply-chain hardening
 
 ### 新增 / Added

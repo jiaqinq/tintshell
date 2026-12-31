@@ -6,7 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
 const { writeRelease, digest } = require('../tools/make-release.cjs');
-const { checkScripts, checkVersion } = require('../tools/check-source.cjs');
+const { checkSyntax, checkJson, checkVersion, checkScripts, checkLinks } = require('../tools/check-source.cjs');
 const { extractSection, notes } = require('../tools/release-notes.cjs');
 const { checkBudget } = require('../tools/check-budget.cjs');
 
@@ -69,4 +69,31 @@ test('size budget checker reports missing and oversized outputs', t => {
   const oversized = checkBudget(dir);
   assert.ok(oversized.errors.some(error => /scene budget/.test(error)));
   assert.ok(oversized.report.some(line => line.startsWith('public/:')));
+});
+
+test('static checkers report syntax, JSON, version, script, and link problems', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tintshell-checks-'));
+  t.after(() => fs.rmSync(dir, {recursive: true, force: true}));
+  fs.writeFileSync(path.join(dir, 'good.js'), 'globalThis.ok = 1;\n');
+  fs.writeFileSync(path.join(dir, 'bad.js'), 'function ( {\n');
+  fs.writeFileSync(path.join(dir, 'good.json'), '{"a":1}');
+  fs.writeFileSync(path.join(dir, 'bad.json'), '{');
+  fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({version: '1.2.3', scripts: {test: 'node --test', build: 'node missing.cjs', flag: 'node --test'}}));
+  fs.writeFileSync(path.join(dir, 'cli.cjs'), "process.stdout.write(JSON.stringify({version:'1.2.4'}));\n");
+  fs.writeFileSync(path.join(dir, 'doc.md'), '[ok](good.js) [missing](nope.md) `[ignored](x.md)`\n```\n[ignored](y.md)\n```\n');
+  const errors = [];
+  assert.equal(checkSyntax(['good.js', 'bad.js', 'note.txt'], errors, dir), 1);
+  assert.ok(errors.some(error => /Syntax error in bad\.js/.test(error)));
+  errors.length = 0;
+  assert.equal(checkJson(['good.json', 'bad.json'], errors, dir), 1);
+  assert.ok(errors.some(error => /Invalid JSON in bad\.json/.test(error)));
+  errors.length = 0;
+  assert.equal(checkVersion(['package.json'], errors, dir), '1.2.3');
+  assert.ok(errors.some(error => /Version mismatch/.test(error)));
+  errors.length = 0;
+  assert.equal(checkScripts(['package.json'], errors, dir), 1);
+  assert.ok(errors.some(error => /missing\.cjs/.test(error)));
+  errors.length = 0;
+  assert.equal(checkLinks(['doc.md'], errors, dir), 2);
+  assert.ok(errors.some(error => /Broken local link in doc\.md: nope\.md/.test(error)));
 });

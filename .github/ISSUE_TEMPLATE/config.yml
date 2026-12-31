@@ -9,3 +9,6 @@ contact_links:
   - name: 参与贡献 / Contributing
     url: https://github.com/jiaqinq/tintshell/blob/main/CONTRIBUTING.md
     about: 开发环境、测试与发布流程。/ Development setup, tests, and release process.
+  - name: 行为准则 / Code of Conduct
+    url: https://github.com/jiaqinq/tintshell/blob/main/CODE_OF_CONDUCT.md
+    about: 社区行为约定与私下报告渠道。/ Community expectations and private reporting.

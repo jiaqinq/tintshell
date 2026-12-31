@@ -3,12 +3,23 @@ name: Release TintShell
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to verify or release, for example v0.16.0'
+        required: true
+        type: string
+      dry_run:
+        description: 'Build and verify release assets without publishing a GitHub Release'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
 
 concurrency:
-  group: release-${{ github.ref_name }}
+  group: release-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -16,18 +27,26 @@ jobs:
     if: github.repository == 'jiaqinq/tintshell'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: ${{ inputs.tag || github.ref }}
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
       - name: Verify tag matches package version
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
+          TAG="$RELEASE_TAG"
+          if [[ "$TAG" != v* ]]; then
+            echo "::error::Expected a v* tag, got $TAG"
+            exit 1
+          fi
+          VERSION="${TAG#v}"
           PACKAGE_VERSION="$(node -p "require('./package.json').version")"
           if [ "$VERSION" != "$PACKAGE_VERSION" ]; then
             echo "::error::Tag v$VERSION does not match package.json $PACKAGE_VERSION"
@@ -44,7 +63,7 @@ jobs:
       - name: Run static checks, tests, coverage, build, and browser suite
         run: |
           node tools/check-source.cjs
-          node --test --experimental-test-coverage --test-coverage-lines=80 --test-coverage-branches=90 --test-coverage-functions=90
+          node --test --experimental-test-coverage --test-coverage-lines=84 --test-coverage-branches=94 --test-coverage-functions=92
           node build.cjs
           node site.cjs
           node tools/check-budget.cjs
@@ -53,18 +72,26 @@ jobs:
         env:
           GITHUB_RUN_ID: ${{ github.run_id }}
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
+          VERSION="${RELEASE_TAG#v}"
           node tools/make-pet-example.cjs .qa/nova09.zip
           node tools/make-release.cjs --pet-zip .qa/nova09.zip
           node tools/release-notes.cjs --version "$VERSION" --out .qa/release-notes.md --title-out .qa/release-title.txt
+      - name: Upload dry-run assets
+        if: ${{ inputs.dry_run }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: release-assets-${{ env.RELEASE_TAG }}
+          path: dist/release-${{ env.RELEASE_TAG }}/
+          retention-days: 7
       - name: Publish GitHub Release
+        if: ${{ !inputs.dry_run }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
+          VERSION="${RELEASE_TAG#v}"
           TITLE="$(cat .qa/release-title.txt)"
-          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "::error::Release $GITHUB_REF_NAME already exists"
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::error::Release $RELEASE_TAG already exists"
             exit 1
           fi
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$TITLE" --notes-file .qa/release-notes.md dist/release-"$VERSION"/*
+          gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$TITLE" --notes-file .qa/release-notes.md dist/release-"$VERSION"/*

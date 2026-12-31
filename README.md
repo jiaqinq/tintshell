@@ -187,4 +187,4 @@ node tests/keyboard-browser.cjs
 
 ## 参与贡献
 
-欢迎报告问题、改进文档或提交社区主题。开发、测试与发布流程见 [CONTRIBUTING.md](CONTRIBUTING.md)，模块边界与数据流见 [ARCHITECTURE.md](ARCHITECTURE.md)，安全问题请按 [SECURITY.md](SECURITY.md) 私下报告，版本记录见 [CHANGELOG.md](CHANGELOG.md)。项目采用 [MIT 许可证](LICENSE)。
+欢迎报告问题、改进文档或提交社区主题。开发、测试与发布流程见 [CONTRIBUTING.md](CONTRIBUTING.md)，模块边界与数据流见 [ARCHITECTURE.md](ARCHITECTURE.md)，社区行为约定见 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)，安全问题请按 [SECURITY.md](SECURITY.md) 私下报告，版本记录见 [CHANGELOG.md](CHANGELOG.md)。项目采用 [MIT 许可证](LICENSE)。
