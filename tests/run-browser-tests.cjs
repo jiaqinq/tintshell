@@ -17,7 +17,8 @@ const tests = [
   'live-vsix-browser.cjs',
   'web-skin-browser.cjs',
   'accessibility-browser.cjs',
-  'i18n-browser.cjs'
+  'i18n-browser.cjs',
+  'keyboard-browser.cjs'
 ];
 
 const root = path.resolve(__dirname, '..');

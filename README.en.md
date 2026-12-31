@@ -176,9 +176,10 @@ node tests/live-vsix-browser.cjs
 node tests/web-skin-browser.cjs
 node tests/accessibility-browser.cjs
 node tests/i18n-browser.cjs
+node tests/keyboard-browser.cjs
 ```
 
-The second suite tests element selection, undo and redo, simulated sliders and permissions, animated images, layers, reopening projects, and the data included in submissions. The third checks component mappings, verified screenshots, VSIX packages, and WezTerm layers. The accessibility check verifies accessible names, image alternatives, heading order, landmarks, dialog labels, and duplicate ids in the designer, gallery, and main dialogs. The internationalisation check confirms the English interface has no leftover Chinese outside the language switch.
+The second suite tests element selection, undo and redo, simulated sliders and permissions, animated images, layers, reopening projects, and the data included in submissions. The third checks component mappings, verified screenshots, VSIX packages, and WezTerm layers. The accessibility check verifies accessible names, image alternatives, heading order, landmarks, dialog labels, and duplicate ids in the designer, gallery, and main dialogs. The internationalisation check confirms the English interface has no leftover Chinese outside the language switch. The keyboard check covers dialog focus and restoration, shortcuts, the inert expanded-preview state, and focus trapping.
 
 The layouts draw on public documentation for [Claude Code](https://code.claude.com/docs/en/interactive-mode), [Cursor](https://cursor.com/changelog/2-0), [VS Code Chat](https://code.visualstudio.com/docs/agents/run/chat-view), [JetBrains AI Chat](https://www.jetbrains.com/help/ai-assistant/ai-chat.html), and the [Zed Agent Panel](https://zed.dev/docs/ai/agent-panel). The previews adapt to the window size and can differ from a particular client version.
 

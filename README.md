@@ -176,9 +176,10 @@ node tests/live-vsix-browser.cjs
 node tests/web-skin-browser.cjs
 node tests/accessibility-browser.cjs
 node tests/i18n-browser.cjs
+node tests/keyboard-browser.cjs
 ```
 
-第二组浏览器测试覆盖组件点选、撤销与重做、滑条和权限模拟、动图与图层、完整作品回读及投稿数据范围。第三组检查组件映射、实测截图、VSIX 和 WezTerm 图层包。无障碍检查验证设计器、展厅与主要对话框的可访问名称、图片替代文本、标题层级、地标、对话框标签和重复 ID；国际化检查确认英文界面除语言切换按钮外没有残留中文。
+第二组浏览器测试覆盖组件点选、撤销与重做、滑条和权限模拟、动图与图层、完整作品回读及投稿数据范围。第三组检查组件映射、实测截图、VSIX 和 WezTerm 图层包。无障碍检查验证设计器、展厅与主要对话框的可访问名称、图片替代文本、标题层级、地标、对话框标签和重复 ID；国际化检查确认英文界面除语言切换按钮外没有残留中文；键盘检查覆盖对话框焦点与恢复、快捷键、放大预览的 inert 状态与焦点循环。
 
 预览布局参考了 [Claude Code 交互说明](https://code.claude.com/docs/en/interactive-mode)、[Cursor 编辑器](https://cursor.com/changelog/2-0)、[VS Code 助手面板](https://code.visualstudio.com/docs/agents/run/chat-view)、[JetBrains AI Chat](https://www.jetbrains.com/help/ai-assistant/ai-chat.html) 和 [Zed Agent Panel](https://zed.dev/docs/ai/agent-panel) 的公开资料。预览会根据窗口尺寸调整，不保证与某个客户端版本逐像素一致。
 

@@ -32,7 +32,7 @@ This document explains module boundaries, data flow, and security invariants for
 2. **设计器状态**：`app.js` 维护主题、壁纸、贴纸、组件样式与目标选择；`studio.js`、`stickers.js` 负责画布交互；`ambience.js` 负责背景动效。
 3. **导出**：`formats.js` / `exports.js` / `delivery.js` 生成静态主题文件；`destinations.js` 规划多目标 ZIP；`live-vsix.js`、`web-skin.js`、`dsh-pack.js` 生成含可执行代码的动态包。所有导出都只在内存中生成，由用户手动保存。
 4. **社区与站点**：`community.cjs` 读取并校验 `community/` 与 `scenes/`；`site.cjs` 写出 `public/` 静态站；`build.cjs` 生成内嵌社区数据与实测证据的 `dist/TintShell.html`。`tools/gallery-assets.cjs` 在受保护的主分支推送中把新作品追加到 `gallery` Release 资产。
-5. **发布**：`tools/make-release.cjs` 重新构建设计器，调用 CLI 生成动态示例包与多目标示例，并写出 `SHA256SUMS-<version>.txt`。CI 通过三平台单元测试、覆盖率、静态检查、浏览器测试、CodeQL 与构建后部署 GitHub Pages。
+5. **发布**：`tools/make-release.cjs` 重新构建设计器，调用 CLI 生成动态示例包与多目标示例，并写出 `SHA256SUMS-<version>.txt`；`tools/make-pet-example.cjs` 用离线 Chrome 生成宠物示例，`tools/release-notes.cjs` 从 CHANGELOG 生成发布说明。推送 `v*` 标签时，`release.yml` 核对版本、运行全部检查、生成资产并创建 GitHub Release。CI 通过三平台单元测试、覆盖率、静态检查、浏览器测试、CodeQL 与构建后部署 GitHub Pages。
 
 ## 安全约束 / Security invariants
 

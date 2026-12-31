@@ -7,6 +7,7 @@ const path = require('node:path');
 const test = require('node:test');
 const { writeRelease, digest } = require('../tools/make-release.cjs');
 const { checkScripts, checkVersion } = require('../tools/check-source.cjs');
+const { extractSection, notes } = require('../tools/release-notes.cjs');
 
 test('release preparation writes checksums and refuses conflicting files', t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tintshell-release-'));
@@ -27,4 +28,28 @@ test('package metadata, npm scripts, and CLI version agree', () => {
   assert.deepEqual(errors, []);
   assert.ok(scripts >= 4);
   assert.match(version, /^\d+\.\d+\.\d+$/);
+});
+
+test('release notes come from the matching changelog section with tag-safe links', () => {
+  const changelog = [
+    '# Changelog',
+    '',
+    '## [9.9.9] - 2027-01-01 · 标题 / Title',
+    '',
+    '### Added',
+    '',
+    '- See [README](README.md) and [site](https://example.invalid/).',
+    '',
+    '## [9.9.8] - 2026-12-31',
+    '',
+    '- Earlier change.'
+  ].join('\n');
+  assert.equal(extractSection(changelog, '9.9.9').subtitle, '标题 / Title');
+  const result = notes('9.9.9', changelog);
+  assert.equal(result.title, 'TintShell 9.9.9 · 标题 / Title');
+  assert.match(result.body, /\[README\]\(https:\/\/github\.com\/jiaqinq\/tintshell\/blob\/v9\.9\.9\/README\.md\)/);
+  assert.match(result.body, /\[site\]\(https:\/\/example\.invalid\/\)/);
+  assert.match(result.body, /SHA256SUMS-9\.9\.9\.txt/);
+  assert.equal(notes('9.9.8', changelog).title, 'TintShell 9.9.8');
+  assert.throws(() => notes('9.9.7', changelog), /no section/);
 });

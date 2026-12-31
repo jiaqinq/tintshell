@@ -4,6 +4,19 @@
 
 Release notes and downloadable assets live on [GitHub Releases](https://github.com/jiaqinq/tintshell/releases). Versions follow Semantic Versioning; the CLI reads its version from `package.json`.
 
+## [0.13.0] - 2027-01-01 · 自动化发布与键盘可访问性 / Automated releases and keyboard accessibility
+
+### 新增 / Added
+
+- 新增标签驱动的发布工作流 [release.yml](.github/workflows/release.yml)：核对 `v*` 标签与 `package.json` 版本，运行静态检查、单元测试与覆盖率、构建和全部浏览器测试，生成宠物示例与发布资产，从 CHANGELOG 生成发布说明并创建 GitHub Release。 / Added a tag-driven release workflow that verifies `v*` against `package.json`, runs static checks, unit tests with coverage, the build, and the full browser suite, prepares the pet example and release assets, generates notes from the changelog, and creates the GitHub Release.
+- 新增 [tools/release-notes.cjs](tools/release-notes.cjs) 与 [tools/make-pet-example.cjs](tools/make-pet-example.cjs)：前者从 CHANGELOG 小节生成带标签链接的发布说明，后者使用离线临时 Chrome 配置生成宠物示例 ZIP。 / Added `tools/release-notes.cjs` for tag-safe release notes from the changelog and `tools/make-pet-example.cjs` for the pet example ZIP using an offline temporary Chrome profile.
+- 新增 [tests/keyboard-browser.cjs](tests/keyboard-browser.cjs)：覆盖对话框焦点与关闭恢复、Ctrl+S/Z 快捷键、放大预览的 inert 状态、模态焦点循环与展厅 `/` 搜索快捷键；浏览器测试增至 13 组。 / Added `tests/keyboard-browser.cjs` covering dialog focus and restoration, Ctrl+S/Z shortcuts, the inert expanded-preview state, modal focus trapping, and the gallery `/` search shortcut; the browser suite now has 13 files.
+
+### 改进 / Changed
+
+- CONTRIBUTING 与 ARCHITECTURE 更新自动化发布流程说明；README 浏览器测试列表加入键盘检查。 / Updated CONTRIBUTING and ARCHITECTURE for the automated release flow, and listed the keyboard check in both READMEs.
+- 发布说明工具支持标题提取与相对链接到标签页的转换，并补充对应单元测试。 / The release notes tool extracts titles and converts relative links to tagged URLs, with unit tests.
+
 ## [0.12.0] - 2027-01-01
 
 ### 新增 / Added

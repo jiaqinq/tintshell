@@ -1,0 +1,65 @@
+name: Release TintShell
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.repository == 'jiaqinq/tintshell'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Verify tag matches package version
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          PACKAGE_VERSION="$(node -p "require('./package.json').version")"
+          if [ "$VERSION" != "$PACKAGE_VERSION" ]; then
+            echo "::error::Tag v$VERSION does not match package.json $PACKAGE_VERSION"
+            exit 1
+          fi
+      - name: Install CJK fonts for browser checks
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
+      - name: Install browser test driver in ignored QA folder
+        run: npm install --prefix .qa --no-save --no-package-lock --ignore-scripts playwright-core@1.56.1
+      - name: Run static checks, tests, coverage, build, and browser suite
+        run: |
+          node tools/check-source.cjs
+          node --test --experimental-test-coverage --test-coverage-lines=80 --test-coverage-branches=90 --test-coverage-functions=90
+          node build.cjs
+          node site.cjs
+          node tests/run-browser-tests.cjs
+      - name: Prepare release assets and notes
+        env:
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          node tools/make-pet-example.cjs .qa/nova09.zip
+          node tools/make-release.cjs --pet-zip .qa/nova09.zip
+          node tools/release-notes.cjs --version "$VERSION" --out .qa/release-notes.md --title-out .qa/release-title.txt
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          TITLE="$(cat .qa/release-title.txt)"
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::error::Release $GITHUB_REF_NAME already exists"
+            exit 1
+          fi
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$TITLE" --notes-file .qa/release-notes.md dist/release-"$VERSION"/*
